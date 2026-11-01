@@ -21,7 +21,10 @@
     <header class="hero" style="--hue:var(--teal)">
       <div class="hero-top">
         <h1>${g1} <em>${g2}</em>${s.profile.name ? `,<br>${U.esc(s.profile.name)}` : ''}</h1>
-        <a class="avatar" href="#/me" aria-label="Profile">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a>
+        <div class="hero-actions">
+          <button class="icon-btn" data-act="reminders" aria-label="Reminders">${I.bell}${s.settings.remindersOn ? '' : '<span class="pip"></span>'}</button>
+          <a class="avatar" href="#/me" aria-label="Profile">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a>
+        </div>
       </div>
       <a class="level-card" href="#/me">
         ${Art.vinyl(lv.pct, lv.level)}
@@ -45,6 +48,13 @@
         ${tile('Ride out a craving', I.wave, 'var(--plum)', 'data-act="urge"')}
       </div>
     </section>
+
+    ${!s.settings.remindersOn && !s.settings.remPromptDismissed ? `<section class="sec">
+      <div class="card row" style="background:linear-gradient(135deg,color-mix(in srgb,var(--mustard) 28%,var(--card)),var(--card));align-items:center">
+        <span class="glyph" style="--c:var(--mustard);color:#1b140b;border-radius:50%">${I.bell}</span>
+        <div class="grow"><div style="font-weight:700">Never miss a beat</div><div class="small muted">Smart reminders for workouts, water, sleep &amp; check-ins. +10 XP.</div></div>
+        <div class="row" style="gap:2px"><button class="btn sm" data-act="reminders">Set up</button><button class="icon-btn" data-act="remDismiss" aria-label="Dismiss">${I.close}</button></div>
+      </div></section>` : ''}
 
     <section class="sec">
       <div class="sec-head"><h2>Today's <em>quests</em></h2><span class="small muted">${doneQ}/${quests.length} complete</span></div>
@@ -124,6 +134,8 @@
         <div class="grid2">${num('vegGoal', 'Fruit & veg / day', 1, 12)}${num('drinkLimit', 'Drink limit / week', 0, 60)}</div>
         <div class="grid2">${num('baselineDrinks', 'Drinks / week before', 0, 100)}${num('drinkPrice', 'Avg price / drink', 0, 100, 0.5)}</div>
         <label class="field"><span>Currency</span><select class="input" data-setting="currency">${['USD', 'AUD', 'GBP', 'EUR', 'CAD', 'NZD'].map(c => `<option ${st.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+        <div class="row between"><div><div style="font-weight:600">Reminders</div><div class="small muted">${s.settings.remindersOn ? `${Reminders.DEFS.filter(d => Reminders.cfg(d.id).on).length} active · smart skip on` : 'Off'}</div></div>
+          <button class="chip ${s.settings.remindersOn ? 'on' : ''}" data-act="reminders">${s.settings.remindersOn ? 'Edit' : 'Set up'}</button></div>
         <div class="row between"><div><div style="font-weight:600">Sounds &amp; beeps</div><div class="small muted">Timer countdowns and celebrations</div></div>
           <button class="chip ${st.sound ? 'on' : ''}" data-act="toggleSound">${st.sound ? 'On' : 'Off'}</button></div>
       </div>

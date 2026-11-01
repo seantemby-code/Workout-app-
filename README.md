@@ -26,7 +26,16 @@ python3 -m http.server 8000
 | **Sleep** | Log bedtime, wake time and quality (moons). Shows a 7-night chart against your goal, average sleep, how much your bedtime varies, and tips |
 | **Fuel** | Water and fruit & veg tap trackers, a meal log (Wholesome / Balanced / Treat), a daily fuel score out of 100, a weekly chart and a daily food swap |
 | **Sip** | Today or yesterday drink check-ins, alcohol-free days, dry streaks, a weekly limit, money and calories saved, a guided urge-surfing session and mocktail ideas |
+| **Reminders** | 8 smart reminders: morning sleep log, water ×2, workout, streak at risk, meal log, evening drinks check-in, wind-down. Each has its own time and days. Tap the bell on Home |
 | **Profile** | Stats, 19 badges, goals and settings, export/import a JSON backup |
+
+### How reminders work
+Hi-Fi has no server, so reminders are delivered in three ways:
+1. **Smart nudges:** while the app is open or in the background, Hi-Fi checks every 30 seconds. If the app is on screen you get an in-app banner; otherwise a system notification. A reminder is **skipped if you've already done that thing today**, e.g. no water nudge once you've hit your goal. Missed reminders can still fire up to 3 hours late.
+2. **Background checks:** when installed in Chrome on Android, the service worker can also check about once an hour while the app is closed (periodic background sync).
+3. **Calendar export:** *Add to calendar* downloads an `.ics` file of recurring events with alerts. These work on any phone, even when Hi-Fi is closed, but they can't skip tasks you've already done.
+
+On iPhone, add Hi-Fi to your Home Screen and open it from there before notifications can be allowed (iOS 16.4+).
 
 ### How the game works
 - **XP** for every healthy action. Logging treats and drinks honestly still earns a little XP, so being honest never costs you.
@@ -51,6 +60,7 @@ js/train.js         generator, library, builder
 js/player.js        Now Playing workout player
 js/home.js          Home + Profile
 js/wellness.js      Sleep, Fuel, Sip
+js/reminders.js     reminder scheduler, notifications, .ics export
 sw.js               offline cache
 ```
 
