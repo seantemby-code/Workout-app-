@@ -1,5 +1,7 @@
 # Hi-Fi — body in high fidelity
 
+<p><img src="screenshots/home.png" width="200"> <img src="screenshots/player.png" width="200"> <img src="screenshots/sip.png" width="200"></p>
+
 A gamified health app for **bodyweight training, sleep, healthy eating and mindful drinking**.
 It looks like a dark music app with a mid-century modern twist: mustard, burnt orange, teal and olive colours, Futura-style type, and generated "album art" in an atomic-age style.
 
