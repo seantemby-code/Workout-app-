@@ -349,7 +349,7 @@ button.item:active, a.item:active { background: var(--surface-2); }
 .dim { color: var(--muted); }
 
 /* ---------- Sunrise touches ---------- */
-body { overflow-x: hidden; }
+html, body { overflow-x: clip; }
 #view { position: relative; isolation: isolate; }
 .sun-peek { position: absolute; top: calc(-150px + var(--safe-t)); right: -90px; width: 300px; height: 300px; border-radius: 50%; pointer-events: none; z-index: -1;
   background: radial-gradient(circle, #ffd9a8 0%, #ffb877 38%, rgba(255, 166, 92, .25) 58%, rgba(255, 166, 92, 0) 70%); opacity: .75; }

@@ -108,3 +108,54 @@ const URGE_PROMPTS = [
   'Picture tomorrow morning: clear head, good sleep, a streak still alive.',
   'You don\'t have to fight the wave. Just ride it until it passes.'
 ];
+
+/* ---- Alcohol: evidence-based tools ---- */
+/* wine pours in Australian standard drinks (10g alcohol), at about 13% */
+const WINE_POURS = [
+  { name: 'Small glass', ml: 100, std: 1 },
+  { name: 'Standard glass', ml: 150, std: 1.5 },
+  { name: 'Large glass', ml: 250, std: 2.5 },
+  { name: 'Bottle', ml: 750, std: 7.5 }
+];
+/* what was going on when you drank (for spotting patterns) */
+const TRIGGERS = [
+  { id: 'stress', name: 'Stressed' },
+  { id: 'habit', name: 'Habit / time of day' },
+  { id: 'unwind', name: 'Switching off from work' },
+  { id: 'reward', name: 'Treating myself' },
+  { id: 'social', name: 'Social' },
+  { id: 'bored', name: 'Bored' },
+  { id: 'lonely', name: 'Lonely' },
+  { id: 'tired', name: 'Tired or hungry' }
+];
+/* craving help: what the drink is doing for you, and other ways to get it */
+const NEEDS = [
+  { id: 'unwind', name: 'Switch off from work', swaps: ['Hot shower and comfy clothes: a clear "work is over" signal', 'A 10-minute walk outside, no phone', 'An alcohol-free drink in your favourite wine glass'] },
+  { id: 'stress', name: 'Calm down', swaps: ['Three minutes of slow breathing', 'Write down what\'s on your mind, then close the notebook', 'A short workout or stretch to burn off the tension'] },
+  { id: 'reward', name: 'Treat myself', swaps: ['A really good dessert, cheese or dark chocolate', 'Put tonight\'s wine money toward something you want', 'A bath, a good album or an episode you\'ve been saving'] },
+  { id: 'habit', name: 'Just habit', swaps: ['Change the routine: a different room, a different glass', 'Make dinner first. Cravings drop once you\'ve eaten', 'Wait 20 minutes. Most cravings pass on their own'] },
+  { id: 'bored', name: 'Something to do', swaps: ['Cook something new', '20 minutes on a hobby: music, drawing, a puzzle', 'Tidy one small thing. It\'s oddly satisfying'] },
+  { id: 'lonely', name: 'Company', swaps: ['Text or call someone you like', 'Walk to a café, park or the shops', 'Join an online group, like Daybreak\'s community'] },
+  { id: 'tired', name: 'Rest or food', swaps: ['Eat a proper meal or snack now', 'A cup of tea and an early night', 'Lie down for 15 minutes with the lights low'] }
+];
+/* if-then plans (implementation intentions) */
+const PLAN_PRESETS = [
+  { when: 'I get home from work', then: 'change clothes and make a sparkling water before anything else' },
+  { when: 'I feel stressed in the evening', then: 'go for a 10-minute walk first' },
+  { when: 'I start cooking dinner', then: 'pour an alcohol-free drink into my wine glass' },
+  { when: 'it\'s Friday or Saturday night', then: 'decide my number before the first glass' },
+  { when: 'I\'ve finished my glass', then: 'put the bottle away and make a tea' },
+  { when: 'someone offers me a top-up', then: 'say "I\'m good, thanks" and ask for water' }
+];
+const ALCOHOL_TIPS = [
+  'Don\'t keep wine at home on weeknights. If it isn\'t there, the habit has nothing to grab.',
+  'Buy single bottles, not a case. A full rack makes the next bottle feel free.',
+  'Use a smaller glass and pour 100ml. That\'s one standard drink of wine.',
+  'Eat before your first drink. Drinking on an empty stomach makes the next glass easier.',
+  'Alternate every drink with a glass of water.',
+  'Start later. Pushing your first drink back an hour often means one fewer.',
+  'Decide your number before you start, and tell someone.',
+  'Put the bottle back in the fridge after you pour. Out of sight, out of mind.',
+  'Plan your alcohol-free days at the start of the week, not on the night.',
+  'A heavier night isn\'t failure. Notice what led to it and plan for that moment next time.'
+];

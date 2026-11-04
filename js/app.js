@@ -59,6 +59,7 @@ function onboard() {
         <label class="field"><span>Drinks a week now</span><input class="input" id="ob-base" type="number" inputmode="numeric" min="0" max="100" value="${s.settings.baselineDrinks}"></label>
         <label class="field"><span>Weekly goal</span><input class="input" id="ob-limit" type="number" inputmode="numeric" min="0" max="100" value="${s.settings.drinkLimit}"></label>
       </div>
+      <p class="fine">Count standard drinks: 100ml of wine is one, a typical glass about 1.5. Guidelines suggest no more than 10 a week.</p>
       <p class="fine">Your data stays on this phone. You can change these later in your profile.</p>
       <button class="btn block" id="ob-go">Get started</button>
     </div>`);

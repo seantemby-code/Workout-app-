@@ -4,13 +4,16 @@ const Store = (() => {
   const defaults = () => ({
     version: 1,
     profile: { name: '', xp: 0, createdAt: Date.now(), onboarded: false },
-    settings: { sleepGoal: 8, waterGoal: 8, vegGoal: 5, drinkLimit: 7, baselineDrinks: 12, drinkPrice: 8, currency: 'USD', level: 'beginner', sound: true },
+    settings: { sleepGoal: 8, waterGoal: 8, vegGoal: 5, drinkLimit: 7, dayLimit: 4, afDays: [], baselineDrinks: 12, drinkPrice: 8, currency: 'USD', level: 'beginner', sound: true },
     workouts: [],   // {id, date, ts, name, routineId, cover, duration, sets, reps, exercises:[{exId, type, done:[n...]}], xp}
     routines: [],   // {id, name, exercises:[{exId, sets, target}], rest, createdAt, focus}
     sleep: [],      // {id, date(wake day), bed, wake, hours, quality}
     fuel: {},       // date -> {water, veg, meals:[{id, name, type, rating, ts}]}
     drinks: {},     // date -> number (0 = confirmed alcohol-free)
-    urges: [],      // {ts, date}
+    urges: [],      // {ts, date, need}
+    plans: [],      // if-then plans {id, when, then}
+    drinkWhy: {},   // date -> [trigger ids]
+    delayUntil: 0,  // ts: "wait 20 minutes" craving timer
     xpLog: {},      // date -> xp earned
     awards: {},     // idempotency keys
     achievements: {} // id -> ts
@@ -61,6 +64,20 @@ const Store = (() => {
         prev = d;
       }
       return best;
+    },
+    plannedDry(date = U.today()) { return (state.settings.afDays || []).includes(U.parse(date).getDay()); },
+    plansKept() { return Object.keys(state.awards).filter(k => k.startsWith('afplan:')).length; },
+    triggers(n = 30) {
+      const counts = {};
+      U.lastDays(n).forEach(d => (state.drinkWhy[d] || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
+      return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    },
+    /* sleep after alcohol-free evenings vs drinking evenings (sleep.date is the morning you woke) */
+    sleepByDrinks() {
+      const g = { dry: [], drank: [] };
+      state.sleep.forEach(e => { const v = state.drinks[U.addDays(e.date, -1)]; if (v !== undefined) g[v === 0 ? 'dry' : 'drank'].push(e); });
+      const sum = a => ({ n: a.length, hours: U.avg(a.map(x => x.hours)), quality: U.avg(a.map(x => x.quality)) });
+      return { dry: sum(g.dry), drank: sum(g.drank) };
     },
     dryDays() { return Object.values(state.drinks).filter(v => v === 0).length; },
     savings() {

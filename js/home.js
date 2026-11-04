@@ -84,7 +84,7 @@
         ${row('#/fuel', Art.badge(I.drop, 'var(--water)'), 'Water', Q.water.done ? `<span class="goal-met">${f.water} glasses · goal met</span>` : `${f.water} of ${sg.waterGoal} glasses`, stepper('water', f.water, 'Glasses of water'), glow('water'))}
         ${row('#/fuel', Art.badge(I.apple, 'var(--food)'), 'Fruit &amp; veg', Q.veg.done ? `<span class="goal-met">${f.veg} servings · goal met</span>` : `${f.veg} of ${sg.vegGoal} servings`, stepper('veg', f.veg, 'Servings of fruit and veg'), glow('veg'))}
         ${row('#/sip', Art.badge(I.glassW, 'var(--drink)'), 'Alcohol',
-          dr === undefined ? 'Not checked in yet' : dr === 0 ? 'Alcohol-free today' : `${dr} drink${dr > 1 ? 's' : ''} today`,
+          dr === undefined ? (q.plannedDry() ? 'Planned alcohol-free day' : 'Not checked in yet') : dr === 0 ? 'Alcohol-free today' : `${dr} drink${dr === 1 ? '' : 's'} today`,
           dr === undefined ? '<button class="btn sm secondary" data-act="checkIn">Check in</button>' : check(just('sip')), glow('sip'))}
       </div>
       <p class="fine" style="margin:10px 4px 0">${perfect ? 'All five done. Your sun is wearing sunglasses. 😎' : 'Finish all 5 for a 50 XP bonus. Earn 50 XP a day to keep your streak.'}</p>
@@ -99,9 +99,11 @@
       </a>
     </section>
 
+    ${h >= 15 && dr === undefined && s.plans.length ? `<section class="sec"><div class="note-card"><b>Tonight's plan</b>${s.plans.map(p => `If ${U.esc(p.when)}, then I'll ${U.esc(p.then)}.`).join('<br>')}</div></section>` : ''}
+    ${App.delayCard ? App.delayCard() : ''}
     <section class="sec">
       <div class="list">
-        <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Try a 3-minute breathing exercise</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
+        <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait it out</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
       </div>
     </section>
 
@@ -170,7 +172,9 @@
         <div><div class="label">Fitness level</div><div class="seg">${Object.entries(LEVELS).map(([k, v]) => `<button class="${st.level === k ? 'on' : ''}" data-act="setLevel" data-v="${k}">${v.name}</button>`).join('')}</div></div>
         <div class="grid2">${num('sleepGoal', 'Sleep (hours)', 5, 11, 0.5)}${num('waterGoal', 'Water (glasses)', 1, 20)}</div>
         <div class="grid2">${num('vegGoal', 'Fruit &amp; veg a day', 1, 12)}${num('drinkLimit', 'Drinks a week (max)', 0, 60)}</div>
-        <div class="grid2">${num('baselineDrinks', 'Drinks a week before', 0, 100)}${num('drinkPrice', 'Price per drink', 0, 100, 0.5)}</div>
+        <div class="grid2">${num('dayLimit', 'Drinks a day (max)', 0, 20)}${num('baselineDrinks', 'Drinks a week before', 0, 100)}</div>
+        <div class="grid2">${num('drinkPrice', 'Price per drink', 0, 100, 0.5)}<span></span></div>
+        <p class="fine">Australian guidelines: no more than 10 standard drinks a week and 4 on any day.</p>
         <label class="field"><span>Currency</span><select class="input" data-setting="currency">${['USD', 'AUD', 'GBP', 'EUR', 'CAD', 'NZD'].map(c => `<option ${st.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
       </div>
     </section>
