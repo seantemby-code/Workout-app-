@@ -28,9 +28,20 @@ python3 -m http.server 8000
 | **Today** | Your streak and level, then a 5-item checklist: workout (Start), sleep (Log), water and fruit & veg (− / + steppers), and an alcohol check-in. Below that, a one-line summary of the week and a link to craving help |
 | **Workout** | Quick start (length, focus, level → Start workout), your saved routines, a routine builder, and a 39-exercise library with how-to tips and personal bests |
 | **Workout player** | One exercise at a time: a big rep count or timer, one main button, and small Back/Skip links. Rest periods count down automatically, and targets go up a little as you improve |
-| **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Sleep** (log, chart, history), **Eating** (water, fruit & veg, meals, daily score) and **Alcohol** (today/yesterday check-in, weekly goal, alcohol-free streak, money saved, craving help, drink ideas) |
+| **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Sleep** (log, chart, history), **Eating** (water, fruit & veg, meals, daily score) and **Alcohol** (see below) |
 | **Profile** (tap your initial) | Stats, badges, goals, reminders, sounds, backup/restore |
-| **Reminders** | 8 optional reminders, each with its own time and days. They skip anything you've already done |
+| **Reminders** | 9 optional reminders, each with its own time and days. They skip anything you've already done |
+
+### Alcohol tools
+Built on approaches with good evidence for cutting back on habitual drinking:
+- **Count standard drinks, not glasses.** Quick-add wine pours: small (100ml, 1), standard (150ml, 1.5), large (250ml, 2.5), bottle (7.5)
+- **Weekly and daily limits.** A gentle note when you go over the daily max (default 4)
+- **Planned alcohol-free days.** Pick days in advance; keeping one earns +10 XP
+- **If-then plans** for your tricky moments ("If I get home from work, then I'll make a sparkling water first"). They show on Today from 3pm and in a 5:30pm reminder
+- **Craving help.** Name what the drink would do for you (switch off, calm down, treat yourself…) and get swaps, then breathe for 3 minutes or set a 20-minute wait-it-out timer
+- **Patterns.** Tag what was going on when you drank; see your top triggers and how you sleep after alcohol-free vs drinking evenings
+- **Kind slips.** Heavier days get a no-judgement prompt to note what led to it
+- **Support links** (GP, the National Alcohol and Other Drug Hotline, Daybreak)
 
 ### How reminders work
 Solstice has no server, so reminders are delivered in three ways:

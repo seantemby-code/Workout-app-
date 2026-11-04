@@ -199,38 +199,85 @@
   App.act.delMeal = el => { const f = q.fuel(U.today(), true); f.meals = f.meals.filter(m => m.id !== el.dataset.id); Store.save(); App.refresh(); };
 
   /* ================= ALCOHOL ================= */
+  const fmtD = n => +(+n).toFixed(1);
+  const stdTxt = n => `standard drink${n === 1 ? '' : 's'}`;
+  const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0], DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const needById = id => NEEDS.find(n => n.id === id);
+  const trigName = id => (TRIGGERS.find(t => t.id === id) || {}).name || id;
+  const planLine = p => `If <strong>${U.esc(p.when)}</strong>, then I'll <strong>${U.esc(p.then)}</strong>.`;
+  const pourChips = act => `<div class="chips" style="justify-content:center;margin-top:14px">${WINE_POURS.map(p =>
+    `<button class="chip" data-act="${act}" data-d="${p.std}" aria-label="Add ${p.name.toLowerCase()} of wine, ${p.ml}ml, about ${p.std} standard drinks">+ ${p.name} <span class="muted">${p.std}</span></button>`).join('')}</div>
+    <p class="center fine" style="margin-top:6px">Wine at about 13%. 100ml is one standard drink.</p>`;
+  const whyChips = (sel, day) => `<div class="chips">${TRIGGERS.map(t =>
+    `<button class="chip ${sel.includes(t.id) ? 'on' : ''}" data-act="why" data-t="${t.id}"${day ? ` data-day="${day}"` : ''} aria-pressed="${sel.includes(t.id)}">${t.name}</button>`).join('')}</div>`;
+
+  /* gentle nudge the first time a day goes over the daily max */
+  function checkDayLimit(day, before, after) {
+    const lim = S().settings.dayLimit;
+    if (lim > 0 && before <= lim && after > lim) UI.toast(`That's over your ${lim}-a-day max. Water next?`);
+  }
+
+  /* "wait 20 minutes" craving timer, shown on Today and Alcohol */
+  App.delayCard = () => {
+    const s = S(), until = s.delayUntil, now = Date.now();
+    if (!until || now > until + 3 * 3600e3) return '';
+    const left = Math.ceil((until - now) / 60e3);
+    return `<section class="sec"><div class="card">
+      <div class="row" style="gap:12px">${Art.badge(I.clock, 'var(--water)')}
+        <div class="grow"><div style="font-weight:600">${left > 0 ? `Waiting out a craving · ${plural(left, 'min')} left` : '20 minutes are up. How\'s the craving?'}</div>
+        <div class="small muted">${left > 0 ? 'Most cravings fade on their own. Do something else for now.' : 'If it has passed, that\'s a win.'}</div></div></div>
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm" data-act="urgeDone">It's passed</button>${left > 0 ? '' : '<button class="btn sm secondary" data-act="urge">Still there</button>'}</div>
+    </div></section>`;
+  };
+  let delayToasted = 0;
+  setInterval(() => {
+    const s = S(), view = App.route().name, until = s.delayUntil;
+    if (!until || document.getElementById('sheet-root').innerHTML) return;
+    if (Date.now() >= until && delayToasted !== until) { delayToasted = until; UI.toast('20 minutes are up. How\'s the craving?'); U.buzz([40, 60, 40]); }
+    if (view === 'home' || view === 'sip') App.refresh();
+  }, 30e3);
+
   App.views.sip = () => {
-    const s = S(), yest = App.ui.sipDay === 'yesterday';
+    const s = S(), sg = s.settings, yest = App.ui.sipDay === 'yesterday';
     const dayKey = yest ? U.addDays(U.today(), -1) : U.today();
     const val = s.drinks[dayKey];
-    const week = U.weekDays(), tot = q.drinksWeek(), lim = s.settings.drinkLimit;
+    const week = U.weekDays(), tot = q.drinksWeek(), lim = sg.drinkLimit;
     const maxD = Math.max(4, ...week.map(d => s.drinks[d] || 0));
     const sv = q.savings(), streak = q.dryStreak();
+    const why = s.drinkWhy[dayKey] || [];
+    const planned = q.plannedDry(dayKey);
+    const sb = q.sleepByDrinks(), trig = q.triggers(30).slice(0, 3);
+    const topNeed = trig.length && needById(trig[0][0]);
     return `
     <a class="back" href="#/progress">${I.back} Progress</a>
     <h1 style="margin:4px 0 4px">Alcohol</h1>
-    <div class="muted" style="margin-bottom:16px">Goal: no more than ${plural(lim, 'drink')} a week</div>
+    <div class="muted" style="margin-bottom:16px">Goal: no more than ${plural(lim, 'drink')} a week${sg.dayLimit ? `, ${sg.dayLimit} a day` : ''}</div>
 
     <div class="card">
       <div class="seg">
         <button class="${!yest ? 'on' : ''}" data-act="setUi" data-k="sipDay" data-v="today">Today</button>
         <button class="${yest ? 'on' : ''}" data-act="setUi" data-k="sipDay" data-v="yesterday">Yesterday</button>
       </div>
+      ${planned && val === undefined ? `<p class="center small" style="margin-top:12px;color:var(--good);font-weight:600">Planned alcohol-free day</p>` : ''}
       <div class="counter" style="margin-top:18px">
         <button class="round-btn" data-act="drink" data-d="-1" aria-label="One fewer drink">−</button>
-        <div class="big" aria-live="polite">${val ?? '–'}</div>
+        <div class="big" aria-live="polite">${val === undefined ? '–' : fmtD(val)}</div>
         <button class="round-btn" data-act="drink" data-d="1" aria-label="One more drink">+</button>
       </div>
-      <p class="center muted small">${val === undefined ? 'Not logged yet' : val === 0 ? 'Alcohol-free' : `standard drink${val === 1 ? '' : 's'}`}</p>
+      <p class="center muted small">${val === undefined ? 'Not logged yet' : val === 0 ? 'Alcohol-free' : stdTxt(val)}</p>
+      ${pourChips('drink')}
       ${val === 0 ? '' : `<button class="btn block tint" style="--c:var(--good);margin-top:14px" data-act="dry" data-day="${yest ? 'yesterday' : 'today'}">I didn't drink ${yest ? 'yesterday' : 'today'}</button>`}
+      ${val > 0 ? `<div class="divider"></div>
+        ${val > sg.dayLimit && sg.dayLimit ? `<p class="small" style="margin-bottom:10px">A heavier ${yest ? 'night' : 'day'}. No judgement: noticing what led to it is how you plan for next time.</p>` : ''}
+        <div class="label" style="margin-top:0">What was going on?</div>${whyChips(why, yest ? 'yesterday' : 'today')}` : ''}
     </div>
 
     <section class="sec">
-      <div class="sec-head"><h2>This week</h2><span class="small" style="color:${tot > lim ? 'var(--drink)' : 'var(--muted)'}">${tot} of ${lim}</span></div>
+      <div class="sec-head"><h2>This week</h2><span class="small" style="color:${tot > lim ? 'var(--drink)' : 'var(--muted)'}">${fmtD(tot)} of ${lim}</span></div>
       <div class="card">
         <div class="bar" style="--c:${tot > lim ? 'var(--drink)' : 'var(--good)'}"><i style="width:${lim ? Math.min(tot / lim, 1) * 100 : tot ? 100 : 0}%"></i></div>
-        <p class="small muted" style="margin-top:8px">${tot > lim ? 'Over your goal this week. Tomorrow is a fresh start.' : lim - tot === 0 ? 'You\'ve reached your goal for the week.' : `${plural(lim - tot, 'drink')} left this week.`}</p>
-        ${UI.chart(week.map(d => { const v = s.drinks[d]; return { key: d, v: v === 0 ? maxD * 0.06 : v || 0, text: v === undefined ? undefined : v, color: v === 0 ? 'var(--good)' : null, faded: d > U.today() }; }), { max: maxD, color: 'var(--drink)', height: 90 })}
+        <p class="small muted" style="margin-top:8px">${tot > lim ? 'Over your goal this week. Tomorrow is a fresh start.' : lim - tot === 0 ? 'You\'ve reached your goal for the week.' : `${plural(fmtD(lim - tot), 'drink')} left this week.`}</p>
+        ${UI.chart(week.map(d => { const v = s.drinks[d]; return { key: d, v: v === 0 ? maxD * 0.06 : v || 0, text: v === undefined ? undefined : fmtD(v), color: v === 0 ? 'var(--good)' : null, faded: d > U.today() }; }), { max: maxD, color: 'var(--drink)', height: 90 })}
       </div>
     </section>
 
@@ -243,35 +290,95 @@
       </div>
     </section>
 
+    ${App.delayCard()}
     <section class="sec">
-      <div class="list"><button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">3-minute breathing exercise</span></span>${chev()}</button></div>
+      <div class="list"><button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait it out</span></span>${chev()}</button></div>
     </section>
+
+    <section class="sec">
+      <h2 style="margin-bottom:10px">Your plan</h2>
+      <div class="card">
+        <div class="label" style="margin-top:0">Alcohol-free days each week</div>
+        <div class="chips">${DAY_ORDER.map(d => { const on = (sg.afDays || []).includes(d); return `<button class="chip ${on ? 'on' : ''}" data-act="afDay" data-d="${d}" aria-pressed="${on}">${DAY_SHORT[d]}</button>`; }).join('')}</div>
+        <p class="fine" style="margin-top:8px">Decide now, not on the night. Keeping a planned day earns +10 XP.</p>
+        <div class="divider"></div>
+        <div class="sec-head" style="margin:0 0 8px"><div class="label" style="margin:0">If-then plans</div><button data-act="addPlan">Add</button></div>
+        ${s.plans.length ? `<div class="list">${s.plans.map(p => `<div class="item compact"><span class="grow small" style="white-space:normal">${planLine(p)}</span>
+          <button class="icon-btn" data-act="delPlan" data-id="${p.id}" aria-label="Delete plan">${I.trash}</button></div>`).join('')}</div>`
+        : `<p class="small muted">Plan your tricky moments in advance, e.g. "If I get home from work, then I'll make a sparkling water first." Plans like this work much better than willpower on the night.</p>
+          <button class="btn sm secondary" style="margin-top:10px" data-act="addPlan">Make a plan</button>`}
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 style="margin-bottom:10px">Your patterns</h2>
+      <div class="card stack" style="gap:12px">
+        <div><div class="label" style="margin:0 0 4px">Sleep</div>
+          ${sb.dry.n >= 2 && sb.drank.n >= 2
+            ? `<div class="inline-stats"><div><b>${U.hm(sb.dry.hours).replace(' ', '')}</b><span>No alcohol<br>Quality ${sb.dry.quality.toFixed(1)}/5</span></div><div><b>${U.hm(sb.drank.hours).replace(' ', '')}</b><span>After drinking<br>Quality ${sb.drank.quality.toFixed(1)}/5</span></div></div>`
+            : '<p class="small muted">Log your sleep and drinks for a couple of weeks to see how alcohol affects your nights.</p>'}</div>
+        <div><div class="label" style="margin:0 0 4px">What leads to a drink (last 30 days)</div>
+          ${trig.length
+            ? `<p class="small">${trig.map(([t, n]) => `${trigName(t)} <span class="muted">×${n}</span>`).join(' · ')}</p>${topNeed ? `<p class="small muted" style="margin-top:6px">For "${trigName(trig[0][0])}" moments, try: ${topNeed.swaps[0]}.</p>` : ''}`
+            : '<p class="small muted">When you log a drink, tap what was going on. Your most common triggers will show here.</p>'}</div>
+      </div>
+    </section>
+
+    <section class="sec"><div class="note-card"><b>Tip</b>${tipOfDay(ALCOHOL_TIPS, 'sip')}</div></section>
 
     <section class="sec">
       <h2 style="margin-bottom:10px">Alcohol-free drink ideas</h2>
       <div class="list">${MOCKTAILS.map(m => `<div class="item compact"><span class="grow"><span class="t" style="display:block">${m.name}</span><span class="s" style="display:block;white-space:normal">${m.how}</span></span></div>`).join('')}</div>
     </section>
 
-    <p class="fine" style="margin-top:20px">One standard drink is about a 330ml beer, a 150ml glass of wine or a 30ml shot. If you drink heavily every day, talk to a doctor before cutting back suddenly. If drinking worries you, your GP or a support line can help.</p>`;
+    <section class="sec">
+      <h2 style="margin-bottom:10px">Support</h2>
+      <div class="list">
+        <div class="item compact"><span class="grow"><span class="t" style="display:block">Your GP</span><span class="s" style="display:block;white-space:normal">Can help you make a plan, and there are medicines that reduce cravings.</span></span></div>
+        <a class="item compact" href="tel:1800250015"><span class="grow"><span class="t" style="display:block">Alcohol and Drug Hotline (Australia)</span><span class="s" style="display:block">1800 250 015 · free, confidential, 24/7</span></span>${chev()}</a>
+        <a class="item compact" href="https://www.healthdirect.gov.au/health-and-wellbeing-apps/daybreak-app-alcohol-support" target="_blank" rel="noopener"><span class="grow"><span class="t" style="display:block">Daybreak by Hello Sunday Morning</span><span class="s" style="display:block">Free app with peer support and coaching</span></span>${chev()}</a>
+      </div>
+    </section>
+
+    <p class="fine" style="margin-top:20px">One standard drink (10g of alcohol) is about 100ml of wine, a 285ml full-strength beer or a 30ml shot. Australian guidelines suggest no more than 10 a week and 4 on any day. If you drink heavily every day, talk to a doctor before cutting back suddenly.</p>`;
   };
 
   /* check-in sheet (from Today) */
   App.act.checkIn = () => {
-    let n = 1;
-    const body = UI.sheet(`<h2>Alcohol check-in</h2><p class="muted">Today, ${U.pretty(U.today())}</p>
+    let n = 0;
+    const why = [];
+    const body = UI.sheet(`<h2>Alcohol check-in</h2><p class="muted">Today, ${U.pretty(U.today())}${q.plannedDry() ? ' · planned alcohol-free day' : ''}</p>
       <button class="btn block tint" style="--c:var(--good);margin-top:18px" data-act="dry" data-day="today">I didn't drink today</button>
-      <div class="label center" style="margin-top:22px">Or log how many drinks</div>
-      <div class="counter"><button class="round-btn" id="ci-minus" aria-label="One fewer">−</button><div class="big" id="ci-n">1</div><button class="round-btn" id="ci-plus" aria-label="One more">+</button></div>
+      <div class="label center" style="margin-top:22px">Or log what you had</div>
+      <div class="counter"><button class="round-btn" id="ci-minus" aria-label="One fewer">−</button><div class="big" id="ci-n">0</div><button class="round-btn" id="ci-plus" aria-label="One more">+</button></div>
       <p class="center fine">standard drinks</p>
-      <button class="btn block secondary" style="margin-top:14px" id="ci-save">Save 1 drink</button>`);
-    const upd = () => { body.querySelector('#ci-n').textContent = n; body.querySelector('#ci-save').textContent = `Save ${plural(n, 'drink')}`; };
-    body.querySelector('#ci-minus').onclick = () => { n = Math.max(1, n - 1); upd(); };
+      ${pourChips('ciPour')}
+      <div class="label">What was going on? <span class="muted" style="font-weight:500">(optional)</span></div>
+      <div id="ci-why">${whyChips([])}</div>
+      <button class="btn block secondary" style="margin-top:16px" id="ci-save" disabled>Save</button>`);
+    const upd = () => {
+      body.querySelector('#ci-n').textContent = fmtD(n);
+      const b = body.querySelector('#ci-save'); b.disabled = n <= 0;
+      b.textContent = n > 0 ? `Save ${fmtD(n)} ${stdTxt(n)}` : 'Save';
+    };
+    body.querySelector('#ci-minus').onclick = () => { n = Math.max(0, n - 1); upd(); };
     body.querySelector('#ci-plus').onclick = () => { n = Math.min(40, n + 1); upd(); };
+    App.act.ciPour = el => { n = Math.min(40, n + +el.dataset.d); upd(); };
+    body.querySelector('#ci-why').onclick = e => {
+      const b = e.target.closest('[data-t]'); if (!b) return;
+      e.stopPropagation();
+      const i = why.indexOf(b.dataset.t);
+      i < 0 ? why.push(b.dataset.t) : why.splice(i, 1);
+      b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
+    };
     body.querySelector('#ci-save').onclick = () => {
-      const s = S(), t = U.today();
-      s.drinks[t] = n;
+      if (n <= 0) return;
+      const s = S(), t = U.today(), before = s.drinks[t] || 0;
+      s.drinks[t] = fmtD(n);
+      if (why.length) s.drinkWhy[t] = [...why];
       UI.closeSheet();
       Game.award(`sipcheck:${t}`, 5, 'Checked in');
+      checkDayLimit(t, before, s.drinks[t]);
       App.commit();
     };
   };
@@ -280,23 +387,94 @@
     const s = S(), day = App.ui.sipDay === 'yesterday' ? U.addDays(U.today(), -1) : U.today();
     const d = +el.dataset.d, cur = s.drinks[day];
     if (cur === undefined && d < 0) return;
-    s.drinks[day] = U.clamp((cur ?? 0) + d, 0, 40);
+    s.drinks[day] = fmtD(U.clamp((cur ?? 0) + d, 0, 40));
+    if (s.drinks[day] === 0) delete s.drinkWhy[day];
     Game.award(`sipcheck:${day}`, 5, 'Checked in');
+    checkDayLimit(day, cur || 0, s.drinks[day]);
     App.commit();
   };
   App.act.dry = el => {
     const s = S(), day = el.dataset.day === 'yesterday' ? U.addDays(U.today(), -1) : U.today();
-    if (s.drinks[day] > 0 && !confirm(`You logged ${plural(s.drinks[day], 'drink')}. Change it to none?`)) return;
+    if (s.drinks[day] > 0 && !confirm(`You logged ${plural(fmtD(s.drinks[day]), 'drink')}. Change it to none?`)) return;
     s.drinks[day] = 0;
+    delete s.drinkWhy[day];
     UI.closeSheet();
     Game.award(`sipcheck:${day}`, 5, 'Checked in');
     Game.award(`dry:${day}`, 25, 'Alcohol-free day');
+    if (q.plannedDry(day)) Game.award(`afplan:${day}`, 10, 'Kept your plan');
     App.commit();
   };
+  App.act.why = el => {
+    const s = S(), day = el.dataset.day === 'yesterday' ? U.addDays(U.today(), -1) : U.today();
+    const list = s.drinkWhy[day] || (s.drinkWhy[day] = []), i = list.indexOf(el.dataset.t);
+    i < 0 ? list.push(el.dataset.t) : list.splice(i, 1);
+    if (!list.length) delete s.drinkWhy[day];
+    Store.save(); App.refresh();
+  };
 
-  /* ---- craving help ---- */
-  let urgeTimer = null;
+  /* ---- plan: alcohol-free days + if-then plans ---- */
+  App.act.afDay = el => {
+    const sg = S().settings, d = +el.dataset.d, list = sg.afDays || (sg.afDays = []);
+    const i = list.indexOf(d);
+    i < 0 ? list.push(d) : list.splice(i, 1);
+    Store.save(); App.refresh();
+  };
+  App.act.addPlan = () => {
+    const body = UI.sheet(`<h2>Make an if-then plan</h2>
+      <p class="muted">Pick the moment you usually reach for a drink, and what you'll do instead.</p>
+      <div class="stack" style="margin-top:16px">
+        <label class="field"><span>If / when…</span><input class="input" id="pl-when" maxlength="80" placeholder="I get home from work"></label>
+        <label class="field"><span>then I'll…</span><input class="input" id="pl-then" maxlength="100" placeholder="make a sparkling water first"></label>
+        <button class="btn block" id="pl-save">Save plan</button>
+        <div><div class="label">Ideas</div><div class="list" id="pl-ideas">${PLAN_PRESETS.map((p, i) => `<button class="item compact" data-i="${i}"><span class="grow small" style="white-space:normal;text-align:left">${planLine(p)}</span></button>`).join('')}</div></div>
+      </div>`);
+    body.querySelector('#pl-ideas').onclick = e => {
+      const b = e.target.closest('[data-i]'); if (!b) return;
+      const p = PLAN_PRESETS[+b.dataset.i];
+      body.querySelector('#pl-when').value = p.when; body.querySelector('#pl-then').value = p.then;
+    };
+    body.querySelector('#pl-save').onclick = () => {
+      const when = body.querySelector('#pl-when').value.trim().replace(/[.,]+$/, ''), then = body.querySelector('#pl-then').value.trim().replace(/\.+$/, '');
+      if (!when || !then) return UI.toast('Fill in both parts');
+      S().plans.push({ id: U.uid(), when, then });
+      UI.closeSheet();
+      Game.award('plan:first', 10, 'Plan made');
+      App.commit();
+    };
+  };
+  App.act.delPlan = el => { if (!confirm('Delete this plan?')) return; S().plans = S().plans.filter(p => p.id !== el.dataset.id); Store.save(); App.refresh(); };
+
+  /* ---- craving help: name the need → swaps → breathe or wait it out ---- */
+  let urgeTimer = null, curNeed = null;
   App.act.urge = () => {
+    curNeed = null;
+    S().delayUntil = 0; Store.save();
+    const plans = S().plans;
+    const body = UI.sheet(`<h2>Having a craving?</h2>
+      <p class="muted">What would the drink do for you right now?</p>
+      <div class="chips" id="need-chips" style="margin-top:14px">${NEEDS.map(n => `<button class="chip" data-n="${n.id}" aria-pressed="false">${n.name}</button>`).join('')}</div>
+      <div id="need-out" aria-live="polite"></div>
+      ${plans.length ? `<div class="label">Your plans</div><div class="note-card small">${plans.map(planLine).join('<br>')}</div>` : ''}
+      <button class="btn block" style="margin-top:20px" data-act="urgeBreathe">Breathe through it · 3 min</button>
+      <button class="btn block secondary" style="margin-top:8px" data-act="urgeDelay">Wait 20 minutes</button>
+      <button class="link-btn" style="width:100%;margin-top:4px" data-act="closeSheet">Close</button>`);
+    body.querySelector('#need-chips').onclick = e => {
+      const b = e.target.closest('[data-n]'); if (!b) return;
+      curNeed = b.dataset.n;
+      body.querySelectorAll('#need-chips .chip').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      const n = needById(curNeed);
+      body.querySelector('#need-out').innerHTML = `<div class="label">Try one of these instead</div><div class="list">${n.swaps.map(w => `<div class="item compact"><span class="grow small" style="white-space:normal">${w}</span></div>`).join('')}</div>`;
+    };
+  };
+  App.act.urgeDelay = () => {
+    const s = S();
+    s.delayUntil = Date.now() + 20 * 60e3;
+    s.urgeNeed = curNeed;
+    Store.save(); UI.closeSheet();
+    UI.toast('Timer set. Do something else for 20 minutes.');
+    App.refresh();
+  };
+  App.act.urgeBreathe = () => {
     const started = Date.now();
     let promptIdx = 0;
     UI.sheet(`<div class="center">
@@ -324,7 +502,8 @@
   App.act.urgeDone = () => {
     const s = S(), today = U.today();
     const n = s.urges.filter(u => u.date === today).length;
-    s.urges.push({ ts: Date.now(), date: today });
+    s.urges.push({ ts: Date.now(), date: today, need: curNeed || s.urgeNeed || null });
+    s.delayUntil = 0; s.urgeNeed = null; curNeed = null;
     UI.closeSheet();
     if (n < 3) Game.award(`urge:${today}:${n}`, 20, 'Craving beaten');
     else UI.toast('Well done. That takes strength.');
