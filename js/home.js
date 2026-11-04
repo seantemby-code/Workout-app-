@@ -4,55 +4,90 @@
   const QUAL = ['', 'Rough', 'Restless', 'Okay', 'Good', 'Great'];
   const initial = () => U.esc((S().profile.name || 'S')[0].toUpperCase());
 
+  /* rotating, kind greetings: stable for the day and time band */
+  const GREETINGS = {
+    morning: ['Good morning, {n}', 'Morning, {n}! Water first?', 'Rise and shine, {n}', 'Hello, sunshine', 'Morning, {n}. Fresh start'],
+    afternoon: ['Good afternoon, {n}', 'Afternoon, {n}! Stretch break?', 'Hey {n}, halfway there', 'Keep it rolling, {n}'],
+    evening: ['Good evening, {n}', 'Evening, {n}. Kettle on?', 'Winding down, {n}?', 'Nice work today, {n}'],
+    night: ['Hey, night owl', 'Still up, {n}?', 'Time to wind down, {n}', 'Sleep well soon, {n}']
+  };
+  function greeting(h) {
+    const band = h < 5 || h >= 22 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+    const list = GREETINGS[band], name = S().profile.name || 'friend';
+    return list[U.hash(U.today() + band) % list.length].replace('{n}', U.esc(name));
+  }
+  function streakLine(n) {
+    if (!n) return q.bestXpStreak() > 0 ? 'Streaks bend, they don’t break' : 'Let’s start a streak today';
+    if (n === 1) return '1-day streak. Great start!';
+    if (n < 3) return `${n}-day streak`;
+    if (n < 7) return `${n}-day streak · on a roll`;
+    if (n < 14) return `${n}-day streak · unstoppable`;
+    return `${n}-day streak · legendary`;
+  }
+  function mood(done, h, slept) {
+    if (done === 5) return 'cool';
+    if ((h < 11 && !slept) || h >= 22) return 'sleepy';
+    if (done >= 4) return 'beaming';
+    if (done >= 2) return 'happy';
+    return 'calm';
+  }
+  const CHEERS = ['You’re doing great.', 'One small step at a time.', 'Little wins add up.', 'Proud of you.', 'Sunshine says hi!', 'A glass of water, maybe?', 'You showed up. That counts.'];
+  let prevDone = null;
+
   /* one checklist row: tappable label (goes to details) + one control on the right */
-  const row = (href, badge, title, sub, control) => `<div class="item">
+  const row = (href, badge, title, sub, control, cls = '') => `<div class="item ${cls}">
       <a class="row grow" href="${href}" style="min-width:0">${badge}<span class="grow"><span class="t" style="display:block">${title}</span><span class="s" style="display:block">${sub}</span></span></a>
       ${control}</div>`;
-  const check = '<span class="check-done" role="img" aria-label="Done">' + I.check + '</span>';
+  const check = pop => `<span class="check-done${pop ? ' pop' : ''}" role="img" aria-label="Done">${Art.sunCheck()}</span>`;
   const stepper = (act, val, label) => `<div class="stepper" role="group" aria-label="${label}"><button data-act="${act}" data-d="-1" aria-label="One less">−</button><b>${val}</b><button data-act="${act}" data-d="1" aria-label="One more">+</button></div>`;
 
   App.views.home = () => {
     const s = S(), lv = Game.level(), st = q.xpStreak();
     const quests = Game.questsFor(), Q = Object.fromEntries(quests.map(x => [x.id, x]));
     const now = new Date(), h = now.getHours();
-    const greet = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     const dateStr = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
     const doneCount = quests.filter(x => x.done).length;
     const t = U.today(), w = q.workoutsOn(t), sl = q.sleepOn(t), f = q.fuel(), dr = s.drinks[t];
     const sg = s.settings;
     const wk = q.workoutsInWeek().length, recent = q.sleepRecent(7), avgSleep = U.avg(recent.map(x => x.hours));
     const drinksWk = q.drinksWeek();
+    const just = id => !!(prevDone && Q[id].done && !prevDone.has(id));
+    const glow = id => just(id) ? 'glow' : '';
+    const perfect = doneCount === 5;
+    prevDone = new Set(quests.filter(x => x.done).map(x => x.id));
 
     return `
+    <div class="sun-peek" aria-hidden="true"></div>
     <header class="page-head">
-      <div><div class="date">${U.esc(dateStr)}</div><h1>${greet}${s.profile.name ? `, ${U.esc(s.profile.name)}` : ''}</h1></div>
+      <div><div class="date">${U.esc(dateStr)}</div><h1>${greeting(h)}</h1></div>
       <a class="avatar" href="#/me" aria-label="Profile and settings">${initial()}</a>
     </header>
 
-    <div class="card">
-      <div class="status">
-        <span class="streak">${I.flame} ${st.count ? `${st.count}-day streak` : 'Start a streak today'}</span>
-        <span class="lvl">Level ${lv.level} · ${lv.need - lv.into} XP to next</span>
+    <div class="card row" style="gap:14px">
+      <button class="buddy" data-act="buddy" aria-label="Your sun companion. Tap for a cheer">${Art.buddy(mood(doneCount, h, !!sl))}</button>
+      <div class="status-text">
+        <div class="line1">${streakLine(st.count)}</div>
+        <div class="line2">Level ${lv.level} · ${lv.need - lv.into} XP to level ${lv.level + 1}</div>
+        <div class="bar sun"><i style="width:${(lv.pct * 100).toFixed(1)}%"></i></div>
       </div>
-      <div class="bar" style="--c:var(--move)"><i style="width:${(lv.pct * 100).toFixed(1)}%"></i></div>
     </div>
 
     <section class="sec">
-      <div class="sec-head"><h2>Today</h2><span class="small muted">${doneCount} of 5 done</span></div>
+      <div class="sec-head"><h2 class="${perfect ? 'perfect' : ''}">${perfect ? 'Perfect day' : 'Today'}</h2><span class="small muted">${doneCount} of 5 done</span></div>
       <div class="list">
         ${row('#/train', Art.badge(I.dumbbell, 'var(--move)'), 'Workout',
           w.length ? `${Math.max(1, Math.round(U.sum(w.map(x => x.duration)) / 60))} min · ${U.sum(w.map(x => x.sets))} sets` : `${App.ui.minutes}-minute ${FOCUS[App.ui.focus].name.toLowerCase()} workout`,
-          Q.workout.done ? check : '<button class="btn sm" data-act="quickStart">Start</button>')}
+          Q.workout.done ? check(just('workout')) : '<button class="btn sm" data-act="quickStart">Start</button>', glow('workout'))}
         ${row('#/sleep', Art.badge(I.sleep, 'var(--sleep)'), 'Sleep',
           sl ? `${U.hm(sl.hours)} · ${QUAL[sl.quality] || ''}` : 'How did you sleep last night?',
-          Q.sleep.done ? check : '<button class="btn sm secondary" data-act="logSleep">Log</button>')}
-        ${row('#/fuel', Art.badge(I.drop, 'var(--water)'), 'Water', Q.water.done ? `<span class="goal-met">${f.water} glasses · goal met</span>` : `${f.water} of ${sg.waterGoal} glasses`, stepper('water', f.water, 'Glasses of water'))}
-        ${row('#/fuel', Art.badge(I.apple, 'var(--food)'), 'Fruit &amp; veg', Q.veg.done ? `<span class="goal-met">${f.veg} servings · goal met</span>` : `${f.veg} of ${sg.vegGoal} servings`, stepper('veg', f.veg, 'Servings of fruit and veg'))}
+          Q.sleep.done ? check(just('sleep')) : '<button class="btn sm secondary" data-act="logSleep">Log</button>', glow('sleep'))}
+        ${row('#/fuel', Art.badge(I.drop, 'var(--water)'), 'Water', Q.water.done ? `<span class="goal-met">${f.water} glasses · goal met</span>` : `${f.water} of ${sg.waterGoal} glasses`, stepper('water', f.water, 'Glasses of water'), glow('water'))}
+        ${row('#/fuel', Art.badge(I.apple, 'var(--food)'), 'Fruit &amp; veg', Q.veg.done ? `<span class="goal-met">${f.veg} servings · goal met</span>` : `${f.veg} of ${sg.vegGoal} servings`, stepper('veg', f.veg, 'Servings of fruit and veg'), glow('veg'))}
         ${row('#/sip', Art.badge(I.glassW, 'var(--drink)'), 'Alcohol',
           dr === undefined ? 'Not checked in yet' : dr === 0 ? 'Alcohol-free today' : `${dr} drink${dr > 1 ? 's' : ''} today`,
-          dr === undefined ? '<button class="btn sm secondary" data-act="checkIn">Check in</button>' : check)}
+          dr === undefined ? '<button class="btn sm secondary" data-act="checkIn">Check in</button>' : check(just('sip')), glow('sip'))}
       </div>
-      <p class="fine" style="margin:10px 4px 0">${doneCount === 5 ? 'All done today. Great work!' : 'Finish all 5 for a 50 XP bonus. Earn 50 XP a day to keep your streak.'}</p>
+      <p class="fine" style="margin:10px 4px 0">${perfect ? 'All five done. Your sun is wearing sunglasses. 😎' : 'Finish all 5 for a 50 XP bonus. Earn 50 XP a day to keep your streak.'}</p>
     </section>
 
     <section class="sec">
@@ -77,6 +112,24 @@
         <button class="icon-btn" data-act="remDismiss" aria-label="Dismiss">${I.close}</button>
       </div></section>` : ''}
     `;
+  };
+
+  /* once-a-day "perfect day" moment */
+  App.views.home.mount = () => {
+    const s = S(), t = U.today();
+    if (Game.questsFor().every(x => x.done) && s.perfectDay !== t) {
+      s.perfectDay = t; Store.save();
+      const tab = document.querySelector('#tabbar a[data-tab="home"]');
+      if (tab) { tab.classList.add('spin'); setTimeout(() => tab.classList.remove('spin'), 1300); }
+      const b = document.querySelector('.buddy'); if (b) { b.classList.add('wiggle'); setTimeout(() => b.classList.remove('wiggle'), 700); }
+      if (s.settings.sound) { U.beep(523, .14); setTimeout(() => U.beep(659, .14), 140); setTimeout(() => U.beep(784, .14), 280); setTimeout(() => U.beep(1046, .3), 420); }
+      U.buzz([30, 50, 30, 50, 60]);
+    }
+  };
+  App.act.buddy = el => {
+    el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
+    setTimeout(() => el.classList.remove('wiggle'), 700);
+    UI.toast(CHEERS[Math.floor(Math.random() * CHEERS.length)]);
   };
 
   /* quick start from Today: uses the Workout tab's last choices */

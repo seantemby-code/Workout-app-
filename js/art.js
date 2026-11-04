@@ -65,5 +65,36 @@ const Art = (() => {
   }
   function glyph(cat, sm = false) { return badge(I.cat[cat] || I.cat.core, 'var(--move)', false, sm); }
   function medal(color, glyph) { return `<div class="medal" style="--c:${color}">${glyph}</div>`; }
-  return { badge, glyph, medal };
+  /* finished-item tick: a little sun */
+  function sunCheck() {
+    let rays = '';
+    for (let i = 0; i < 8; i++) rays += `<line x1="17" y1="2.5" x2="17" y2="6" transform="rotate(${i * 45} 17 17)"/>`;
+    return `<svg viewBox="0 0 34 34" aria-hidden="true"><g stroke="#ffb877" stroke-width="2.6" stroke-linecap="round">${rays}</g><circle cx="17" cy="17" r="10.5" fill="#ff9a5c"/><path d="m12.5 17.2 3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  /* the sun companion: sleepy, calm, happy, beaming, cool */
+  function buddy(mood) {
+    const ink = '#5a2a14';
+    let rays = '';
+    for (let i = 0; i < 12; i++) rays += `<line x1="32" y1="${i % 2 ? 6 : 3}" x2="32" y2="9.5" transform="rotate(${i * 30} 32 32)"/>`;
+    const eyes = {
+      sleepy: `<path d="M22.5 29.5q3 2.2 6 0M35.5 29.5q3 2.2 6 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+      calm: `<circle cx="25.5" cy="29" r="2.2" fill="${ink}"/><circle cx="38.5" cy="29" r="2.2" fill="${ink}"/>`,
+      happy: `<circle cx="25.5" cy="29" r="2.4" fill="${ink}"/><circle cx="38.5" cy="29" r="2.4" fill="${ink}"/><circle cx="26.3" cy="28.2" r=".8" fill="#fff"/><circle cx="39.3" cy="28.2" r=".8" fill="#fff"/>`,
+      beaming: `<path d="M22.5 30q3-3.4 6 0M35.5 30q3-3.4 6 0" stroke="${ink}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+      cool: `<rect x="19.5" y="25" width="11" height="7.5" rx="3" fill="#2b1e19"/><rect x="33.5" y="25" width="11" height="7.5" rx="3" fill="#2b1e19"/><path d="M30.5 27.5h3" stroke="#2b1e19" stroke-width="2"/><path d="M21.5 26.5l3 0" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`
+    }[mood];
+    const mouth = {
+      sleepy: `<path d="M29.5 38.5h5" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><text x="47" y="16" font-family="Nunito, sans-serif" font-weight="800" font-size="10" fill="#9a7bd1">z</text><text x="53" y="9" font-family="Nunito, sans-serif" font-weight="800" font-size="7" fill="#9a7bd1">z</text>`,
+      calm: `<path d="M28 37.5q4 3 8 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+      happy: `<path d="M26.5 36.5q5.5 5.5 11 0" stroke="${ink}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+      beaming: `<path d="M26 35.5q6 9 12 0z" fill="${ink}"/><path d="M28.6 39.2q3.4 2.2 6.8 0" stroke="#ff7385" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+      cool: `<path d="M27 37q6 5 11-1" stroke="${ink}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`
+    }[mood];
+    const cheeks = mood === 'sleepy' || mood === 'calm' ? '' : `<circle cx="21.5" cy="36" r="3.2" fill="#ff7385" opacity=".45"/><circle cx="42.5" cy="36" r="3.2" fill="#ff7385" opacity=".45"/>`;
+    return `<svg viewBox="0 0 64 64" role="img" aria-label="Your sun is feeling ${mood}">
+      <defs><radialGradient id="buddyFace" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffe3ad"/><stop offset=".6" stop-color="#ffb46b"/><stop offset="1" stop-color="#ff9466"/></radialGradient></defs>
+      <g class="rays" stroke="#ffb877" stroke-width="3.2" stroke-linecap="round" opacity="${mood === 'sleepy' ? .45 : 1}">${rays}</g>
+      <circle cx="32" cy="32" r="19.5" fill="url(#buddyFace)"/>${cheeks}${eyes}${mouth}</svg>`;
+  }
+  return { badge, glyph, medal, sunCheck, buddy };
 })();

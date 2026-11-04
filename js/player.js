@@ -126,7 +126,7 @@ const Player = (() => {
         <div class="title">${U.esc(P.rt.name)}<small>Exercise ${exIdx + 1} of ${total} · <span id="np-el">${U.mmss((Date.now() - P.started) / 1000)}</span></small></div>
         <button class="link-btn" data-act="pEnd">End</button>
       </div>
-      <div class="bar" style="--c:var(--move)"><i class="np-prog" style="width:${(progress() * 100).toFixed(1)}%"></i></div>
+      <div class="bar sun"><i class="np-prog" style="width:${(progress() * 100).toFixed(1)}%"></i></div>
       <div class="np-main">${main}
         ${ex ? `<div class="cue">${ex.cue}</div>` : ''}
       </div>
@@ -165,7 +165,7 @@ const Player = (() => {
     const s = P.summary, root = el();
     root.innerHTML = `<div class="np" style="justify-content:center">
       <div class="np-main" style="flex:0">
-      ${s.sets ? `<div class="celebrate-ic" style="margin:0 auto"><span class="check-done" style="width:64px;height:64px">${I.check.replace('<svg', '<svg style="width:32px;height:32px"')}</span></div>
+      ${s.sets ? `<div style="width:84px;height:84px;margin:0 auto" class="check-done pop">${Art.sunCheck().replace('<svg', '<svg style="width:84px;height:84px"')}</div>
         <h1 style="margin-top:16px">Workout complete</h1>
         <p class="muted" style="margin-top:4px">${U.esc(P.rt.name)} · +${s.xp} XP</p>
         <div class="card inline-stats" style="margin-top:22px"><div><b>${U.mmss(s.duration)}</b><span>Time</span></div><div><b>${s.sets}</b><span>Sets</span></div><div><b>${s.reps}</b><span>Reps</span></div></div>

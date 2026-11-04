@@ -4,7 +4,13 @@
 
 A simple, gamified daily checklist for four goals: **move more, sleep better, eat well and drink less.**
 
-**Design principles:** one main action per screen, plain language, big tap targets, system fonts, automatic light/dark mode, and colour used only to tell the four goals apart. Logging happens in quick bottom sheets so you never lose your place. Points and badges show up as small, non-blocking messages.
+**Design principles:** one main action per screen, plain language, big tap targets, automatic light/dark mode, and colour used only to tell the four goals apart. Logging happens in quick bottom sheets so you never lose your place. Points and badges show up as small, non-blocking messages.
+
+**Sunrise theme:** warm cream (light) or pre-dawn navy (dark), sunrise-gradient buttons, rounded Nunito headings, and a soft sun peeking over the top of Today. A little touch of fun:
+- a **sun companion** that's sleepy until you log your sleep, gets happier as you tick things off, and wears sunglasses on a perfect day (tap it for a cheer)
+- finished items get a **sun tick** that pops in, with a brief glow on the row
+- a once-a-day **"Perfect day"** moment when all five are done
+- **greetings** that change through the day, and **kind streak messages** ("Streaks bend, they don't break")
 
 ## Run it
 
