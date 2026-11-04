@@ -52,11 +52,11 @@ const Train = (() => {
       App.mixes = {}; mixDay = d;
       const rot = ['upper', 'lower', 'core', 'hiit'][U.hash(d) % 4];
       const defs = [
-        { name: 'Daily Mix 1', focus: 'full', minutes: 20, sub: 'Full body, fresh daily' },
-        { name: 'Daily Mix 2', focus: rot, minutes: 20, sub: `${FOCUS[rot].name} focus` },
-        { name: 'Quick 10', focus: U.hash(d + 'q') % 2 ? 'hiit' : 'full', minutes: 10, sub: 'Short on time? Hit play.' },
+        { name: 'Sunrise Flow', focus: 'full', minutes: 20, sub: 'Full body, fresh each day' },
+        { name: 'Midday Session', focus: rot, minutes: 20, sub: `${FOCUS[rot].name} focus` },
+        { name: 'Quick 10', focus: U.hash(d + 'q') % 2 ? 'hiit' : 'full', minutes: 10, sub: 'Short on time? Start here.' },
         { name: 'Wind-down Stretch', focus: 'mobility', minutes: 10, sub: 'Loosen up before bed' },
-        { name: 'Weekend Long Play', focus: 'full', minutes: 30, sub: 'The full album' }
+        { name: 'The Long Arc', focus: 'full', minutes: 30, sub: 'A full, unhurried session' }
       ];
       defs.forEach((m, i) => {
         const id = `mix-${d}-${i}`;
@@ -75,7 +75,7 @@ const Train = (() => {
   const routineRow = rt => {
     const st = stats(rt);
     return `<button class="li" data-act="go" data-to="routine/${rt.id}"><div class="thumb">${Art.cover(rt.cover || rt.id)}</div>
-      <div class="grow"><div class="t">${U.esc(rt.name)}</div><div class="s">${rt.saved ? 'Saved mix' : 'Routine'} · ${st.n} exercises · ~${st.min} min</div></div></button>`;
+      <div class="grow"><div class="t">${U.esc(rt.name)}</div><div class="s">${rt.saved ? 'Saved session' : 'Routine'} · ${st.n} exercises · ~${st.min} min</div></div></button>`;
   };
   const target = (ex, x) => ex.type === 'time' ? `${x.target}s` : `${x.target} reps${ex.side ? ' / side' : ''}`;
   const exRow = (x, i) => {
@@ -94,7 +94,7 @@ const Train = (() => {
     const hist = s.workouts.slice(-6).reverse();
     return `
     <header class="hero" style="--hue:var(--orange)">
-      <div class="hero-top"><div><div class="eyebrow">Bodyweight · anywhere</div><h1 style="margin-top:6px">Train</h1></div><a class="avatar" href="#/me">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a></div>
+      <div class="hero-top"><div><div class="eyebrow">Bodyweight · anywhere</div><h1 style="margin-top:6px">Move</h1></div><a class="avatar" href="#/me">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a></div>
       <div class="card" style="margin-top:18px;background:rgba(0,0,0,.25)">
         <div class="label">Focus</div>
         <div class="chips">${Object.entries(FOCUS).map(([k, v]) => `<button class="chip ${ui.focus === k ? 'on' : ''}" data-act="setUi" data-k="focus" data-v="${k}">${v.name}</button>`).join('')}</div>
@@ -102,12 +102,12 @@ const Train = (() => {
         <div class="chips">${[10, 20, 30, 45].map(m => `<button class="chip ${ui.minutes === m ? 'on' : ''}" data-act="setUi" data-k="minutes" data-v="${m}" data-num="1">${m} min</button>`).join('')}</div>
         <div class="label">Level</div>
         <div class="chips">${Object.entries(LEVELS).map(([k, v]) => `<button class="chip ${s.settings.level === k ? 'on' : ''}" data-act="setLevel" data-v="${k}">${v.name}</button>`).join('')}</div>
-        <button class="btn block" style="margin-top:16px" data-act="generate">${I.shuffle.replace('<svg', '<svg width="20" height="20"')} Mix me a workout</button>
+        <button class="btn block" style="margin-top:16px" data-act="generate">${I.shuffle.replace('<svg', '<svg width="20" height="20"')} Compose a session</button>
       </div>
     </header>
 
     <section class="sec">
-      <div class="sec-head"><h2>Made for you</h2></div>
+      <div class="sec-head"><h2>Today’s <em>sessions</em></h2></div>
       <div class="shelf">${mixes.map(albumCard).join('')}</div>
     </section>
 
@@ -119,7 +119,7 @@ const Train = (() => {
       </div>
     </section>
 
-    ${hist.length ? `<section class="sec"><div class="sec-head"><h2>Recently played</h2></div><div class="list">
+    ${hist.length ? `<section class="sec"><div class="sec-head"><h2>Recent sessions</h2></div><div class="list">
       ${hist.map(w => `<div class="li"><div class="thumb">${Art.cover(w.cover || w.name)}</div><div class="grow"><div class="t">${U.esc(w.name)}</div>
         <div class="s">${U.ago(w.date)} · ${Math.max(1, Math.round(w.duration / 60))} min · ${w.sets} sets · <span style="color:var(--mustard)">+${w.xp} XP</span></div></div></div>`).join('')}
     </div></section>` : ''}
@@ -141,7 +141,7 @@ const Train = (() => {
   /* ---------- Routine (playlist) page ---------- */
   App.views.routine = id => {
     const rt = App.findRoutine(id);
-    if (!rt) return `<div class="sec"><div class="empty">${I.library}This mix has left the building.<br><br><a class="btn sm" href="#/train">Back to Train</a></div></div>`;
+    if (!rt) return `<div class="sec"><div class="empty">${I.library}This session has drifted out of view.<br><br><a class="btn sm" href="#/train">Back to Train</a></div></div>`;
     const st = stats(rt);
     const own = S().routines.includes(rt);
     const hue = HUE[rt.focus] || HUE.custom;
@@ -152,15 +152,15 @@ const Train = (() => {
         <div class="playlist-hero">
           <div class="cover">${Art.cover(rt.cover || rt.id, rt.name.length < 18 ? rt.name : '', rt.generated ? `${st.min} min` : '')}</div>
           <div>
-            <div class="eyebrow">${rt.generated && !own ? 'Hi-Fi Mix' : own && rt.saved ? 'Saved mix' : 'Routine'}</div>
+            <div class="eyebrow">${rt.generated && !own ? 'Today’s session' : own && rt.saved ? 'Saved session' : 'Routine'}</div>
             <h1 style="margin-top:6px">${U.esc(rt.name)}</h1>
-            <p class="sub">${st.n} exercises · ${st.sets} sets · about ${st.min} min${plays ? ` · played ${plays}×` : ''}</p>
+            <p class="sub">${st.n} exercises · ${st.sets} sets · about ${st.min} min${plays ? ` · done ${plays}×` : ''}</p>
           </div>
         </div>
       </header>
       <div class="actions">
         ${!own ? `<button class="icon-btn" data-act="saveRoutine" data-id="${rt.id}" title="Save to library">${I.heart}</button>` : `<button class="icon-btn on" title="In your library">${I.heartFill}</button>`}
-        ${App.temp && App.temp.id === rt.id ? `<button class="icon-btn" data-act="generate" title="Remix">${I.shuffle}</button>` : ''}
+        ${App.temp && App.temp.id === rt.id ? `<button class="icon-btn" data-act="generate" title="Recompose">${I.shuffle}</button>` : ''}
         ${own ? `<button class="icon-btn" data-act="editRoutine" data-id="${rt.id}" title="Edit">${I.edit}</button><button class="icon-btn" data-act="deleteRoutine" data-id="${rt.id}" title="Delete">${I.trash}</button>` : ''}
         <div class="grow"></div>
         <button class="play-btn" data-act="play" data-id="${rt.id}" aria-label="Play">${I.play}</button>
@@ -184,7 +184,7 @@ const Train = (() => {
     const copy = JSON.parse(JSON.stringify(rt));
     copy.id = 'r-' + U.uid(); copy.saved = true; copy.createdAt = Date.now(); delete copy.sub;
     S().routines.unshift(copy);
-    UI.toast('Saved to your library', '#2f9a8f');
+    UI.toast('Saved to your library', '#8fc9c0');
     Store.save();
     App.go('routine/' + copy.id);
   };
@@ -213,11 +213,11 @@ const Train = (() => {
   };
   function renderBuilder() {
     const b = App.builder;
-    const html = `<h2>${b.id ? 'Edit routine' : 'New routine'}</h2><p class="small muted">Like a playlist — but every track makes you stronger.</p>
+    const html = `<h2>${b.id ? 'Edit routine' : 'New routine'}</h2><p class="small muted">Choose your moves, set your reps, make it yours.</p>
       <label class="field" style="margin-top:14px"><span>Name</span><input class="input" id="b-name" maxlength="40" placeholder="e.g. Morning Side A" value="${U.esc(b.name)}"></label>
       <div class="label">Rest between sets</div>
       <div class="chips">${[15, 30, 45, 60, 90].map(v => `<button class="chip ${b.rest === v ? 'on' : ''}" data-act="bRest" data-v="${v}">${v}s</button>`).join('')}</div>
-      <div class="label">Tracklist · ${b.exercises.length}</div>
+      <div class="label">Moves · ${b.exercises.length}</div>
       <div class="list">${b.exercises.length ? b.exercises.map((x, i) => {
         const ex = EX[x.exId];
         return `<div class="li" style="flex-wrap:wrap">${Art.glyph(ex.cat, true)}<div class="grow"><div class="t">${ex.name}</div><div class="s">${CATS[ex.cat].name}</div></div>
@@ -227,7 +227,7 @@ const Train = (() => {
             <span class="tiny muted">SETS</span><div class="stepper"><button data-act="bNum" data-i="${i}" data-f="sets" data-d="-1">−</button><b>${x.sets}</b><button data-act="bNum" data-i="${i}" data-f="sets" data-d="1">+</button></div>
             <span class="tiny muted">${ex.type === 'time' ? 'SECS' : 'REPS'}</span><div class="stepper"><button data-act="bNum" data-i="${i}" data-f="target" data-d="-1">−</button><b>${x.target}</b><button data-act="bNum" data-i="${i}" data-f="target" data-d="1">+</button></div>
           </div></div>`;
-      }).join('') : '<div class="empty" style="padding:12px">No tracks yet — add some below.</div>'}</div>
+      }).join('') : '<div class="empty" style="padding:12px">No moves yet — add some below.</div>'}</div>
       <div class="label">Add exercises</div>
       <input class="input" id="b-search" placeholder="Search moves" value="${U.esc(b.q)}">
       <div class="chips scroll" style="margin:10px -18px;padding:0 18px">${[['all', 'All'], ...Object.entries(CATS).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button class="chip ${b.cat === k ? 'on' : ''}" data-act="bCat" data-v="${k}">${n}</button>`).join('')}</div>
@@ -277,7 +277,7 @@ const Train = (() => {
       rt = { id: 'r-' + U.uid(), name, rest: b.rest, exercises: b.exercises, createdAt: Date.now(), focus: 'custom' };
       rt.cover = rt.id;
       S().routines.unshift(rt);
-      Game.award('routine:' + rt.id, 15, 'New routine', '#2f9a8f');
+      Game.award('routine:' + rt.id, 15, 'New routine', '#8fc9c0');
     }
     UI.closeSheet();
     App.commit();

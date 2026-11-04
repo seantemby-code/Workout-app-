@@ -113,14 +113,14 @@ const Player = (() => {
     root.innerHTML = `<div class="np">
       <div class="np-top">
         <button class="icon-btn" data-act="pMin" aria-label="Minimise" style="color:var(--cream)">${I.down}</button>
-        <div><div class="from">Playing from ${P.rt.generated ? 'Hi-Fi mix' : 'your library'}</div><div class="rname">${U.esc(P.rt.name)}</div></div>
+        <div><div class="from">${P.rt.generated ? 'Today’s session' : 'Your routine'}</div><div class="rname">${U.esc(P.rt.name)}</div></div>
         <button class="icon-btn" data-act="pEnd" aria-label="End workout" style="color:var(--cream)">${I.close}</button>
       </div>
       <div class="np-art">${Art.cover(P.rt.cover || P.rt.id)}
         <div class="overlay" style="${timed ? 'background:rgba(0,0,0,.28)' : ''}">
           ${rest ? `<div class="breath"><div class="np-timer timer" id="np-timer" style="font-size:64px">${U.mmss(Math.ceil(P.remain))}</div></div>`
           : ex.type === 'time' ? `<div class="timer" id="np-timer">${U.mmss(Math.ceil(P.remain))}</div>`
-          : `<div style="width:38%;color:#1b140b">${Art.glyph(ex.cat).replace('class="glyph"', 'class="glyph" style="width:100%;height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.35);--c:' + CATS[ex.cat].color + '"')}</div>`}
+          : `<div style="width:26%;color:#0b0b12">${Art.glyph(ex.cat).replace('class="glyph"', 'class="glyph" style="width:100%;height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.35);--c:' + CATS[ex.cat].color + '"')}</div>`}
         </div>
       </div>
       <div class="np-meta">
@@ -138,7 +138,7 @@ const Player = (() => {
         <div class="times"><span id="np-el">${U.mmss((Date.now() - P.started) / 1000)}</span><span id="np-rem">-${U.mmss(remainingEst())}</span></div></div>
       <div class="controls">
         <button class="icon-btn" data-act="pPrev" aria-label="Previous">${I.prev}</button>
-        <button class="main" data-act="pMain" aria-label="${!rest && ex.type === 'reps' ? 'Complete set' : P.running ? 'Pause' : 'Play'}">${mainIcon.replace('stroke="currentColor"', 'stroke="#1b140b"')}</button>
+        <button class="main" data-act="pMain" aria-label="${!rest && ex.type === 'reps' ? 'Complete set' : P.running ? 'Pause' : 'Play'}">${mainIcon.replace('stroke="currentColor"', 'stroke="#0b0b12"')}</button>
         <button class="icon-btn" data-act="pNext" aria-label="Skip">${I.next}</button>
       </div>
       ${up && !rest ? `<div class="upnext">${Art.glyph(up.ex.cat)}<div class="grow"><div class="eyebrow" style="color:rgba(244,236,220,.7)">Up next</div><div style="font-weight:600">${up.ex === ex ? `${up.ex.name} · set ${up.s + 1}` : up.ex.name}</div></div><span class="small" style="opacity:.75">${up.ex.type === 'time' ? up.target + 's' : up.target + ' reps'}</span></div>` : ''}
@@ -162,7 +162,7 @@ const Player = (() => {
       const xp = Math.min(150, 30 + sets * 4 + pbs.length * 10);
       S().workouts.push({ id: U.uid(), date: U.today(), ts: Date.now(), name: P.rt.name, routineId: P.rt.id, cover: P.rt.cover || P.rt.id, duration, sets, reps, exercises: ex.filter(e => e.done.length), xp });
       P.summary.xp = xp;
-      Game.award(null, xp, 'Workout complete', '#d9622b');
+      Game.award(null, xp, 'Workout complete', '#f29c8a');
       Store.save();
     }
     render();
@@ -171,9 +171,9 @@ const Player = (() => {
     const s = P.summary, root = el();
     root.style.setProperty('--hue', 'var(--mustard)');
     root.innerHTML = `<div class="np" style="justify-content:center;text-align:center">
-      ${s.sets ? `<div style="width:200px;margin:0 auto">${Art.bigBurst('#e8a93a', '+' + s.xp)}</div>
-      <div class="eyebrow" style="margin-top:16px;color:var(--cream)">That's a wrap</div>
-      <h1 style="font-size:36px;margin-top:6px">Encore-worthy <em>performance</em></h1>
+      ${s.sets ? `<div style="width:200px;margin:0 auto">${Art.bigBurst('#f2c38a', '+' + s.xp)}</div>
+      <div class="eyebrow" style="margin-top:16px;color:var(--cream)">Session complete</div>
+      <h1 style="font-size:36px;margin-top:6px">Beautifully <em>done</em></h1>
       <p class="muted" style="margin-top:8px">${U.esc(P.rt.name)}</p>
       <div class="grid3" style="margin-top:22px">
         <div class="stat" style="--c:var(--orange)"><div class="k">Time</div><div class="v">${U.mmss(s.duration)}</div></div>
@@ -181,7 +181,7 @@ const Player = (() => {
         <div class="stat" style="--c:var(--mustard)"><div class="k">Reps</div><div class="v">${s.reps}</div></div>
       </div>
       ${s.pbs.length ? `<div class="card" style="margin-top:12px;text-align:left"><div class="eyebrow" style="color:var(--mustard)">New personal bests</div>${s.pbs.map(p => `<div class="row" style="margin-top:8px">${Art.glyph(EX[p.e.exId].cat, true)}<div class="grow">${EX[p.e.exId].name}</div><b>${p.now}${p.e.type === 'time' ? 's' : ''}</b><span class="small muted">was ${p.prev}</span></div>`).join('')}</div>` : ''}`
-      : `<div style="width:120px;margin:0 auto">${Art.burst('#79b1c2')}</div><h1 style="margin-top:16px">No sets logged</h1><p class="muted" style="margin-top:8px">No worries — even pressing play counts as showing up. Try a Quick 10 next time.</p>`}
+      : `<div style="width:120px;margin:0 auto">${Art.burst('#9db5e6')}</div><h1 style="margin-top:16px">No sets logged</h1><p class="muted" style="margin-top:8px">No worries — even pressing play counts as showing up. Try a Quick 10 next time.</p>`}
       <button class="btn block" style="margin-top:24px" data-act="pDone">Done</button>
     </div>`;
     if (s.sets) UI.confetti(90);

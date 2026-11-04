@@ -49,7 +49,7 @@ function onboard() {
     <div class="center" style="padding:8px 0 6px">
       <div style="width:110px;margin:0 auto">${Art.vinyl(.7, 1)}</div>
       <h1 style="margin-top:14px">Welcome to <em>Hi-Fi</em></h1>
-      <p class="muted" style="margin-top:8px;line-height:1.5">Your body, in high fidelity. Train with bodyweight, sleep deeper, eat brighter and drink less — and earn XP for every good choice.</p>
+      <p class="muted" style="margin-top:8px;line-height:1.5">Move, nourish, sleep and drink less, in rhythm with your day. Every good choice lights another star.</p>
     </div>
     <div class="stack" style="margin-top:16px">
       <label class="field"><span>What should we call you?</span><input class="input" id="ob-name" placeholder="Your name" maxlength="24" autocomplete="given-name"></label>
@@ -60,7 +60,7 @@ function onboard() {
         <label class="field"><span>Weekly goal</span><input class="input" id="ob-limit" type="number" min="0" max="100" value="${s.settings.drinkLimit}"></label>
       </div>
       <p class="tiny dim">Everything stays on this device. You can change these any time in your profile.</p>
-      <button class="btn block" id="ob-go">Drop the needle</button>
+      <button class="btn block" id="ob-go">Begin</button>
     </div>`);
   const body = UI.sheetBody();
   body.querySelectorAll('#ob-level button').forEach(b => b.onclick = () => {
@@ -74,7 +74,7 @@ function onboard() {
     s.profile.onboarded = true;
     Store.save();
     UI.closeSheet();
-    Game.award('welcome', 25, 'Welcome aboard', '#e8a93a');
+    Game.award('welcome', 25, 'Welcome aboard', '#f2c38a');
     App.commit();
   };
 }

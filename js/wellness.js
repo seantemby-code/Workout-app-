@@ -20,11 +20,11 @@
     const goalNights = recent.filter(x => x.hours >= goal - 0.25).length;
     const ql = App.ui.quality;
     return `
-    <header class="hero" style="--hue:var(--navy)">
-      <div class="hero-top"><div><div class="eyebrow">Rest &amp; recover</div><h1 style="margin-top:6px">Sleep</h1></div><a class="avatar" href="#/me">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a></div>
+    <header class="hero" style="--hue:var(--plum)">
+      <div class="hero-top"><div><div class="eyebrow">Rest &amp; recover</div><h1 style="margin-top:6px">Night</h1></div><a class="avatar" href="#/me">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a></div>
       <div class="row" style="margin-top:20px;gap:20px">
-        <div class="ring-wrap">${Art.ring(last ? last.hours / goal : 0, 132, 12, 'var(--sky)')}
-          <div class="ring-label"><div><div style="font-size:26px;font-weight:700">${last ? U.hm(last.hours) : '—'}</div><div class="tiny muted">of ${goal}h goal</div></div></div></div>
+        <div class="ring-wrap">${Art.ring(last ? last.hours / goal : 0, 132, 3, 'chrome')}
+          <div class="ring-label"><div><div style="font-family:var(--serif);font-size:34px;line-height:1">${last ? U.hm(last.hours) : '—'}</div><div class="tiny muted">of ${goal}h goal</div></div></div></div>
         <div class="grow">
           <div class="eyebrow">${last ? (last.date === U.today() ? 'Last night' : U.ago(last.date)) : 'No nights yet'}</div>
           ${last ? `<div style="font-size:15px;margin-top:6px">${last.bed} → ${last.wake}</div><div class="moons" style="margin-top:10px;gap:3px">${[1, 2, 3, 4, 5].map(i => `<span style="width:18px;color:${i <= last.quality ? 'var(--sky)' : 'var(--dim)'}">${I.moonFill}</span>`).join('')}</div>`
@@ -61,7 +61,7 @@
       </div>
     </section>
 
-    <section class="sec">${tip(tipOfDay(SLEEP_TIPS), '#79b1c2', 'Wind-down tip')}</section>
+    <section class="sec">${tip(tipOfDay(SLEEP_TIPS), '#9db5e6', 'Wind-down tip')}</section>
 
     ${s.sleep.length ? `<section class="sec"><div class="sec-head"><h2>Sleep log</h2></div><div class="list">
       ${s.sleep.slice(-10).reverse().map(e => `<div class="li"><div class="glyph sm" style="--c:var(--navy);color:var(--sky)">${I.moonFill}</div>
@@ -73,15 +73,15 @@
   App.act.saveSleep = () => {
     const date = document.getElementById('sl-date').value || U.today();
     const bed = document.getElementById('sl-bed').value, wake = document.getElementById('sl-wake').value;
-    if (!bed || !wake) return UI.toast('Add both times', '#cf5d4f');
-    if (date > U.today()) return UI.toast('Can\'t log the future (yet)', '#cf5d4f');
+    if (!bed || !wake) return UI.toast('Add both times', '#e39aa8');
+    if (date > U.today()) return UI.toast('Can\'t log the future (yet)', '#e39aa8');
     const hours = sleepHours(bed, wake);
     const s = S();
     s.sleep = s.sleep.filter(x => x.date !== date);
     s.sleep.push({ id: U.uid(), date, bed, wake, hours, quality: App.ui.quality });
     s.sleep.sort((a, b) => a.date.localeCompare(b.date));
-    Game.award(`sleep:${date}`, 15, 'Sleep logged', '#79b1c2');
-    if (hours >= s.settings.sleepGoal - 0.25) Game.award(`sleepgoal:${date}`, 15, 'Sleep goal hit', '#79b1c2');
+    Game.award(`sleep:${date}`, 15, 'Sleep logged', '#9db5e6');
+    if (hours >= s.settings.sleepGoal - 0.25) Game.award(`sleepgoal:${date}`, 15, 'Sleep goal hit', '#9db5e6');
     App.commit();
   };
   App.act.delSleep = el => { if (!confirm('Delete this night?')) return; S().sleep = S().sleep.filter(x => x.id !== el.dataset.id); Store.save(); App.refresh(); };
@@ -96,9 +96,9 @@
     const days = U.lastDays(7);
     return `
     <header class="hero" style="--hue:var(--olive)">
-      <div class="hero-top"><div><div class="eyebrow">Eat bright</div><h1 style="margin-top:6px">Fuel</h1></div><a class="avatar" href="#/me">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a></div>
+      <div class="hero-top"><div><div class="eyebrow">Eat bright</div><h1 style="margin-top:6px">Nourish</h1></div><a class="avatar" href="#/me">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a></div>
       <div class="row" style="margin-top:20px;gap:20px">
-        <div class="ring-wrap">${Art.ring(score / 100, 132, 12, 'var(--olive)')}<div class="ring-label"><div><div style="font-size:34px;font-weight:700">${score}</div><div class="tiny muted">fuel score</div></div></div></div>
+        <div class="ring-wrap">${Art.ring(score / 100, 132, 3, 'chrome')}<div class="ring-label"><div><div style="font-family:var(--serif);font-size:42px;line-height:1">${score}</div><div class="tiny muted">fuel score</div></div></div></div>
         <div class="grow small" style="line-height:1.7">
           <div class="row"><span class="dot" style="--c:var(--sky)"></span>Water <b class="num" style="margin-left:auto">${f.water}/${s.settings.waterGoal}</b></div>
           <div class="row"><span class="dot" style="--c:var(--olive)"></span>Fruit &amp; veg <b class="num" style="margin-left:auto">${f.veg}/${s.settings.vegGoal}</b></div>
@@ -136,20 +136,20 @@
       <div class="card">${UI.chart(days.map(d => { const sc = q.fuelScore(d); return { key: d, v: sc, text: sc || undefined }; }), { max: 100, height: 110, color: 'var(--olive)' })}</div>
     </section>
 
-    <section class="sec">${tip(tipOfDay(FUEL_TIPS), '#9aa63f', 'Swap of the day')}</section>`;
+    <section class="sec">${tip(tipOfDay(FUEL_TIPS), '#a9c79a', 'Swap of the day')}</section>`;
   };
 
   function setWater(n) {
     const s = S(), f = q.fuel(U.today(), true);
     n = U.clamp(n, 0, 30);
-    for (let i = f.water + 1; i <= Math.min(n, s.settings.waterGoal); i++) Game.award(`water:${U.today()}:${i}`, 2, `Glass ${i} of water`, '#79b1c2');
+    for (let i = f.water + 1; i <= Math.min(n, s.settings.waterGoal); i++) Game.award(`water:${U.today()}:${i}`, 2, `Glass ${i} of water`, '#9db5e6');
     f.water = n;
     App.commit();
   }
   function setVeg(n) {
     const s = S(), f = q.fuel(U.today(), true);
     n = U.clamp(n, 0, 30);
-    for (let i = f.veg + 1; i <= Math.min(n, s.settings.vegGoal); i++) Game.award(`veg:${U.today()}:${i}`, 3, `Serving ${i} of fruit & veg`, '#9aa63f');
+    for (let i = f.veg + 1; i <= Math.min(n, s.settings.vegGoal); i++) Game.award(`veg:${U.today()}:${i}`, 3, `Serving ${i} of fruit & veg`, '#a9c79a');
     f.veg = n;
     App.commit();
   }
@@ -160,12 +160,12 @@
   App.act.addMeal = () => {
     const inp = document.getElementById('meal-name');
     const name = inp.value.trim();
-    if (!name) { inp.focus(); return UI.toast('Name your meal first', '#cf5d4f'); }
+    if (!name) { inp.focus(); return UI.toast('Name your meal first', '#e39aa8'); }
     const rating = App.ui.mealRating, f = q.fuel(U.today(), true);
     const m = { id: U.uid(), name, type: App.ui.mealType || mealType(), rating, ts: Date.now() };
     f.meals.push(m);
     // limit XP to 6 meals a day so it can't be farmed
-    if (f.meals.length <= 6) Game.award(`meal:${m.id}`, RATINGS[rating].xp, rating === 'treat' ? 'Honest log' : `${RATINGS[rating].name} meal`, '#9aa63f');
+    if (f.meals.length <= 6) Game.award(`meal:${m.id}`, RATINGS[rating].xp, rating === 'treat' ? 'Honest log' : `${RATINGS[rating].name} meal`, '#a9c79a');
     App.ui.mealType = null;
     App.commit();
   };
@@ -180,7 +180,7 @@
     const sv = q.savings(), streak = q.dryStreak();
     return `
     <header class="hero" style="--hue:var(--rose)">
-      <div class="hero-top"><div><div class="eyebrow">Mindful drinking</div><h1 style="margin-top:6px">Sip</h1></div><a class="avatar" href="#/me">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a></div>
+      <div class="hero-top"><div><div class="eyebrow">Mindful drinking</div><h1 style="margin-top:6px">Clear</h1></div><a class="avatar" href="#/me">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a></div>
       <div class="seg" style="margin-top:18px;background:rgba(0,0,0,.25);--c:var(--cream)">
         <button class="${App.ui.sipDay !== 'yesterday' ? 'on' : ''}" data-act="setUi" data-k="sipDay" data-v="today">Today</button>
         <button class="${App.ui.sipDay === 'yesterday' ? 'on' : ''}" data-act="setUi" data-k="sipDay" data-v="yesterday">Yesterday</button>
@@ -216,8 +216,8 @@
     </section>
 
     <section class="sec">
-      <div class="card" style="background:linear-gradient(135deg,color-mix(in srgb,var(--plum) 55%,var(--card)),var(--card));position:relative;overflow:hidden">
-        <div style="position:absolute;right:-30px;top:-30px;width:130px;opacity:.35">${Art.burst('#e8a93a', 10)}</div>
+      <div class="card" style="background:linear-gradient(135deg,color-mix(in srgb,var(--plum) 22%,var(--card)),var(--card));position:relative;overflow:hidden">
+        <div style="position:absolute;right:-30px;top:-30px;width:130px;opacity:.35">${Art.burst('#f2c38a', 10)}</div>
         <div class="eyebrow" style="color:var(--cream)">Craving something?</div>
         <h2 style="margin-top:6px">Ride the <em>wave</em></h2>
         <p class="small" style="opacity:.82;margin-top:6px;max-width:380px;line-height:1.5">Urges peak and pass in about 15–20 minutes. A few minutes of guided breathing can carry you over the top. +20 XP.</p>
@@ -227,7 +227,7 @@
 
     <section class="sec">
       <div class="sec-head"><h2>Mocktail hour</h2></div>
-      <div class="shelf">${MOCKTAILS.map(m => `<div class="mocktail"><div class="swatch" style="background:linear-gradient(135deg,${m.a},${m.b})"><div style="position:absolute;right:-12px;bottom:-12px;width:60px;opacity:.6">${Art.burst('#f4ecdc', 8)}</div></div><h3>${m.name}</h3><p>${m.how}</p></div>`).join('')}</div>
+      <div class="shelf">${MOCKTAILS.map(m => `<div class="mocktail"><div class="swatch" style="background:linear-gradient(135deg,${m.a},${m.b})"><div style="position:absolute;right:-12px;bottom:-12px;width:60px;opacity:.6">${Art.burst('#edeef2', 8)}</div></div><h3>${m.name}</h3><p>${m.how}</p></div>`).join('')}</div>
     </section>
 
     <section class="sec"><p class="tiny dim" style="line-height:1.5">One standard drink ≈ a 330ml beer, a small 150ml glass of wine or a 30ml shot. If you drink heavily every day, talk to a doctor before cutting back suddenly — and if drinking is worrying you, reaching out to a GP or a support line is a strong move, not a weak one.</p></section>`;
@@ -236,17 +236,17 @@
   App.act.drink = el => {
     const s = S(), day = App.ui.sipDay === 'yesterday' ? U.addDays(U.today(), -1) : U.today();
     const d = +el.dataset.d, cur = s.drinks[day];
-    if (cur === undefined && d < 0) return UI.toast('Tap “Mark alcohol-free” for a dry day', '#cf5d4f');
+    if (cur === undefined && d < 0) return UI.toast('Tap “Mark alcohol-free” for a dry day', '#e39aa8');
     s.drinks[day] = U.clamp((cur ?? 0) + d, 0, 40);
-    Game.award(`sipcheck:${day}`, 5, 'Honest check-in', '#cf5d4f');
+    Game.award(`sipcheck:${day}`, 5, 'Honest check-in', '#e39aa8');
     App.commit();
   };
   App.act.dry = el => {
     const s = S(), day = el.dataset.day === 'yesterday' ? U.addDays(U.today(), -1) : U.today();
     if (s.drinks[day] > 0 && !confirm(`You logged ${s.drinks[day]} drink${s.drinks[day] > 1 ? 's' : ''} — reset to zero?`)) return;
     s.drinks[day] = 0;
-    Game.award(`sipcheck:${day}`, 5, 'Honest check-in', '#cf5d4f');
-    Game.award(`dry:${day}`, 25, 'Alcohol-free day', '#2f9a8f');
+    Game.award(`sipcheck:${day}`, 5, 'Honest check-in', '#e39aa8');
+    Game.award(`dry:${day}`, 25, 'Alcohol-free day', '#8fc9c0');
     App.commit();
   };
 
@@ -283,8 +283,8 @@
     const s = S(), today = U.today();
     const n = s.urges.filter(u => u.date === today).length;
     s.urges.push({ ts: Date.now(), date: today });
-    if (n < 3) Game.award(`urge:${today}:${n}`, 20, 'Craving surfed', '#2f9a8f');
-    else UI.toast('Wave ridden. Proud of you.', '#2f9a8f');
+    if (n < 3) Game.award(`urge:${today}:${n}`, 20, 'Craving surfed', '#8fc9c0');
+    else UI.toast('Wave ridden. Proud of you.', '#8fc9c0');
     UI.closeSheet();
     App.commit();
   };

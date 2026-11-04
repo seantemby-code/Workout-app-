@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#13110f"/>
-  <g stroke="#e8a93a" stroke-width="10" stroke-linecap="round" opacity=".9">
-    <line x1="256" y1="40" x2="256" y2="110"/><line x1="256" y1="402" x2="256" y2="472"/>
-    <line x1="40" y1="256" x2="110" y2="256"/><line x1="402" y1="256" x2="472" y2="256"/>
-    <line x1="103" y1="103" x2="152" y2="152"/><line x1="360" y1="360" x2="409" y2="409"/>
-    <line x1="103" y1="409" x2="152" y2="360"/><line x1="360" y1="152" x2="409" y2="103"/>
+  <defs>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#9da3ae"/><stop offset=".6" stop-color="#f4f5f7"/><stop offset="1" stop-color="#6e7480"/></linearGradient>
+    <radialGradient id="g" cx=".5" cy=".64" r=".5"><stop offset="0" stop-color="#ffd7b0"/><stop offset=".3" stop-color="#f29c8a"/><stop offset=".6" stop-color="#a86fb8" stop-opacity=".7"/><stop offset="1" stop-color="#07070c" stop-opacity="0"/></radialGradient>
+    <clipPath id="k"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#k)">
+    <rect width="512" height="512" fill="#07070c"/>
+    <rect width="512" height="512" fill="url(#g)"/>
+    <rect y="330" width="512" height="182" fill="#07070c"/>
+    <path d="M96 330 A160 200 0 0 1 416 330" fill="none" stroke="url(#c)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round" opacity=".6"/>
+    <path d="M96 330 A160 200 0 0 1 362 182" fill="none" stroke="url(#c)" stroke-width="8"/>
+    <circle cx="362" cy="182" r="26" fill="url(#c)"/>
+    <line x1="40" y1="330" x2="472" y2="330" stroke="url(#c)" stroke-width="5"/>
   </g>
-  <circle cx="256" cy="256" r="140" fill="#0b0a09"/>
-  <circle cx="256" cy="256" r="118" fill="none" stroke="#f4ecdc" stroke-opacity=".1" stroke-width="3"/>
-  <circle cx="256" cy="256" r="98" fill="none" stroke="#f4ecdc" stroke-opacity=".1" stroke-width="3"/>
-  <circle cx="256" cy="256" r="62" fill="#d9622b"/>
-  <path d="M256 194 A62 62 0 0 1 318 256 L256 256Z" fill="#2f9a8f"/>
-  <circle cx="256" cy="256" r="10" fill="#0b0a09"/>
 </svg>

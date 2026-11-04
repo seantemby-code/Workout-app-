@@ -26,6 +26,7 @@ const U = {
   hm(hours) { const h = Math.floor(hours); const m = Math.round((hours - h) * 60); return m === 60 ? `${h + 1}h` : `${h}h ${U.z(m)}m`; },
   toMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; },
   greeting() { const h = new Date().getHours(); return h < 5 ? ['Late', 'night'] : h < 12 ? ['Good', 'morning'] : h < 18 ? ['Good', 'afternoon'] : ['Good', 'evening']; },
+  roman(n) { const m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; if (n >= 40) return String(n); for (const [v, r] of m) while (n >= v) { s += r; n -= v; } return s; },
   sum(a) { return a.reduce((x, y) => x + y, 0); },
   avg(a) { return a.length ? U.sum(a) / a.length : 0; },
   pick(arr, r = Math.random) { return arr[Math.floor(r() * arr.length)]; },

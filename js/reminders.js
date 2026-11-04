@@ -16,9 +16,9 @@ const Reminders = (() => {
     { id: 'water2', title: 'Afternoon top-up', icon: 'dropFill', c: 'var(--teal)', time: '15:30', days: ALL, url: '#/fuel', off: true,
       generic: 'Afternoon slump? Probably thirst. Grab a glass.',
       body: () => `Afternoon slump? Probably thirst. ${q.fuel().water}/${S().settings.waterGoal} so far.`, done: () => q.fuel().water >= S().settings.waterGoal },
-    { id: 'workout', title: 'Time to press play', icon: 'play', c: 'var(--orange)', time: '18:00', days: MWF, url: '#/train',
-      generic: 'Your Daily Mix is cued up. 20 minutes, +40 XP.',
-      body: () => 'Your Daily Mix is cued up. 20 minutes, +40 XP.', done: () => q.workoutsOn(U.today()).length > 0 },
+    { id: 'workout', title: 'Time to move', icon: 'play', c: 'var(--orange)', time: '18:00', days: MWF, url: '#/train',
+      generic: 'Today’s session is ready. 20 minutes, +40 XP.',
+      body: () => 'Today’s session is ready. 20 minutes, +40 XP.', done: () => q.workoutsOn(U.today()).length > 0 },
     { id: 'streak', title: 'Your streak is on the line', icon: 'flame', c: 'var(--mustard)', time: '19:30', days: ALL, url: '#/home',
       generic: 'Earn 50 XP today to keep your hot streak alive.',
       body: () => { const n = q.xpStreak().count, need = Math.max(0, 50 - (S().xpLog[U.today()] || 0)); return `${need} XP keeps your ${n}-day streak alive. One quick win?`; },
@@ -142,12 +142,12 @@ const Reminders = (() => {
         'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(d.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
     });
     L.push('END:VCALENDAR');
-    if (!n) return UI.toast('Turn on at least one reminder first', '#cf5d4f');
+    if (!n) return UI.toast('Turn on at least one reminder first', '#e39aa8');
     const blob = new Blob([L.join('\r\n') + '\r\n'], { type: 'text/calendar' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'hifi-reminders.ics'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    UI.toast(`${n} reminders exported — open the file to add them`, '#2f9a8f');
+    UI.toast(`${n} reminders exported — open the file to add them`, '#8fc9c0');
   }
 
   /* ---------- settings sheet ---------- */
@@ -194,7 +194,7 @@ const Reminders = (() => {
       if (!inp.value) return;
       cfg(inp.dataset.id).time = inp.value;
       delete log()[inp.dataset.id]; // allow it to fire today at the new time
-      Store.save(); sync(); UI.toast('Reminder time saved', '#2f9a8f');
+      Store.save(); sync(); UI.toast('Reminder time saved', '#8fc9c0');
     });
   }
 
@@ -207,7 +207,7 @@ const Reminders = (() => {
     Store.save();
     registerPeriodic();
     sync();
-    Game.award('reminders-on', 10, 'Reminders on', '#e8a93a');
+    Game.award('reminders-on', 10, 'Reminders on', '#f2c38a');
     App.commit();
   }
 
@@ -226,7 +226,7 @@ const Reminders = (() => {
   App.act.remTest = async () => {
     if (supported() && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) { } renderSheet(); }
     const d = DEFS.find(x => x.id === 'workout');
-    if (perm() === 'granted') { await systemNotify('Hi-Fi is tuned in 🎶', 'Reminders will look like this. Now go press play.', '#/home', 'hifi-test'); UI.toast('Test notification sent', '#2f9a8f'); }
+    if (perm() === 'granted') { await systemNotify('Hi-Fi is in rhythm ✦', 'Reminders will look like this.', '#/home', 'hifi-test'); UI.toast('Test notification sent', '#8fc9c0'); }
     else nudge(d, 'This is how in-app reminders look. Tap to jump straight in.');
   };
   App.act.remIcs = () => ics();

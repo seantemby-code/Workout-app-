@@ -2,7 +2,7 @@
 const UI = (() => {
   const toastsEl = () => document.getElementById('toasts');
 
-  function toast(text, color = '#e8a93a') {
+  function toast(text, color = '#f2c38a') {
     const el = document.createElement('div');
     el.className = 'toast';
     el.innerHTML = `<span class="burst">${Art.burst(color)}</span><span>${text}</span>`;
@@ -33,7 +33,7 @@ const UI = (() => {
   function confetti(n = 70) {
     const box = document.createElement('div');
     box.className = 'confetti';
-    const cols = ['#e8a93a', '#d9622b', '#2f9a8f', '#9aa63f', '#cf5d4f', '#f4ecdc', '#79b1c2'];
+    const cols = ['#f2c38a', '#f29c8a', '#8fc9c0', '#a9c79a', '#e39aa8', '#edeef2', '#9db5e6'];
     const shapes = ['', 'sq', 'half'];
     for (let i = 0; i < n; i++) {
       const p = document.createElement('i');
@@ -49,7 +49,7 @@ const UI = (() => {
     setTimeout(() => box.remove(), 4200);
   }
 
-  function celebrate({ title, sub = '', badge = '', color = '#e8a93a', button = 'Keep going', onDone }) {
+  function celebrate({ title, sub = '', badge = '', color = '#f2c38a', button = 'Keep going', onDone }) {
     const el = document.createElement('div');
     el.className = 'celebrate';
     el.innerHTML = `<div class="fade-in">${Art.bigBurst(color, badge)}<h1>${title}</h1><p class="muted" style="margin:8px auto 22px;max-width:320px">${sub}</p><button class="btn">${button}</button></div>`;

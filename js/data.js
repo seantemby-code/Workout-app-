@@ -1,11 +1,11 @@
 /* Static content: exercise library, categories, tips */
 const CATS = {
-  push:     { name: 'Push',     color: 'var(--orange)',  hex: '#d9622b' },
-  pull:     { name: 'Pull',     color: 'var(--teal)',    hex: '#2f9a8f' },
-  legs:     { name: 'Legs',     color: 'var(--mustard)', hex: '#e8a93a' },
-  core:     { name: 'Core',     color: 'var(--rose)',    hex: '#cf5d4f' },
-  cardio:   { name: 'Cardio',   color: 'var(--olive)',   hex: '#9aa63f' },
-  mobility: { name: 'Mobility', color: 'var(--sky)',     hex: '#79b1c2' }
+  push:     { name: 'Push',     color: 'var(--orange)',  hex: '#f29c8a' },
+  pull:     { name: 'Pull',     color: 'var(--teal)',    hex: '#8fc9c0' },
+  legs:     { name: 'Legs',     color: 'var(--mustard)', hex: '#f2c38a' },
+  core:     { name: 'Core',     color: 'var(--rose)',    hex: '#e39aa8' },
+  cardio:   { name: 'Cardio',   color: 'var(--olive)',   hex: '#a9c79a' },
+  mobility: { name: 'Mobility', color: 'var(--sky)',     hex: '#9db5e6' }
 };
 
 /* type: reps | time (seconds). base = intermediate target. side: true = per side */
@@ -48,7 +48,7 @@ const EXERCISES = [
   { id: 'mountain', name: 'Mountain Climbers', cat: 'cardio', diff: 2, type: 'time', base: 30, cue: 'From a high plank, drive knees to chest one at a time. Hips stay low.' },
   { id: 'burpee', name: 'Burpee', cat: 'cardio', diff: 3, type: 'reps', base: 10, cue: 'Squat, kick back to plank, chest down, jump the feet in, leap up. Step it out if needed.' },
   { id: 'skater', name: 'Skater Hops', cat: 'cardio', diff: 2, type: 'time', base: 30, cue: 'Leap side to side, landing on one leg with the other sweeping behind.' },
-  { id: 'shadow_box', name: 'Shadow Boxing', cat: 'cardio', diff: 1, type: 'time', base: 45, cue: 'Guard up, bounce, throw crisp jabs and crosses. Pretend the band is playing.' },
+  { id: 'shadow_box', name: 'Shadow Boxing', cat: 'cardio', diff: 1, type: 'time', base: 45, cue: 'Guard up, bounce, throw crisp jabs and crosses. Light on your feet.' },
   // Mobility
   { id: 'wgs', name: 'World\'s Greatest Stretch', cat: 'mobility', diff: 1, type: 'time', base: 45, cue: 'Deep lunge, elbow to instep, then rotate and reach to the ceiling. Alternate sides.' },
   { id: 'catcow', name: 'Cat-Cow', cat: 'mobility', diff: 1, type: 'time', base: 40, cue: 'On all fours, round the spine on the exhale, arch gently on the inhale.' },
@@ -71,7 +71,7 @@ const LEVELS = {
   intermediate: { name: 'Intermediate', diff: 2, mult: 1, rest: 35 },
   advanced:     { name: 'Advanced', diff: 3, mult: 1.3, rest: 25 }
 };
-const MIX_WORDS = ['Atomic', 'Sputnik', 'Palm Springs', 'Teak & Steel', 'Boomerang', 'Starburst', 'Jet Age', 'Lounge Room', 'Hi-Fi', 'Moonlight', 'Copper', 'Saturday', 'Satellite', 'Sunset Strip', 'Bossa Nova', 'Space Age'];
+const MIX_WORDS = ['Daybreak', 'Solstice', 'Equinox', 'Zenith', 'Meridian', 'Afterglow', 'Dusk', 'Twilight', 'Lunar', 'Aurora', 'Nightfall', 'Starlight', 'Horizon', 'Eclipse', 'Halcyon', 'First Light'];
 
 const SLEEP_TIPS = [
   'Dim the lights an hour before bed — your brain reads it as sunset and starts making melatonin.',
@@ -94,11 +94,11 @@ const FUEL_TIPS = [
   'Cook once, eat twice. Make a double batch and lunch is sorted.'
 ];
 const MOCKTAILS = [
-  { name: 'Palm Springs Spritz', how: 'Soda water, a splash of grapefruit, rosemary sprig, lots of ice.', a: '#e8a93a', b: '#cf5d4f' },
-  { name: 'Teak Old Fashioned', how: 'Cold-brew black tea, a little maple syrup, orange peel, one big ice cube.', a: '#7a4d2e', b: '#d9622b' },
-  { name: 'Mint Condition', how: 'Muddled mint and lime, ginger beer, crushed ice.', a: '#9aa63f', b: '#2f9a8f' },
-  { name: 'Sputnik Sour', how: 'Lemon, a little honey, aquafaba foam, soda top.', a: '#f4ecdc', b: '#e8a93a' },
-  { name: 'Blue Lagoon Lounge', how: 'Butterfly pea tea, tonic, squeeze of lemon — watch it change colour.', a: '#26465c', b: '#79b1c2' }
+  { name: 'Palm Springs Spritz', how: 'Soda water, a splash of grapefruit, rosemary sprig, lots of ice.', a: '#f2c38a', b: '#e39aa8' },
+  { name: 'Teak Old Fashioned', how: 'Cold-brew black tea, a little maple syrup, orange peel, one big ice cube.', a: '#7a4d2e', b: '#f29c8a' },
+  { name: 'Mint Condition', how: 'Muddled mint and lime, ginger beer, crushed ice.', a: '#a9c79a', b: '#8fc9c0' },
+  { name: 'Sputnik Sour', how: 'Lemon, a little honey, aquafaba foam, soda top.', a: '#edeef2', b: '#f2c38a' },
+  { name: 'Blue Lagoon Lounge', how: 'Butterfly pea tea, tonic, squeeze of lemon — watch it change colour.', a: '#2b2f5e', b: '#9db5e6' }
 ];
 const URGE_PROMPTS = [
   'Notice where the craving sits in your body. Is it tight, warm, restless?',

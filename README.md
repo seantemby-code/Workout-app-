@@ -1,9 +1,10 @@
 # Hi-Fi — body in high fidelity
 
-<p><img src="screenshots/home.png" width="200"> <img src="screenshots/player.png" width="200"> <img src="screenshots/sip.png" width="200"></p>
+<p><img src="screenshots/home.png" width="200"> <img src="screenshots/player.png" width="200"> <img src="screenshots/night.png" width="200"></p>
 
-A gamified health app for **bodyweight training, sleep, healthy eating and mindful drinking**.
-It looks like a dark music app with a mid-century modern twist: mustard, burnt orange, teal and olive colours, Futura-style type, and generated "album art" in an atomic-age style.
+A gamified health app for **bodyweight training, sleep, healthy eating and mindful drinking**, designed around your body clock.
+
+**Design: Circadian Chrome.** Near-black night skies, a setting-sun glow over a chrome horizon line, polished-silver accents (buttons, hairline borders, numerals), Instrument Serif headlines with Geist for everything else, and soft sunset colours used sparingly. Session covers are generated night skies: sun orbs, orbits, moon phases and constellations.
 
 It's an installable web app (PWA). There's no build step, no account and no server. Everything is saved on your device.
 
@@ -20,13 +21,13 @@ python3 -m http.server 8000
 
 | Tab | What it does |
 |---|---|
-| **Home** | Greeting, a level "vinyl" that fills with XP, a hot-streak counter, quick tiles, 5 daily quests, daily mixes and a weekly snapshot |
-| **Train** | A workout generator (focus × time × level), daily "Made for you" mixes, a routine builder that works like a playlist, a 38-move exercise library with personal bests, and play history |
-| **Player** | A "Now Playing" screen: rep counter or countdown timer, rest periods with a breathing guide, skip/back, progress bar, beeps and haptics, screen wake lock, a mini-player, and a finish screen with PBs and XP |
-| **Sleep** | Log bedtime, wake time and quality (moons). Shows a 7-night chart against your goal, average sleep, how much your bedtime varies, and tips |
-| **Fuel** | Water and fruit & veg tap trackers, a meal log (Wholesome / Balanced / Treat), a daily fuel score out of 100, a weekly chart and a daily food swap |
-| **Sip** | Today or yesterday drink check-ins, alcohol-free days, dry streaks, a weekly limit, money and calories saved, a guided urge-surfing session and mocktail ideas |
-| **Reminders** | 8 smart reminders: morning sleep log, water ×2, workout, streak at risk, meal log, evening drinks check-in, wind-down. Each has its own time and days. Tap the bell on Home |
+| **Today** | A live sun arc from your wake time to your wind-down time, with a chrome countdown ("2:20 until wind-down"). Also: a body forecast built from your sleep, sessions and drinks; today's quests as a five-star "constellation"; a suggestion that changes with the time of day; quick actions; today's sessions; and the week at a glance |
+| **Move** | A session composer (focus × time × level), five daily sessions (Sunrise Flow, Midday Session, Quick 10, Wind-down Stretch, The Long Arc), a routine builder, a 38-move exercise library with personal bests, and recent sessions |
+| **Session player** | Rep counter or chrome countdown timer, rest periods with a breathing guide, skip/back, progress bar, beeps and haptics, screen wake lock, a mini-player, and a finish screen with PBs and XP |
+| **Night** | Log bedtime, wake time and quality (moons). Shows a 7-night chart against your goal, average sleep, how much your bedtime varies, and tips |
+| **Nourish** | Water and fruit & veg tap trackers, a meal log (Wholesome / Balanced / Treat), a daily score out of 100, a weekly chart and a daily food swap |
+| **Clear** | Today or yesterday drink check-ins, alcohol-free days, dry streaks, a weekly limit, money and calories saved, a guided urge-surfing session and mocktail ideas |
+| **Reminders** | 8 smart reminders: morning sleep log, water ×2, workout, streak at risk, meal log, evening drinks check-in, wind-down. Each has its own time and days. Tap the bell on Today. The wind-down time also sets the end of the sun arc |
 | **Profile** | Stats, 19 badges, goals and settings, export/import a JSON backup |
 
 ### How reminders work
@@ -39,9 +40,9 @@ On iPhone, add Hi-Fi to your Home Screen and open it from there before notificat
 
 ### How the game works
 - **XP** for every healthy action. Logging treats and drinks honestly still earns a little XP, so being honest never costs you.
-- **Levels** have music-themed titles: Garage Band → Open Mic → … → Hall of Fame.
+- **Levels** are phases of the moon and beyond (New Moon → Waxing Crescent → … → Full Moon → Morning Star → … → Cosmos), shown as Roman numerals with a moon-phase icon.
 - **Hot streak**: earn 50+ XP a day to keep it going.
-- **Daily quests**: five a day, one per area of your health, plus a +50 XP bonus for completing them all.
+- **Daily quests**: five stars a day, one per area of your health. Light all five for a +50 XP bonus.
 - **Progressive overload**: workout targets go up a little once you beat your last performance.
 - Daily XP for water, veg, meals and cravings is capped, so it can't be farmed.
 
@@ -51,15 +52,15 @@ index.html          app shell + tab bar
 css/styles.css      design system
 js/utils.js         dates, random numbers, formatting, audio
 js/data.js          exercises, workout focuses, tips, mocktails
-js/art.js           icons + generative covers, medals, vinyl
+js/art.js           icons + generative night-sky covers, chrome stars, moon-phase level icon
 js/store.js         localStorage state + queries
 js/ui.js            toasts, sheets, charts, celebrations
 js/game.js          XP, levels, quests, achievements
 js/app.js           router + onboarding
 js/train.js         generator, library, builder
 js/player.js        Now Playing workout player
-js/home.js          Home + Profile
-js/wellness.js      Sleep, Fuel, Sip
+js/home.js          Today (sun arc, forecast, constellation) + Profile
+js/wellness.js      Night, Nourish, Clear
 js/reminders.js     reminder scheduler, notifications, .ics export
 sw.js               offline cache
 ```
