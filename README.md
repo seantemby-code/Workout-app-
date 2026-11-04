@@ -1,12 +1,16 @@
 # Solstice — in rhythm with your day
 
-<p><img src="screenshots/home.png" width="200"> <img src="screenshots/player.png" width="200"> <img src="screenshots/night.png" width="200"></p>
+<p><img src="screenshots/today.png" width="200"> <img src="screenshots/workout.png" width="200"> <img src="screenshots/progress.png" width="200"></p>
 
-A gamified health app for **bodyweight training, sleep, healthy eating and mindful drinking**, designed around your body clock.
+A simple, gamified daily checklist for four goals: **move more, sleep better, eat well and drink less.**
 
-**Design: Circadian Chrome.** Near-black night skies, a setting-sun glow over a chrome horizon line, polished-silver accents (buttons, hairline borders, numerals), Instrument Serif headlines with Geist for everything else, and soft sunset colours used sparingly. Session covers are generated night skies: sun orbs, orbits, moon phases and constellations.
+**Design principles:** one main action per screen, plain language, big tap targets, automatic light/dark mode, and colour used only to tell the four goals apart. Logging happens in quick bottom sheets so you never lose your place. Points and badges show up as small, non-blocking messages.
 
-It's an installable web app (PWA). There's no build step, no account and no server. Everything is saved on your device.
+**Sunrise theme:** warm cream (light) or pre-dawn navy (dark), sunrise-gradient buttons, rounded Nunito headings, and a soft sun peeking over the top of Today. A little touch of fun:
+- a **sun companion** that's sleepy until you log your sleep, gets happier as you tick things off, and wears sunglasses on a perfect day (tap it for a cheer)
+- finished items get a **sun tick** that pops in, with a brief glow on the row
+- a once-a-day **"Perfect day"** moment when all five are done
+- **greetings** that change through the day, and **kind streak messages** ("Streaks bend, they don't break")
 
 ## Run it
 
@@ -19,16 +23,14 @@ python3 -m http.server 8000
 
 ## What's inside
 
-| Tab | What it does |
+| Screen | What it does |
 |---|---|
-| **Today** | A live sun arc from your wake time to your wind-down time, with a chrome countdown ("2:20 until wind-down"). Also: a body forecast built from your sleep, sessions and drinks; today's quests as a five-star "constellation"; a suggestion that changes with the time of day; quick actions; today's sessions; and the week at a glance |
-| **Move** | A session composer (focus × time × level), five daily sessions (Sunrise Flow, Midday Session, Quick 10, Wind-down Stretch, The Long Arc), a routine builder, a 38-move exercise library with personal bests, and recent sessions |
-| **Session player** | Rep counter or chrome countdown timer, rest periods with a breathing guide, skip/back, progress bar, beeps and haptics, screen wake lock, a mini-player, and a finish screen with PBs and XP |
-| **Night** | Log bedtime, wake time and quality (moons). Shows a 7-night chart against your goal, average sleep, how much your bedtime varies, and tips |
-| **Nourish** | Water and fruit & veg tap trackers, a meal log (Wholesome / Balanced / Treat), a daily score out of 100, a weekly chart and a daily food swap |
-| **Clear** | Today or yesterday drink check-ins, alcohol-free days, dry streaks, a weekly limit, money and calories saved, a guided urge-surfing session and mocktail ideas |
-| **Reminders** | 8 smart reminders: morning sleep log, water ×2, workout, streak at risk, meal log, evening drinks check-in, wind-down. Each has its own time and days. Tap the bell on Today. The wind-down time also sets the end of the sun arc |
-| **Profile** | Stats, 19 badges, goals and settings, export/import a JSON backup |
+| **Today** | Your streak and level, then a 5-item checklist: workout (Start), sleep (Log), water and fruit & veg (− / + steppers), and an alcohol check-in. Below that, a one-line summary of the week and a link to craving help |
+| **Workout** | Quick start (length, focus, level → Start workout), your saved routines, a routine builder, and a 39-exercise library with how-to tips and personal bests |
+| **Workout player** | One exercise at a time: a big rep count or timer, one main button, and small Back/Skip links. Rest periods count down automatically, and targets go up a little as you improve |
+| **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Sleep** (log, chart, history), **Eating** (water, fruit & veg, meals, daily score) and **Alcohol** (today/yesterday check-in, weekly goal, alcohol-free streak, money saved, craving help, drink ideas) |
+| **Profile** (tap your initial) | Stats, badges, goals, reminders, sounds, backup/restore |
+| **Reminders** | 8 optional reminders, each with its own time and days. They skip anything you've already done |
 
 ### How reminders work
 Solstice has no server, so reminders are delivered in three ways:
@@ -39,12 +41,11 @@ Solstice has no server, so reminders are delivered in three ways:
 On iPhone, add Solstice to your Home Screen and open it from there before notifications can be allowed (iOS 16.4+).
 
 ### How the game works
-- **XP** for every healthy action. Logging treats and drinks honestly still earns a little XP, so being honest never costs you.
-- **Levels** are phases of the moon and beyond (New Moon → Waxing Crescent → … → Full Moon → Morning Star → … → Cosmos), shown as Roman numerals with a moon-phase icon.
-- **Hot streak**: earn 50+ XP a day to keep it going.
-- **Daily quests**: five stars a day, one per area of your health. Light all five for a +50 XP bonus.
-- **Progressive overload**: workout targets go up a little once you beat your last performance.
-- Daily XP for water, veg, meals and cravings is capped, so it can't be farmed.
+- **Points (XP)** for every healthy action. Logging treats and drinks honestly still earns a little, so honesty never costs you.
+- **Daily checklist:** the 5 items on Today. Finish all 5 for a 50 XP bonus.
+- **Streak:** earn 50 XP a day to keep it going.
+- **Levels and badges:** shown in your profile, with a short message when you earn one.
+- **Workout targets** go up a little once you beat your last performance.
 
 ## Code map
 ```
@@ -52,15 +53,15 @@ index.html          app shell + tab bar
 css/styles.css      design system
 js/utils.js         dates, random numbers, formatting, audio
 js/data.js          exercises, workout focuses, tips, mocktails
-js/art.js           icons + generative night-sky covers, chrome stars, moon-phase level icon
+js/art.js           icons + icon-badge helper
 js/store.js         localStorage state + queries
-js/ui.js            toasts, sheets, charts, celebrations
+js/ui.js            toasts, sheets, charts
 js/game.js          XP, levels, quests, achievements
 js/app.js           router + onboarding
-js/train.js         generator, library, builder
-js/player.js        Now Playing workout player
-js/home.js          Today (sun arc, forecast, constellation) + Profile
-js/wellness.js      Night, Nourish, Clear
+js/train.js         Workout tab, generator, routines, library, builder
+js/player.js        workout player
+js/home.js          Today checklist + Profile
+js/wellness.js      Progress + Sleep, Eating, Alcohol pages and quick-log sheets
 js/reminders.js     reminder scheduler, notifications, .ics export
 sw.js               offline cache
 ```

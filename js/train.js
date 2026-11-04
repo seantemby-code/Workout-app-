@@ -1,7 +1,6 @@
 /* Workouts: generator, library, routine pages, builder */
 const Train = (() => {
   const S = () => Store.state;
-  const HUE = { full: 'var(--teal)', upper: 'var(--orange)', lower: 'var(--mustard)', core: 'var(--rose)', hiit: 'var(--olive)', mobility: 'var(--sky)', custom: 'var(--plum)' };
 
   function targetFor(ex, L) {
     let t = ex.base * L.mult;
@@ -31,7 +30,7 @@ const Train = (() => {
     }
     if (minutes >= 20 && focus !== 'mobility' && !used.has('jacks')) exercises.unshift({ exId: 'jacks', sets: 1, target: 30 });
     const rid = id || 'gen-' + U.uid();
-    return { id: rid, cover: rid, name: name || `${U.pick(MIX_WORDS, r)} ${F.name}`, exercises, rest: focus === 'mobility' ? 10 : L.rest, focus, minutes, generated: true };
+    return { id: rid, cover: rid, name: name || `${minutes}-min ${F.name.toLowerCase()}`, exercises, rest: focus === 'mobility' ? 10 : L.rest, focus, minutes, generated: true };
   }
 
   function stats(rt) {
@@ -45,130 +44,101 @@ const Train = (() => {
     return { secs, sets, min: Math.max(1, Math.round(secs / 60)), n: rt.exercises.length };
   }
 
-  let mixDay = null;
-  function dailyMixes() {
-    const d = U.today();
-    if (mixDay !== d) {
-      App.mixes = {}; mixDay = d;
-      const rot = ['upper', 'lower', 'core', 'hiit'][U.hash(d) % 4];
-      const defs = [
-        { name: 'Sunrise Flow', focus: 'full', minutes: 20, sub: 'Full body, fresh each day' },
-        { name: 'Midday Session', focus: rot, minutes: 20, sub: `${FOCUS[rot].name} focus` },
-        { name: 'Quick 10', focus: U.hash(d + 'q') % 2 ? 'hiit' : 'full', minutes: 10, sub: 'Short on time? Start here.' },
-        { name: 'Wind-down Stretch', focus: 'mobility', minutes: 10, sub: 'Loosen up before bed' },
-        { name: 'The Long Arc', focus: 'full', minutes: 30, sub: 'A full, unhurried session' }
-      ];
-      defs.forEach((m, i) => {
-        const id = `mix-${d}-${i}`;
-        App.mixes[id] = { ...generate({ ...m, seed: id, id }), sub: m.sub, cover: `mixart-${i}-${d}` };
-      });
-    }
-    return Object.values(App.mixes);
-  }
-
-  const albumCard = rt => {
-    const st = stats(rt);
-    return `<button class="album" data-act="go" data-to="routine/${rt.id}">
-      <div class="cover">${Art.cover(rt.cover || rt.id, rt.name.length < 18 ? rt.name : '', rt.generated ? `${st.min} min` : '')}</div>
-      <div class="t">${U.esc(rt.name)}</div><div class="s">${U.esc(rt.sub || `${st.n} exercises · ${st.min} min`)}</div></button>`;
-  };
+  const target = (ex, x) => ex.type === 'time' ? `${x.target} sec` : `${x.target} reps${ex.side ? ' each side' : ''}`;
+  const chev = I.right.replace('<svg', '<svg class="chev"');
   const routineRow = rt => {
     const st = stats(rt);
-    return `<button class="li" data-act="go" data-to="routine/${rt.id}"><div class="thumb">${Art.cover(rt.cover || rt.id)}</div>
-      <div class="grow"><div class="t">${U.esc(rt.name)}</div><div class="s">${rt.saved ? 'Saved session' : 'Routine'} · ${st.n} exercises · ~${st.min} min</div></div></button>`;
+    return `<a class="item compact" href="#/routine/${rt.id}">${Art.badge(I.dumbbell, 'var(--move)', false, true)}<span class="grow"><span class="t" style="display:block">${U.esc(rt.name)}</span><span class="s" style="display:block">${st.n} exercises · about ${st.min} min</span></span>${chev}</a>`;
   };
-  const target = (ex, x) => ex.type === 'time' ? `${x.target}s` : `${x.target} reps${ex.side ? ' / side' : ''}`;
-  const exRow = (x, i) => {
+  const exRow = x => {
     const ex = EX[x.exId]; if (!ex) return '';
-    return `<button class="li" data-act="exInfo" data-id="${ex.id}"><span class="idx">${i + 1}</span>${Art.glyph(ex.cat, true)}
-      <div class="grow"><div class="t">${ex.name}</div><div class="s">${x.sets} × ${target(ex, x)} · ${CATS[ex.cat].name}</div></div></button>`;
+    return `<button class="item compact" data-act="exInfo" data-id="${ex.id}">${Art.glyph(ex.cat, true)}<span class="grow"><span class="t" style="display:block">${ex.name}</span><span class="s" style="display:block">${x.sets} × ${target(ex, x)}</span></span>${chev}</button>`;
   };
 
-  /* ---------- Train tab ---------- */
+  /* ---------- Workout tab ---------- */
   App.views.train = () => {
     const ui = App.ui, s = S();
-    const mixes = dailyMixes();
-    const lib = s.routines;
-    const cat = ui.exCat;
-    const exList = EXERCISES.filter(e => cat === 'all' || e.cat === cat);
-    const hist = s.workouts.slice(-6).reverse();
     return `
-    <header class="hero" style="--hue:var(--orange)">
-      <div class="hero-top"><div><div class="eyebrow">Bodyweight · anywhere</div><h1 style="margin-top:6px">Move</h1></div><a class="avatar" href="#/me">${U.esc((s.profile.name || 'H')[0].toUpperCase())}</a></div>
-      <div class="card" style="margin-top:18px;background:rgba(0,0,0,.25)">
-        <div class="label">Focus</div>
-        <div class="chips">${Object.entries(FOCUS).map(([k, v]) => `<button class="chip ${ui.focus === k ? 'on' : ''}" data-act="setUi" data-k="focus" data-v="${k}">${v.name}</button>`).join('')}</div>
-        <div class="label">Time</div>
-        <div class="chips">${[10, 20, 30, 45].map(m => `<button class="chip ${ui.minutes === m ? 'on' : ''}" data-act="setUi" data-k="minutes" data-v="${m}" data-num="1">${m} min</button>`).join('')}</div>
-        <div class="label">Level</div>
-        <div class="chips">${Object.entries(LEVELS).map(([k, v]) => `<button class="chip ${s.settings.level === k ? 'on' : ''}" data-act="setLevel" data-v="${k}">${v.name}</button>`).join('')}</div>
-        <button class="btn block" style="margin-top:16px" data-act="generate">${I.shuffle.replace('<svg', '<svg width="20" height="20"')} Compose a session</button>
-      </div>
+    <header class="page-head">
+      <div><h1>Workout</h1><div class="muted" style="margin-top:2px">Bodyweight only. No equipment needed.</div></div>
+      <a class="avatar" href="#/me" aria-label="Profile and settings">${U.esc((s.profile.name || 'S')[0].toUpperCase())}</a>
     </header>
 
+    <div class="card">
+      <h2>Quick start</h2>
+      <div class="label">Length</div>
+      <div class="seg">${[10, 20, 30, 45].map(m => `<button class="${ui.minutes === m ? 'on' : ''}" data-act="setUi" data-k="minutes" data-v="${m}" data-num="1">${m} min</button>`).join('')}</div>
+      <div class="label">Focus</div>
+      <div class="chips">${Object.entries(FOCUS).map(([k, v]) => `<button class="chip ${ui.focus === k ? 'on' : ''}" data-act="setUi" data-k="focus" data-v="${k}">${v.name}</button>`).join('')}</div>
+      <div class="label">Level</div>
+      <div class="seg">${Object.entries(LEVELS).map(([k, v]) => `<button class="${s.settings.level === k ? 'on' : ''}" data-act="setLevel" data-v="${k}">${v.name}</button>`).join('')}</div>
+      <button class="btn block" style="margin-top:20px" data-act="quickStart">Start workout</button>
+      <button class="link-btn" style="width:100%;margin-top:4px" data-act="generate">See the exercises first</button>
+    </div>
+
     <section class="sec">
-      <div class="sec-head"><h2>Today’s <em>sessions</em></h2></div>
-      <div class="shelf">${mixes.map(albumCard).join('')}</div>
+      <div class="sec-head"><h2>My routines</h2><button data-act="newRoutine">New</button></div>
+      ${s.routines.length ? `<div class="list">${s.routines.map(routineRow).join('')}</div>`
+      : `<div class="card empty">No routines yet.<br>Build your own, or save a quick-start workout you liked.<br><button class="btn sm secondary" style="margin-top:12px" data-act="newRoutine">Build a routine</button></div>`}
     </section>
 
     <section class="sec">
-      <div class="sec-head"><h2>Your library</h2><button class="link" data-act="newRoutine">+ New routine</button></div>
       <div class="list">
-        <button class="li" data-act="newRoutine"><div class="glyph" style="--c:var(--card-3);color:var(--mustard)">${I.plus}</div><div class="grow"><div class="t">Build a routine</div><div class="s">Pick your tracks, set your reps</div></div></button>
-        ${lib.map(routineRow).join('')}
+        <a class="item compact" href="#/library">${Art.badge(I.library, 'var(--move)', false, true)}<span class="grow"><span class="t" style="display:block">Exercise library</span><span class="s" style="display:block">${EXERCISES.length} moves with how-to tips</span></span>${chev}</a>
+        <a class="item compact" href="#/progress">${Art.badge(I.chart, 'var(--move)', false, true)}<span class="grow"><span class="t" style="display:block">Workout history</span><span class="s" style="display:block">${s.workouts.length} workout${s.workouts.length === 1 ? '' : 's'} so far</span></span>${chev}</a>
       </div>
-    </section>
-
-    ${hist.length ? `<section class="sec"><div class="sec-head"><h2>Recent sessions</h2></div><div class="list">
-      ${hist.map(w => `<div class="li"><div class="thumb">${Art.cover(w.cover || w.name)}</div><div class="grow"><div class="t">${U.esc(w.name)}</div>
-        <div class="s">${U.ago(w.date)} · ${Math.max(1, Math.round(w.duration / 60))} min · ${w.sets} sets · <span style="color:var(--mustard)">+${w.xp} XP</span></div></div></div>`).join('')}
-    </div></section>` : ''}
-
-    <section class="sec">
-      <div class="sec-head"><h2>Exercise library</h2><span class="small muted">${EXERCISES.length} moves</span></div>
-      <div class="chips scroll" style="margin-bottom:10px">
-        <button class="chip ${cat === 'all' ? 'on' : ''}" data-act="setUi" data-k="exCat" data-v="all">All</button>
-        ${Object.entries(CATS).map(([k, v]) => `<button class="chip ${cat === k ? 'on' : ''}" data-act="setUi" data-k="exCat" data-v="${k}">${v.name}</button>`).join('')}
-      </div>
-      <div class="list">${exList.map(ex => {
-        const pb = Store.q.best(ex.id);
-        return `<button class="li" data-act="exInfo" data-id="${ex.id}">${Art.glyph(ex.cat)}<div class="grow"><div class="t">${ex.name}</div>
-          <div class="s">${CATS[ex.cat].name} · ${'●'.repeat(ex.diff)}${'○'.repeat(3 - ex.diff)}${pb ? ` · PB ${pb}${ex.type === 'time' ? 's' : ''}` : ''}</div></div><span class="icon-btn">${I.right}</span></button>`;
-      }).join('')}</div>
     </section>`;
   };
 
-  /* ---------- Routine (playlist) page ---------- */
+  /* ---------- Routine page ---------- */
   App.views.routine = id => {
     const rt = App.findRoutine(id);
-    if (!rt) return `<div class="sec"><div class="empty">${I.library}This session has drifted out of view.<br><br><a class="btn sm" href="#/train">Back to Train</a></div></div>`;
+    if (!rt) return `<a class="back" href="#/train">${I.back} Workout</a><div class="card empty">This workout isn't available any more.</div>`;
     const st = stats(rt);
     const own = S().routines.includes(rt);
-    const hue = HUE[rt.focus] || HUE.custom;
-    const plays = S().workouts.filter(w => w.routineId === rt.id).length;
-    return `<div style="position:relative">
-      <button class="back" data-act="back" aria-label="Back">${I.back}</button>
-      <header class="hero" style="--hue:${hue};padding-top:calc(58px + var(--safe-t))">
-        <div class="playlist-hero">
-          <div class="cover">${Art.cover(rt.cover || rt.id, rt.name.length < 18 ? rt.name : '', rt.generated ? `${st.min} min` : '')}</div>
-          <div>
-            <div class="eyebrow">${rt.generated && !own ? 'Today’s session' : own && rt.saved ? 'Saved session' : 'Routine'}</div>
-            <h1 style="margin-top:6px">${U.esc(rt.name)}</h1>
-            <p class="sub">${st.n} exercises · ${st.sets} sets · about ${st.min} min${plays ? ` · done ${plays}×` : ''}</p>
-          </div>
-        </div>
-      </header>
-      <div class="actions">
-        ${!own ? `<button class="icon-btn" data-act="saveRoutine" data-id="${rt.id}" title="Save to library">${I.heart}</button>` : `<button class="icon-btn on" title="In your library">${I.heartFill}</button>`}
-        ${App.temp && App.temp.id === rt.id ? `<button class="icon-btn" data-act="generate" title="Recompose">${I.shuffle}</button>` : ''}
-        ${own ? `<button class="icon-btn" data-act="editRoutine" data-id="${rt.id}" title="Edit">${I.edit}</button><button class="icon-btn" data-act="deleteRoutine" data-id="${rt.id}" title="Delete">${I.trash}</button>` : ''}
-        <div class="grow"></div>
-        <button class="play-btn" data-act="play" data-id="${rt.id}" aria-label="Play">${I.play}</button>
-      </div>
-      <section class="sec"><div class="list">${rt.exercises.map(exRow).join('')}</div>
-        <p class="small dim" style="margin-top:14px">${rt.rest}s rest between sets. Targets adapt to your last performance — beat them and they grow.</p>
-      </section>
-    </div>`;
+    const isTemp = App.temp && App.temp.id === rt.id;
+    return `
+    <a class="back" href="#/train">${I.back} Workout</a>
+    <header style="margin:4px 0 16px">
+      <h1>${U.esc(rt.name)}</h1>
+      <div class="muted" style="margin-top:4px">${st.n} exercises · ${st.sets} sets · about ${st.min} min · ${rt.rest}s rest</div>
+    </header>
+    <button class="btn block" data-act="play" data-id="${rt.id}">Start</button>
+    <div class="row" style="margin-top:8px;gap:8px">
+      ${!own ? `<button class="btn sm secondary" data-act="saveRoutine" data-id="${rt.id}">Save to my routines</button>` : ''}
+      ${isTemp ? `<button class="btn sm secondary" data-act="generate">Shuffle exercises</button>` : ''}
+      ${own ? `<button class="btn sm secondary" data-act="editRoutine" data-id="${rt.id}">Edit</button><button class="btn sm danger" data-act="deleteRoutine" data-id="${rt.id}">Delete</button>` : ''}
+    </div>
+    <section class="sec"><div class="list">${rt.exercises.map(exRow).join('')}</div>
+      <p class="fine" style="margin:10px 4px 0">Targets go up a little each time you beat them.</p></section>`;
+  };
+
+  /* ---------- Exercise library ---------- */
+  App.views.library = () => {
+    const cat = App.ui.exCat;
+    return `
+    <a class="back" href="#/train">${I.back} Workout</a>
+    <h1 style="margin:4px 0 16px">Exercises</h1>
+    <input class="input" id="lib-search" type="search" placeholder="Search exercises" value="${U.esc(App.ui.libQ || '')}" aria-label="Search exercises">
+    <div class="chips scroll" style="margin:12px -16px 14px">
+      <button class="chip ${cat === 'all' ? 'on' : ''}" data-act="setUi" data-k="exCat" data-v="all">All</button>
+      ${Object.entries(CATS).map(([k, v]) => `<button class="chip ${cat === k ? 'on' : ''}" data-act="setUi" data-k="exCat" data-v="${k}">${v.name}</button>`).join('')}
+    </div>
+    <div class="list" id="lib-list"></div>`;
+  };
+  function libList() {
+    const cat = App.ui.exCat, term = (App.ui.libQ || '').trim().toLowerCase();
+    const list = EXERCISES.filter(e => (cat === 'all' || e.cat === cat) && (!term || e.name.toLowerCase().includes(term)));
+    const el = document.getElementById('lib-list');
+    if (el) el.innerHTML = list.map(ex => {
+      const pb = Store.q.best(ex.id);
+      return `<button class="item compact" data-act="exInfo" data-id="${ex.id}">${Art.glyph(ex.cat, true)}<span class="grow"><span class="t" style="display:block">${ex.name}</span><span class="s" style="display:block">${CATS[ex.cat].name} · ${['', 'Easy', 'Medium', 'Hard'][ex.diff]}${pb ? ` · best ${pb}${ex.type === 'time' ? ' sec' : ''}` : ''}</span></span>${chev}</button>`;
+    }).join('') || '<div class="empty">No exercises match.</div>';
+  }
+  App.views.library.mount = () => {
+    libList();
+    const inp = document.getElementById('lib-search');
+    if (inp) inp.oninput = () => { App.ui.libQ = inp.value; libList(); };
   };
 
   /* ---------- Actions ---------- */
@@ -184,7 +154,7 @@ const Train = (() => {
     const copy = JSON.parse(JSON.stringify(rt));
     copy.id = 'r-' + U.uid(); copy.saved = true; copy.createdAt = Date.now(); delete copy.sub;
     S().routines.unshift(copy);
-    UI.toast('Saved to your library', '#8fc9c0');
+    UI.toast('Saved to my routines');
     Store.save();
     App.go('routine/' + copy.id);
   };
@@ -195,13 +165,11 @@ const Train = (() => {
   };
   App.act.exInfo = el => {
     const ex = EX[el.dataset.id]; if (!ex) return;
-    const pb = Store.q.best(ex.id), last = Store.q.lastPerf(ex.id), u = ex.type === 'time' ? 's' : ' reps';
-    UI.sheet(`<div class="row">${Art.glyph(ex.cat)}<div class="grow"><div class="eyebrow">${CATS[ex.cat].name} · ${['', 'Easy', 'Medium', 'Hard'][ex.diff]}</div><h2>${ex.name}</h2></div></div>
+    const pb = Store.q.best(ex.id), last = Store.q.lastPerf(ex.id), u = ex.type === 'time' ? ' sec' : ' reps';
+    UI.sheet(`<h2>${ex.name}</h2><div class="muted">${CATS[ex.cat].name} · ${['', 'Easy', 'Medium', 'Hard'][ex.diff]}${ex.side ? ' · each side' : ''}</div>
       <p style="margin:16px 0;line-height:1.55">${ex.cue}</p>
-      <div class="grid2"><div class="stat" style="--c:${CATS[ex.cat].color}"><div class="k">Personal best</div><div class="v">${pb ?? '—'}<small>${pb ? u : ''}</small></div></div>
-      <div class="stat" style="--c:${CATS[ex.cat].color}"><div class="k">Last time</div><div class="v">${last ?? '—'}<small>${last ? u : ''}</small></div></div></div>
-      <p class="small muted" style="margin-top:12px">Default target: ${ex.base}${u}${ex.side ? ' per side' : ''}</p>
-      <button class="btn block dark" style="margin-top:18px" data-act="closeSheet">Close</button>`);
+      <div class="card inline-stats"><div><b>${pb ?? '–'}</b><span>Best${pb ? u : ''}</span></div><div><b>${last ?? '–'}</b><span>Last time</span></div><div><b>${ex.base}</b><span>Typical${u}</span></div></div>
+      <button class="btn block secondary" style="margin-top:16px" data-act="closeSheet">Close</button>`);
   };
 
   /* ---------- Builder ---------- */
@@ -213,27 +181,27 @@ const Train = (() => {
   };
   function renderBuilder() {
     const b = App.builder;
-    const html = `<h2>${b.id ? 'Edit routine' : 'New routine'}</h2><p class="small muted">Choose your moves, set your reps, make it yours.</p>
-      <label class="field" style="margin-top:14px"><span>Name</span><input class="input" id="b-name" maxlength="40" placeholder="e.g. Morning Side A" value="${U.esc(b.name)}"></label>
+    const html = `<h2>${b.id ? 'Edit routine' : 'New routine'}</h2>
+      <label class="field" style="margin-top:14px"><span>Name</span><input class="input" id="b-name" maxlength="40" placeholder="e.g. Morning routine" value="${U.esc(b.name)}"></label>
       <div class="label">Rest between sets</div>
-      <div class="chips">${[15, 30, 45, 60, 90].map(v => `<button class="chip ${b.rest === v ? 'on' : ''}" data-act="bRest" data-v="${v}">${v}s</button>`).join('')}</div>
-      <div class="label">Moves · ${b.exercises.length}</div>
-      <div class="list">${b.exercises.length ? b.exercises.map((x, i) => {
+      <div class="seg">${[15, 30, 45, 60, 90].map(v => `<button class="${b.rest === v ? 'on' : ''}" data-act="bRest" data-v="${v}">${v}s</button>`).join('')}</div>
+      <div class="label">Exercises (${b.exercises.length})</div>
+      ${b.exercises.length ? `<div class="list">${b.exercises.map((x, i) => {
         const ex = EX[x.exId];
-        return `<div class="li" style="flex-wrap:wrap">${Art.glyph(ex.cat, true)}<div class="grow"><div class="t">${ex.name}</div><div class="s">${CATS[ex.cat].name}</div></div>
-          <button class="icon-btn" data-act="bMove" data-i="${i}" data-d="-1" title="Move up" style="transform:rotate(90deg)">${I.back}</button>
-          <button class="icon-btn" data-act="bRm" data-i="${i}" title="Remove">${I.close}</button>
-          <div class="row" style="width:100%;padding-left:48px;gap:8px">
-            <span class="tiny muted">SETS</span><div class="stepper"><button data-act="bNum" data-i="${i}" data-f="sets" data-d="-1">−</button><b>${x.sets}</b><button data-act="bNum" data-i="${i}" data-f="sets" data-d="1">+</button></div>
-            <span class="tiny muted">${ex.type === 'time' ? 'SECS' : 'REPS'}</span><div class="stepper"><button data-act="bNum" data-i="${i}" data-f="target" data-d="-1">−</button><b>${x.target}</b><button data-act="bNum" data-i="${i}" data-f="target" data-d="1">+</button></div>
+        return `<div class="item" style="flex-wrap:wrap;row-gap:8px"><span class="grow"><span class="t" style="display:block">${ex.name}</span></span>
+          <button class="icon-btn" data-act="bMove" data-i="${i}" data-d="-1" aria-label="Move up" style="transform:rotate(90deg)">${I.back}</button>
+          <button class="icon-btn" data-act="bRm" data-i="${i}" aria-label="Remove">${I.trash}</button>
+          <div class="row" style="width:100%;gap:10px">
+            <span class="small muted">Sets</span><div class="stepper"><button data-act="bNum" data-i="${i}" data-f="sets" data-d="-1" aria-label="Fewer sets">−</button><b>${x.sets}</b><button data-act="bNum" data-i="${i}" data-f="sets" data-d="1" aria-label="More sets">+</button></div>
+            <span class="small muted">${ex.type === 'time' ? 'Sec' : 'Reps'}</span><div class="stepper"><button data-act="bNum" data-i="${i}" data-f="target" data-d="-1" aria-label="Less">−</button><b>${x.target}</b><button data-act="bNum" data-i="${i}" data-f="target" data-d="1" aria-label="More">+</button></div>
           </div></div>`;
-      }).join('') : '<div class="empty" style="padding:12px">No moves yet — add some below.</div>'}</div>
+      }).join('')}</div>` : '<div class="note-card">No exercises yet. Add some below.</div>'}
       <div class="label">Add exercises</div>
-      <input class="input" id="b-search" placeholder="Search moves" value="${U.esc(b.q)}">
-      <div class="chips scroll" style="margin:10px -18px;padding:0 18px">${[['all', 'All'], ...Object.entries(CATS).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button class="chip ${b.cat === k ? 'on' : ''}" data-act="bCat" data-v="${k}">${n}</button>`).join('')}</div>
+      <input class="input" id="b-search" type="search" placeholder="Search exercises" value="${U.esc(b.q)}">
+      <div class="chips scroll" style="margin:10px -16px">${[['all', 'All'], ...Object.entries(CATS).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button class="chip ${b.cat === k ? 'on' : ''}" data-act="bCat" data-v="${k}">${n}</button>`).join('')}</div>
       <div class="list" id="b-results"></div>
-      <div style="position:sticky;bottom:-24px;padding:14px 0 6px;background:linear-gradient(transparent,var(--bg-2) 30%)">
-        <button class="btn block" data-act="bSave" ${b.exercises.length ? '' : 'disabled style="opacity:.5"'}>Save routine</button></div>`;
+      <div style="position:sticky;bottom:-24px;padding:14px 0 8px;background:var(--bg)">
+        <button class="btn block" data-act="bSave" ${b.exercises.length ? '' : 'disabled'}>Save routine</button></div>`;
     const body = document.querySelector('#sheet-root .sheet-body') ? UI.sheetBody() : UI.sheet('');
     const scroll = body.parentElement.scrollTop;
     body.innerHTML = html;
@@ -246,12 +214,12 @@ const Train = (() => {
     const b = App.builder, term = b.q.trim().toLowerCase();
     const list = EXERCISES.filter(e => (b.cat === 'all' || e.cat === b.cat) && (!term || e.name.toLowerCase().includes(term)));
     const el = document.getElementById('b-results');
-    if (el) el.innerHTML = list.map(ex => `<button class="li" data-act="bAdd" data-id="${ex.id}">${Art.glyph(ex.cat, true)}<div class="grow"><div class="t">${ex.name}</div><div class="s">${CATS[ex.cat].name} · ${ex.type === 'time' ? ex.base + 's' : ex.base + ' reps'}</div></div><span class="icon-btn" style="color:var(--mustard)">${I.plus}</span></button>`).join('') || '<div class="empty">No moves match.</div>';
+    if (el) el.innerHTML = list.map(ex => `<button class="item compact" data-act="bAdd" data-id="${ex.id}"><span class="grow"><span class="t" style="display:block">${ex.name}</span><span class="s" style="display:block">${CATS[ex.cat].name}</span></span><span class="btn sm secondary" aria-hidden="true">Add</span></button>`).join('') || '<div class="empty">No exercises match.</div>';
   }
   App.act.bAdd = el => {
     const ex = EX[el.dataset.id];
     App.builder.exercises.push({ exId: ex.id, sets: 3, target: targetFor(ex, LEVELS[S().settings.level] || LEVELS.beginner) });
-    UI.toast(`Added ${ex.name}`, CATS[ex.cat].hex);
+    UI.toast(`Added ${ex.name}`);
     renderBuilder();
   };
   App.act.bRm = el => { App.builder.exercises.splice(+el.dataset.i, 1); renderBuilder(); };
@@ -277,12 +245,12 @@ const Train = (() => {
       rt = { id: 'r-' + U.uid(), name, rest: b.rest, exercises: b.exercises, createdAt: Date.now(), focus: 'custom' };
       rt.cover = rt.id;
       S().routines.unshift(rt);
-      Game.award('routine:' + rt.id, 15, 'New routine', '#8fc9c0');
+      Game.award('routine:' + rt.id, 15, 'New routine');
     }
     UI.closeSheet();
     App.commit();
     App.go('routine/' + rt.id);
   };
 
-  return { generate, stats, dailyMixes, targetFor, albumCard };
+  return { generate, stats, targetFor };
 })();
