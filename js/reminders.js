@@ -131,21 +131,21 @@ const Reminders = (() => {
     const esc = s => String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
     const start = U.today().replace(/-/g, '');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hi-Fi//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Hi-Fi'];
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Solstice//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Solstice'];
     let n = 0;
     DEFS.forEach(d => {
       const c = cfg(d.id);
       if (!c.on || !c.days.length) return;
       n++;
       L.push('BEGIN:VEVENT', `UID:hifi-${d.id}-${start}@hifi.local`, `DTSTAMP:${stamp}`, `DTSTART:${start}T${c.time.replace(':', '')}00`, 'DURATION:PT10M',
-        `RRULE:FREQ=WEEKLY;BYDAY=${c.days.map(i => BY[i]).join(',')}`, `SUMMARY:${esc('Hi-Fi · ' + d.title)}`, `DESCRIPTION:${esc(d.generic)}`, 'TRANSP:TRANSPARENT',
+        `RRULE:FREQ=WEEKLY;BYDAY=${c.days.map(i => BY[i]).join(',')}`, `SUMMARY:${esc('Solstice · ' + d.title)}`, `DESCRIPTION:${esc(d.generic)}`, 'TRANSP:TRANSPARENT',
         'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(d.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
     });
     L.push('END:VCALENDAR');
     if (!n) return UI.toast('Turn on at least one reminder first', '#e39aa8');
     const blob = new Blob([L.join('\r\n') + '\r\n'], { type: 'text/calendar' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'hifi-reminders.ics'; a.click();
+    a.href = URL.createObjectURL(blob); a.download = 'solstice-reminders.ics'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     UI.toast(`${n} reminders exported — open the file to add them`, '#8fc9c0');
   }
@@ -153,8 +153,8 @@ const Reminders = (() => {
   /* ---------- settings sheet ---------- */
   function statusLine() {
     const p = perm();
-    if (isIOS() && !standalone() && p !== 'granted') return { c: 'var(--mustard)', t: 'On iPhone, add Hi-Fi to your Home Screen (Share → Add to Home Screen) and open it from there to allow notifications. Calendar reminders work right away.' };
-    if (p === 'granted') return { c: 'var(--teal)', t: 'System notifications are on. You\'ll get a banner even when Hi-Fi is in the background.' };
+    if (isIOS() && !standalone() && p !== 'granted') return { c: 'var(--mustard)', t: 'On iPhone, add Solstice to your Home Screen (Share → Add to Home Screen) and open it from there to allow notifications. Calendar reminders work right away.' };
+    if (p === 'granted') return { c: 'var(--teal)', t: 'System notifications are on. You\'ll get a banner even when Solstice is in the background.' };
     if (p === 'denied') return { c: 'var(--rose)', t: 'Notifications are blocked in your browser settings. You\'ll still get in-app nudges, or add reminders to your calendar.' };
     if (p === 'unsupported') return { c: 'var(--mustard)', t: 'This browser can\'t show system notifications. You\'ll get in-app nudges, and calendar reminders work everywhere.' };
     return { c: 'var(--muted)', t: 'Turn on reminders and allow notifications when your browser asks.' };
@@ -179,13 +179,13 @@ const Reminders = (() => {
       </div>
       <div class="card flat" style="margin-top:14px">
         <div style="font-weight:600">Smart skip</div>
-        <p class="small muted" style="margin-top:4px;line-height:1.5">Already logged your sleep or finished your water? That reminder stays quiet. Hi-Fi checks while it's open or in the background. Installed on Android, Chrome may also check about once an hour when it's closed.</p>
+        <p class="small muted" style="margin-top:4px;line-height:1.5">Already logged your sleep or finished your water? That reminder stays quiet. Solstice checks while it's open or in the background. Installed on Android, Chrome may also check about once an hour when it's closed.</p>
       </div>
       <div class="row wrap" style="margin-top:14px;gap:8px">
         <button class="btn sm dark" data-act="remTest">Send a test</button>
         <button class="btn sm dark" data-act="remIcs">${I.clock.replace('<svg', '<svg width="16" height="16"')} Add to calendar</button>
       </div>
-      <p class="tiny dim" style="margin-top:10px;line-height:1.5">Calendar reminders fire reliably even when Hi-Fi is closed, but they can't skip what you've already done. Re-export after you change times.</p>`;
+      <p class="tiny dim" style="margin-top:10px;line-height:1.5">Calendar reminders fire reliably even when Solstice is closed, but they can't skip what you've already done. Re-export after you change times.</p>`;
     const body = document.querySelector('#sheet-root .sheet-body') ? UI.sheetBody() : UI.sheet('');
     const scroll = body.parentElement.scrollTop;
     body.innerHTML = html;
@@ -226,7 +226,7 @@ const Reminders = (() => {
   App.act.remTest = async () => {
     if (supported() && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) { } renderSheet(); }
     const d = DEFS.find(x => x.id === 'workout');
-    if (perm() === 'granted') { await systemNotify('Hi-Fi is in rhythm ✦', 'Reminders will look like this.', '#/home', 'hifi-test'); UI.toast('Test notification sent', '#8fc9c0'); }
+    if (perm() === 'granted') { await systemNotify('Solstice is in rhythm ✦', 'Reminders will look like this.', '#/home', 'hifi-test'); UI.toast('Test notification sent', '#8fc9c0'); }
     else nudge(d, 'This is how in-app reminders look. Tap to jump straight in.');
   };
   App.act.remIcs = () => ics();

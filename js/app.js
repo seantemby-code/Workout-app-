@@ -47,8 +47,8 @@ function onboard() {
   const s = Store.state;
   UI.sheet(`
     <div class="center" style="padding:8px 0 6px">
-      <div style="width:110px;margin:0 auto">${Art.vinyl(.7, 1)}</div>
-      <h1 style="margin-top:14px">Welcome to <em>Hi-Fi</em></h1>
+      <img src="icons/icon.svg" alt="" width="96" height="96" style="display:block;margin:0 auto;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.6)">
+      <h1 style="margin-top:14px">Welcome to <em>Solstice</em></h1>
       <p class="muted" style="margin-top:8px;line-height:1.5">Move, nourish, sleep and drink less, in rhythm with your day. Every good choice lights another star.</p>
     </div>
     <div class="stack" style="margin-top:16px">

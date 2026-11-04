@@ -256,7 +256,7 @@
           <button class="btn sm danger" data-act="resetAll">Reset everything</button>
         </div>
       </div>
-      <p class="tiny dim center" style="margin:22px 0 6px">Hi-Fi · made with love and good posture</p>
+      <p class="tiny dim center" style="margin:22px 0 6px">Solstice · in rhythm with your day</p>
     </section>
     </div>`;
   };
@@ -275,7 +275,7 @@
         if (!data || typeof data !== 'object' || !data.profile) throw new Error('bad');
         if (!confirm('Replace all current data with this backup?')) return;
         Store.replace(data); UI.toast('Backup restored', '#8fc9c0'); App.refresh();
-      } catch (e) { alert('That file doesn\'t look like a Hi-Fi backup.'); }
+      } catch (e) { alert('That file doesn\'t look like a Solstice backup.'); }
     };
   };
 
@@ -283,7 +283,7 @@
   App.act.export = () => {
     const blob = new Blob([JSON.stringify(S(), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `hifi-backup-${U.today()}.json`; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `solstice-backup-${U.today()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   App.act.resetAll = () => {

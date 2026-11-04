@@ -1,4 +1,4 @@
-# Hi-Fi — body in high fidelity
+# Solstice — in rhythm with your day
 
 <p><img src="screenshots/home.png" width="200"> <img src="screenshots/player.png" width="200"> <img src="screenshots/night.png" width="200"></p>
 
@@ -31,12 +31,12 @@ python3 -m http.server 8000
 | **Profile** | Stats, 19 badges, goals and settings, export/import a JSON backup |
 
 ### How reminders work
-Hi-Fi has no server, so reminders are delivered in three ways:
-1. **Smart nudges:** while the app is open or in the background, Hi-Fi checks every 30 seconds. If the app is on screen you get an in-app banner; otherwise a system notification. A reminder is **skipped if you've already done that thing today**, e.g. no water nudge once you've hit your goal. Missed reminders can still fire up to 3 hours late.
+Solstice has no server, so reminders are delivered in three ways:
+1. **Smart nudges:** while the app is open or in the background, Solstice checks every 30 seconds. If the app is on screen you get an in-app banner; otherwise a system notification. A reminder is **skipped if you've already done that thing today**, e.g. no water nudge once you've hit your goal. Missed reminders can still fire up to 3 hours late.
 2. **Background checks:** when installed in Chrome on Android, the service worker can also check about once an hour while the app is closed (periodic background sync).
-3. **Calendar export:** *Add to calendar* downloads an `.ics` file of recurring events with alerts. These work on any phone, even when Hi-Fi is closed, but they can't skip tasks you've already done.
+3. **Calendar export:** *Add to calendar* downloads an `.ics` file of recurring events with alerts. These work on any phone, even when Solstice is closed, but they can't skip tasks you've already done.
 
-On iPhone, add Hi-Fi to your Home Screen and open it from there before notifications can be allowed (iOS 16.4+).
+On iPhone, add Solstice to your Home Screen and open it from there before notifications can be allowed (iOS 16.4+).
 
 ### How the game works
 - **XP** for every healthy action. Logging treats and drinks honestly still earns a little XP, so being honest never costs you.
@@ -65,4 +65,4 @@ js/reminders.js     reminder scheduler, notifications, .ics export
 sw.js               offline cache
 ```
 
-> Hi-Fi isn't medical advice. If you drink heavily every day, talk to a doctor before cutting back suddenly.
+> Solstice isn't medical advice. If you drink heavily every day, talk to a doctor before cutting back suddenly.
