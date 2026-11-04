@@ -63,7 +63,7 @@ const FOCUS = {
   upper:    { name: 'Upper Body', slots: ['push', 'pull', 'push', 'pull', 'core', 'push', 'pull', 'core'] },
   lower:    { name: 'Lower Body', slots: ['legs', 'legs', 'core', 'legs', 'cardio', 'legs', 'legs', 'core'] },
   core:     { name: 'Core', slots: ['core', 'core', 'cardio', 'core', 'core', 'pull', 'core', 'cardio'] },
-  hiit:     { name: 'HIIT', slots: ['cardio', 'legs', 'cardio', 'push', 'cardio', 'core', 'cardio', 'legs'] },
+  hiit:     { name: 'Cardio', slots: ['cardio', 'legs', 'cardio', 'push', 'cardio', 'core', 'cardio', 'legs'] },
   mobility: { name: 'Stretch', slots: ['mobility', 'mobility', 'mobility', 'mobility', 'mobility', 'mobility', 'mobility', 'mobility'] }
 };
 const LEVELS = {

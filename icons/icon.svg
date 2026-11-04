@@ -1,16 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#9da3ae"/><stop offset=".6" stop-color="#f4f5f7"/><stop offset="1" stop-color="#6e7480"/></linearGradient>
-    <radialGradient id="g" cx=".5" cy=".64" r=".5"><stop offset="0" stop-color="#ffd7b0"/><stop offset=".3" stop-color="#f29c8a"/><stop offset=".6" stop-color="#a86fb8" stop-opacity=".7"/><stop offset="1" stop-color="#07070c" stop-opacity="0"/></radialGradient>
-    <clipPath id="k"><rect width="512" height="512" rx="112"/></clipPath>
-  </defs>
-  <g clip-path="url(#k)">
-    <rect width="512" height="512" fill="#07070c"/>
-    <rect width="512" height="512" fill="url(#g)"/>
-    <rect y="330" width="512" height="182" fill="#07070c"/>
-    <path d="M96 330 A160 200 0 0 1 416 330" fill="none" stroke="url(#c)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round" opacity=".6"/>
-    <path d="M96 330 A160 200 0 0 1 362 182" fill="none" stroke="url(#c)" stroke-width="8"/>
-    <circle cx="362" cy="182" r="26" fill="url(#c)"/>
-    <line x1="40" y1="330" x2="472" y2="330" stroke="url(#c)" stroke-width="5"/>
+  <rect width="512" height="512" rx="112" fill="#1a1a1c"/>
+  <path d="M136 316a120 120 0 0 1 240 0z" fill="#ff8a50"/>
+  <rect x="96" y="340" width="320" height="22" rx="11" fill="#f2f2f3"/>
+  <g stroke="#ff8a50" stroke-width="20" stroke-linecap="round">
+    <line x1="256" y1="118" x2="256" y2="152"/><line x1="122" y1="186" x2="146" y2="210"/><line x1="390" y1="186" x2="366" y2="210"/>
   </g>
 </svg>

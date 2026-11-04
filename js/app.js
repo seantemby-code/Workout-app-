@@ -16,7 +16,7 @@ const App = {
     const view = App.views[name] ? name : 'home';
     const fn = App.views[view];
     document.getElementById('view').innerHTML = fn(...args);
-    const tab = { routine: 'train', me: 'home' }[view] || view;
+    const tab = { routine: 'train', library: 'train', me: 'home', sleep: 'progress', fuel: 'progress', sip: 'progress' }[view] || view;
     document.querySelectorAll('#tabbar a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
     fn.mount && fn.mount(...args);
     if (scrollTop) window.scrollTo(0, 0);
@@ -46,21 +46,21 @@ window.addEventListener('hashchange', () => App.render());
 function onboard() {
   const s = Store.state;
   UI.sheet(`
-    <div class="center" style="padding:8px 0 6px">
-      <img src="icons/icon.svg" alt="" width="96" height="96" style="display:block;margin:0 auto;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.6)">
-      <h1 style="margin-top:14px">Welcome to <em>Solstice</em></h1>
-      <p class="muted" style="margin-top:8px;line-height:1.5">Move, nourish, sleep and drink less, in rhythm with your day. Every good choice lights another star.</p>
+    <div style="padding:8px 0 4px">
+      <img src="icons/icon.svg" alt="" width="64" height="64" style="display:block;border-radius:16px">
+      <h1 style="margin-top:16px">Welcome to Solstice</h1>
+      <p class="muted" style="margin-top:6px">One simple daily checklist to help you move more, sleep better, eat well and drink less. Each thing you tick off earns points.</p>
     </div>
-    <div class="stack" style="margin-top:16px">
-      <label class="field"><span>What should we call you?</span><input class="input" id="ob-name" placeholder="Your name" maxlength="24" autocomplete="given-name"></label>
-      <div><div class="label">Fitness level</div>
+    <div class="stack" style="margin-top:20px">
+      <label class="field"><span>Your first name</span><input class="input" id="ob-name" placeholder="Name" maxlength="24" autocomplete="given-name"></label>
+      <div><div class="label">How fit are you right now?</div>
         <div class="seg" id="ob-level">${Object.entries(LEVELS).map(([k, v]) => `<button data-v="${k}" class="${s.settings.level === k ? 'on' : ''}">${v.name}</button>`).join('')}</div></div>
       <div class="grid2">
-        <label class="field"><span>Drinks / week now</span><input class="input" id="ob-base" type="number" min="0" max="100" value="${s.settings.baselineDrinks}"></label>
-        <label class="field"><span>Weekly goal</span><input class="input" id="ob-limit" type="number" min="0" max="100" value="${s.settings.drinkLimit}"></label>
+        <label class="field"><span>Drinks a week now</span><input class="input" id="ob-base" type="number" inputmode="numeric" min="0" max="100" value="${s.settings.baselineDrinks}"></label>
+        <label class="field"><span>Weekly goal</span><input class="input" id="ob-limit" type="number" inputmode="numeric" min="0" max="100" value="${s.settings.drinkLimit}"></label>
       </div>
-      <p class="tiny dim">Everything stays on this device. You can change these any time in your profile.</p>
-      <button class="btn block" id="ob-go">Begin</button>
+      <p class="fine">Your data stays on this phone. You can change these later in your profile.</p>
+      <button class="btn block" id="ob-go">Get started</button>
     </div>`);
   const body = UI.sheetBody();
   body.querySelectorAll('#ob-level button').forEach(b => b.onclick = () => {
@@ -74,7 +74,7 @@ function onboard() {
     s.profile.onboarded = true;
     Store.save();
     UI.closeSheet();
-    Game.award('welcome', 25, 'Welcome aboard', '#f2c38a');
+    Game.award('welcome', 25, 'Welcome');
     App.commit();
   };
 }
