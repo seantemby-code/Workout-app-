@@ -4,7 +4,7 @@ const Store = (() => {
   const defaults = () => ({
     version: 1,
     profile: { name: '', xp: 0, createdAt: Date.now(), onboarded: false },
-    settings: { sleepGoal: 8, waterGoal: 8, vegGoal: 5, drinkLimit: 7, dayLimit: 4, afDays: [], baselineDrinks: 12, drinkPrice: 8, currency: 'USD', level: 'beginner', sound: true },
+    settings: { sleepGoal: 8, waterGoal: 8, vegGoal: 5, drinkLimit: 7, dayLimit: 4, afDays: [], moveGoal: 150, strengthGoal: 2, wakeTarget: '07:00', wakeWindow: 30, showWater: false, baselineDrinks: 12, drinkPrice: 8, currency: 'USD', level: 'beginner', sound: true },
     workouts: [],   // {id, date, ts, name, routineId, cover, duration, sets, reps, exercises:[{exId, type, done:[n...]}], xp}
     routines: [],   // {id, name, exercises:[{exId, sets, target}], rest, createdAt, focus}
     sleep: [],      // {id, date(wake day), bed, wake, hours, quality}
@@ -14,6 +14,9 @@ const Store = (() => {
     plans: [],      // if-then plans {id, when, then}
     drinkWhy: {},   // date -> [trigger ids]
     delayUntil: 0,  // ts: "wait 20 minutes" craving timer
+    activities: [], // {id, date, type, minutes, strength}
+    moods: {},      // date -> {mood 1-5, stress 1-4, ts}
+    reviews: {},    // weekStart -> {ts, focus}
     xpLog: {},      // date -> xp earned
     awards: {},     // idempotency keys
     achievements: {} // id -> ts
@@ -42,7 +45,7 @@ const Store = (() => {
       const f = q.fuel(date), s = state.settings;
       const whole = f.meals.filter(m => m.rating === 'wholesome').length;
       const bal = f.meals.filter(m => m.rating === 'balanced').length;
-      return Math.round(40 * Math.min(f.water / s.waterGoal, 1) + 30 * Math.min(f.veg / s.vegGoal, 1) + 30 * Math.min((whole + bal * 0.5) / 3, 1));
+      return Math.round(50 * Math.min(f.veg / s.vegGoal, 1) + 50 * Math.min((whole + bal * 0.5) / 3, 1));
     },
     workoutsOn(date) { return state.workouts.filter(w => w.date === date); },
     workoutsInWeek(key = U.today()) { const days = U.weekDays(key); return state.workouts.filter(w => days.includes(w.date)); },
@@ -88,20 +91,56 @@ const Store = (() => {
       const weekAvoided = Math.max(0, U.sum(week.map(d => perDay - state.drinks[d])));
       return { avoided, money: avoided * s.drinkPrice, kcal: avoided * 150, weekMoney: weekAvoided * s.drinkPrice, weekAvoided };
     },
+    /* Forgiving streak: a day counts at 50 XP. One missed day per Mon–Sun week is a free
+       rest day, but never two misses in a row (missing once doesn't hurt habit formation). */
+    streakAt(end) {
+      const met = d => (state.xpLog[d] || 0) >= 50;
+      const first = Object.keys(state.xpLog).sort()[0];
+      let d = end, n = 0; const rests = [], weeks = new Set();
+      if (!first || !met(end)) return { count: 0, rests };
+      while (d >= first) {
+        if (met(d)) { n++; d = U.addDays(d, -1); continue; }
+        const prev = U.addDays(d, -1), wk = U.weekStart(d);
+        if (weeks.has(wk) || !met(prev)) break;
+        weeks.add(wk); rests.push(d); d = prev;
+      }
+      return { count: n, rests };
+    },
     xpStreak() {
-      const T = 50; let d = U.today(), n = 0;
-      const todayDone = (state.xpLog[d] || 0) >= T;
-      if (!todayDone) d = U.addDays(d, -1);
-      while ((state.xpLog[d] || 0) >= T) { n++; d = U.addDays(d, -1); }
-      return { count: n, todayDone };
+      const met = d => (state.xpLog[d] || 0) >= 50;
+      const t = U.today(), y = U.addDays(t, -1), yy = U.addDays(t, -2);
+      const todayDone = met(t);
+      let st = { count: 0, rests: [] };
+      if (todayDone) st = q.streakAt(t);
+      else if (met(y)) st = q.streakAt(y);
+      else if (met(yy)) { // yesterday may be this week's rest day
+        const base = q.streakAt(yy);
+        if (!base.rests.some(r => U.weekStart(r) === U.weekStart(y))) st = { count: base.count, rests: [y, ...base.rests] };
+      }
+      const wk = U.weekStart(t);
+      return { count: st.count, todayDone, rests: st.rests.length, restThisWeek: st.rests.some(r => U.weekStart(r) === wk), atRisk: !todayDone && st.rests.includes(y) };
     },
     bestXpStreak() {
-      const days = Object.keys(state.xpLog).filter(d => state.xpLog[d] >= 50).sort();
-      let best = 0, cur = 0, prev = null;
-      for (const d of days) { cur = prev && U.addDays(prev, 1) === d ? cur + 1 : 1; best = Math.max(best, cur); prev = d; }
-      return best;
+      return Math.max(0, ...Object.keys(state.xpLog).filter(d => state.xpLog[d] >= 50).map(d => q.streakAt(d).count));
     },
-    lastPerf(exId) {
+
+    /* ---- movement: weekly minutes + strength days (Australian guidelines) ---- */
+    isStrength(w) { return w.exercises.filter(e => ['push', 'pull', 'legs', 'core'].includes((EX[e.exId] || {}).cat)).length >= 2; },
+    activitiesOn(d) { return state.activities.filter(a => a.date === d); },
+    moveMinutes(d) { return Math.round(U.sum(q.workoutsOn(d).map(w => w.duration)) / 60) + U.sum(q.activitiesOn(d).map(a => a.minutes)); },
+    strengthOn(d) { return q.workoutsOn(d).some(q.isStrength) || q.activitiesOn(d).some(a => a.strength); },
+    moveWeek(key = U.today()) {
+      const days = U.weekDays(key), s = state.settings;
+      const minutes = U.sum(days.map(q.moveMinutes)), strengthDays = days.filter(q.strengthOn).length;
+      return { minutes, strengthDays, goal: s.moveGoal, sGoal: s.strengthGoal, met: minutes >= s.moveGoal && strengthDays >= s.strengthGoal };
+    },
+    moveDone(d = U.today()) { return q.moveMinutes(d) >= 10 || q.moveWeek(d).met; },
+
+    /* ---- sleep regularity: waking near the same time each day ---- */
+    wakeOff(e) { const d = (U.toMin(e.wake) - U.toMin(state.settings.wakeTarget) + 1440) % 1440; return d > 720 ? d - 1440 : d; },
+    onSchedule(e) { return Math.abs(q.wakeOff(e)) <= state.settings.wakeWindow; },
+
+        lastPerf(exId) {
       for (let i = state.workouts.length - 1; i >= 0; i--) {
         const e = state.workouts[i].exercises.find(x => x.exId === exId && x.done.length);
         if (e) return Math.max(...e.done);
@@ -125,7 +164,11 @@ const Store = (() => {
         meals: U.sum(Object.values(state.fuel).map(f => f.meals.length)),
         wholesome: U.sum(Object.values(state.fuel).map(f => f.meals.filter(m => m.rating === 'wholesome').length)),
         waterDays: Object.values(state.fuel).filter(f => f.water >= state.settings.waterGoal).length,
-        sleepGoalNights: state.sleep.filter(s => s.hours >= state.settings.sleepGoal - 0.25).length
+        sleepGoalNights: state.sleep.filter(s => s.hours >= state.settings.sleepGoal - 0.25).length,
+        onSchedule: state.sleep.filter(q.onSchedule).length,
+        moods: Object.keys(state.moods).length,
+        reviews: Object.keys(state.reviews).length,
+        activeWeeks: Object.keys(state.awards).filter(k => k.startsWith('moveweek:')).length
       };
     }
   };

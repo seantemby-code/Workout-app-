@@ -25,12 +25,12 @@ python3 -m http.server 8000
 
 | Screen | What it does |
 |---|---|
-| **Today** | Your streak and level, then a 5-item checklist: workout (Start), sleep (Log), water and fruit & veg (− / + steppers), and an alcohol check-in. Below that, a one-line summary of the week and a link to craving help |
+| **Today** | Your streak and level, then a 5-item checklist: move (log a walk or any activity), sleep (Log), fruit & veg (− / +), alcohol check-in and a mood check-in. Water is optional (turn it on in your profile). On Sunday evening and Monday a **weekly review** card appears; your focus for the week shows at the top |
 | **Workout** | Quick start (length, focus, level → Start workout), your saved routines, a routine builder, and a 39-exercise library with how-to tips and personal bests |
 | **Workout player** | One exercise at a time: a big rep count or timer, one main button, and small Back/Skip links. Rest periods count down automatically, and targets go up a little as you improve |
-| **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Sleep** (log, chart, history), **Eating** (water, fruit & veg, meals, daily score) and **Alcohol** (see below) |
+| **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Movement** (weekly active minutes and strength days, activity log), **Sleep** (wake-time schedule, chart, history), **Eating** (fruit & veg, meals, optional water), **Alcohol** (see below) and **Mood** (chart, links between mood, movement, stress and drinks) |
 | **Profile** (tap your initial) | Stats, badges, goals, reminders, sounds, backup/restore |
-| **Reminders** | 9 optional reminders, each with its own time and days. They skip anything you've already done |
+| **Reminders** | 10 optional reminders, each with its own time and days. They skip anything you've already done |
 
 ### Alcohol tools
 Built on approaches with good evidence for cutting back on habitual drinking:
@@ -54,7 +54,10 @@ On iPhone, add Solstice to your Home Screen and open it from there before notifi
 ### How the game works
 - **Points (XP)** for every healthy action. Logging treats and drinks honestly still earns a little, so honesty never costs you.
 - **Daily checklist:** the 5 items on Today. Finish all 5 for a 50 XP bonus.
-- **Streak:** earn 50 XP a day to keep it going.
+- **Streak:** earn 50 XP a day. You get **one free rest day per week**, but not two misses in a row (missing a single day doesn't hurt habit formation). The streak reminder only nudges you when today really counts.
+- **Movement is weekly:** 150 active minutes and 2 strength days (Australian guidelines). Walks count. Once the week's goal is met, the Move item stays ticked so rest days don't cost you.
+- **Sleep is about regularity:** waking within 30 minutes of your target time earns the most points.
+- **Weekly review:** 2 minutes on Sunday or Monday to see your wins, set alcohol-free days and pick one focus. +30 XP.
 - **Levels and badges:** shown in your profile, with a short message when you earn one.
 - **Workout targets** go up a little once you beat your last performance.
 
@@ -73,6 +76,7 @@ js/train.js         Workout tab, generator, routines, library, builder
 js/player.js        workout player
 js/home.js          Today checklist + Profile
 js/wellness.js      Progress + Sleep, Eating, Alcohol pages and quick-log sheets
+js/week.js          Movement, Mood and Weekly review pages
 js/reminders.js     reminder scheduler, notifications, .ics export
 sw.js               offline cache
 ```

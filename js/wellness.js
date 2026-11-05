@@ -10,9 +10,10 @@
   /* ================= PROGRESS ================= */
   App.views.progress = () => {
     const s = S(), sg = s.settings, days = U.lastDays(7), week = U.weekDays();
-    const wk = q.workoutsInWeek(), mins = Math.ceil(U.sum(wk.map(w => w.duration)) / 60);
+    const mw = q.moveWeek();
     const recent = q.sleepRecent(7), avg = U.avg(recent.map(x => x.hours));
-    const goalNights = recent.filter(x => x.hours >= sg.sleepGoal - 0.25).length;
+    const onSch = recent.filter(q.onSchedule).length;
+    const moods = days.map(d => (s.moods[d] || {}).mood).filter(Boolean);
     const waterDays = days.filter(d => q.fuel(d).water >= sg.waterGoal).length;
     const vegDays = days.filter(d => q.fuel(d).veg >= sg.vegGoal).length;
     const drinks = q.drinksWeek(), sv = q.savings(), dry = q.dryStreak();
@@ -25,17 +26,17 @@
       <a class="avatar" href="#/me" aria-label="Profile and settings">${U.esc((s.profile.name || 'S')[0].toUpperCase())}</a>
     </header>
 
-    <a class="card pcard" href="#/train">
-      ${head(I.dumbbell, 'var(--move)', 'Workouts')}
-      <div class="big">${wk.length}<small>this week</small></div>
-      <div class="note">${plural(mins, 'minute')} · ${plural(s.workouts.length, 'workout')} in total</div>
-      ${UI.chart(days.map(d => { const m = Math.ceil(U.sum(q.workoutsOn(d).map(w => w.duration)) / 60); return { key: d, v: m, text: m || undefined }; }), { color: 'var(--move)', height: 80 })}
+    <a class="card pcard" href="#/move">
+      ${head(I.dumbbell, 'var(--move)', 'Movement')}
+      <div class="big">${mw.minutes}<small>of ${mw.goal} active min this week</small></div>
+      <div class="note">${mw.met ? 'Weekly goal met' : `Strength ${mw.strengthDays} of ${mw.sGoal} days`} · walks count</div>
+      ${UI.chart(days.map(d => { const m = q.moveMinutes(d); return { key: d, v: m, text: m || undefined, color: q.strengthOn(d) ? 'var(--sleep)' : null }; }), { color: 'var(--move)', height: 80 })}
     </a>
 
     <a class="card pcard" href="#/sleep">
       ${head(I.sleep, 'var(--sleep)', 'Sleep')}
       <div class="big">${recent.length ? U.hm(avg) : '–'}<small>average</small></div>
-      <div class="note">${recent.length ? `${goalNights} of ${recent.length} nights met your ${sg.sleepGoal}-hour goal` : 'Log a night to see your sleep here'}</div>
+      <div class="note">${recent.length ? `Woke on schedule ${onSch} of ${recent.length} mornings (${sg.wakeTarget})` : 'Log a night to see your sleep here'}</div>
       ${UI.chart(days.map(d => { const e = q.sleepOn(d); return { key: d, v: e ? e.hours : 0 }; }), { color: 'var(--sleep)', height: 80, max: Math.max(10, sg.sleepGoal + 2), goal: sg.sleepGoal, goalLabel: sg.sleepGoal + 'h' })}
     </a>
 
@@ -53,6 +54,13 @@
       ${UI.chart(week.map(d => { const v = s.drinks[d]; return { key: d, v: v === 0 ? maxD * 0.06 : v || 0, color: v === 0 ? 'var(--good)' : null, faded: d > U.today() }; }), { color: 'var(--drink)', height: 80, max: maxD })}
     </a>
 
+    <a class="card pcard" href="#/mood">
+      ${head(I.heart, 'var(--rose)', 'Mood')}
+      <div class="big">${moods.length ? U.avg(moods).toFixed(1) : '–'}<small>average out of 5</small></div>
+      <div class="note">${moods.length ? `${plural(moods.length, 'check-in')} this week` : 'Check in to see how mood links to sleep, movement and drinks'}</div>
+      ${UI.chart(days.map(d => ({ key: d, v: (s.moods[d] || {}).mood || 0 })), { color: 'var(--rose)', height: 80, max: 5 })}
+    </a>
+
     ${hist.length ? `<section class="sec"><h2 style="margin-bottom:10px">Recent workouts</h2><div class="list">
       ${hist.map(w => `<div class="item compact"><span class="grow"><span class="t" style="display:block">${U.esc(w.name)}</span><span class="s" style="display:block">${U.ago(w.date)} · ${Math.max(1, Math.round(w.duration / 60))} min · ${w.sets} sets</span></span><span class="small muted">+${w.xp} XP</span></div>`).join('')}
     </div></section>` : ''}`;
@@ -64,10 +72,12 @@
     const recent = q.sleepRecent(7), avg = U.avg(recent.map(x => x.hours));
     const beds = recent.map(x => (U.toMin(x.bed) - 720 + 1440) % 1440);
     const mean = U.avg(beds), sd = beds.length > 1 ? Math.sqrt(U.avg(beds.map(b => (b - mean) ** 2))) : 0;
+    const wakes = recent.map(q.wakeOff), wsd = wakes.length > 1 ? Math.sqrt(U.avg(wakes.map(w => (w - U.avg(wakes)) ** 2))) : 0;
+    const onSch = recent.filter(q.onSchedule).length;
     return `
     <a class="back" href="#/progress">${I.back} Progress</a>
     <h1 style="margin:4px 0 4px">Sleep</h1>
-    <div class="muted" style="margin-bottom:16px">Goal: ${goal} hours a night</div>
+    <div class="muted" style="margin-bottom:16px">Main goal: wake up around ${s.settings.wakeTarget}, every day (±${s.settings.wakeWindow} min)</div>
     <button class="btn block" data-act="logSleep">Log sleep</button>
 
     <section class="sec">
@@ -76,17 +86,22 @@
         ${UI.chart(days.map(d => { const e = q.sleepOn(d); return { key: d, v: e ? e.hours : 0, text: e ? e.hours.toFixed(1) : undefined }; }), { color: 'var(--sleep)', max: Math.max(10, goal + 2), goal, goalLabel: goal + 'h' })}
         <div class="divider"></div>
         <div class="inline-stats">
+          <div><b>${recent.length ? `${onSch}/${recent.length}` : '–'}</b><span>On schedule</span></div>
+          <div><b>${recent.length > 1 ? `±${Math.round(wsd)}m` : '–'}</b><span>Wake time varies</span></div>
           <div><b>${recent.length ? U.hm(avg).replace(' ', '') : '–'}</b><span>Average</span></div>
+        </div>
+        <div class="inline-stats" style="margin-top:12px">
           <div><b>${recent.length > 1 ? `±${Math.round(sd)}m` : '–'}</b><span>Bedtime varies</span></div>
           <div><b>${recent.length ? U.avg(recent.map(x => x.quality)).toFixed(1) : '–'}</b><span>Quality /5</span></div>
         </div>
       </div>
     </section>
 
+    <section class="sec"><div class="note-card"><b>Why wake time?</b>In a study of 60,000 people, a regular sleep schedule predicted a longer life better than total hours did. A fixed wake-up time, weekends included, is the easiest way to get there.</div></section>
     <section class="sec"><div class="note-card"><b>Tip</b>${tipOfDay(SLEEP_TIPS)}</div></section>
 
     ${s.sleep.length ? `<section class="sec"><h2 style="margin-bottom:10px">History</h2><div class="list">
-      ${s.sleep.slice(-14).reverse().map(e => `<div class="item compact"><span class="grow"><span class="t" style="display:block">${U.hm(e.hours)} · ${QUAL[e.quality] || ''}</span><span class="s" style="display:block">${U.pretty(e.date)} · ${e.bed} to ${e.wake}</span></span>
+      ${s.sleep.slice(-14).reverse().map(e => `<div class="item compact"><span class="grow"><span class="t" style="display:block">${U.hm(e.hours)} · ${QUAL[e.quality] || ''}${q.onSchedule(e) ? ' · <span style="color:var(--good)">on schedule</span>' : ''}</span><span class="s" style="display:block">${U.pretty(e.date)} · ${e.bed} to ${e.wake}</span></span>
         <button class="icon-btn" data-act="delSleep" data-id="${e.id}" aria-label="Delete night of ${U.pretty(e.date)}">${I.trash}</button></div>`).join('')}</div></section>` : ''}`;
   };
 
@@ -119,7 +134,8 @@
       s.sleep.sort((a, b) => a.date.localeCompare(b.date));
       UI.closeSheet();
       Game.award(`sleep:${date}`, 15, 'Sleep logged');
-      if (hours >= s.settings.sleepGoal - 0.25) Game.award(`sleepgoal:${date}`, 15, 'Sleep goal met');
+      if (q.onSchedule({ wake })) Game.award(`wakeon:${date}`, 15, 'Woke on schedule');
+      if (hours >= s.settings.sleepGoal - 0.25) Game.award(`sleepgoal:${date}`, 5, 'Sleep goal met');
       App.commit();
     };
   };
@@ -136,7 +152,7 @@
     <a class="back" href="#/progress">${I.back} Progress</a>
     <h1 style="margin:4px 0 16px">Eating</h1>
     <div class="list">
-      <div class="item">${Art.badge(I.drop, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Water</span><span class="s" style="display:block">${f.water} of ${sg.waterGoal} glasses</span></span>${stepper('water', f.water, 'Glasses of water')}</div>
+      <div class="item">${Art.badge(I.drop, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Water</span><span class="s" style="display:block">${f.water} glasses · optional, drink to thirst</span></span>${stepper('water', f.water, 'Glasses of water')}</div>
       <div class="item">${Art.badge(I.apple, 'var(--food)')}<span class="grow"><span class="t" style="display:block">Fruit &amp; veg</span><span class="s" style="display:block">${f.veg} of ${sg.vegGoal} servings</span></span>${stepper('veg', f.veg, 'Servings of fruit and veg')}</div>
     </div>
 
@@ -151,7 +167,7 @@
     <section class="sec">
       <h2 style="margin-bottom:10px">Daily score</h2>
       <div class="card">${UI.chart(days.map(d => { const sc = q.fuelScore(d); return { key: d, v: sc, text: sc || undefined }; }), { max: 100, color: 'var(--food)' })}
-        <p class="fine" style="margin-top:10px">Out of 100, from water, fruit &amp; veg and healthy meals.</p></div>
+        <p class="fine" style="margin-top:10px">Out of 100, from fruit &amp; veg and healthy meals.</p></div>
     </section>
 
     <section class="sec"><div class="note-card"><b>Tip</b>${tipOfDay(FUEL_TIPS)}</div></section>`;

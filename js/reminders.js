@@ -10,19 +10,19 @@ const Reminders = (() => {
     { id: 'sleep', title: 'Morning check-in', icon: 'moonFill', c: 'var(--sky)', time: '07:30', days: ALL, url: '#/sleep',
       generic: 'How did you sleep? Log last night for +15 XP.',
       body: () => 'How did you sleep? Log last night for +15 XP.', done: () => !!q.sleepOn(U.today()) },
-    { id: 'water', title: 'Hydration check', icon: 'dropFill', c: 'var(--teal)', time: '11:00', days: ALL, url: '#/fuel',
+    { id: 'water', title: 'Hydration check', icon: 'dropFill', c: 'var(--teal)', time: '11:00', days: ALL, url: '#/fuel', off: true,
       generic: 'Time for a glass of water. Every glass earns XP.',
       body: () => `You're on ${q.fuel().water}/${S().settings.waterGoal} glasses. Top up?`, done: () => q.fuel().water >= S().settings.waterGoal },
     { id: 'water2', title: 'Afternoon top-up', icon: 'dropFill', c: 'var(--teal)', time: '15:30', days: ALL, url: '#/fuel', off: true,
       generic: 'Afternoon slump? Probably thirst. Grab a glass.',
       body: () => `Afternoon slump? Probably thirst. ${q.fuel().water}/${S().settings.waterGoal} so far.`, done: () => q.fuel().water >= S().settings.waterGoal },
-    { id: 'workout', title: 'Time to move', icon: 'play', c: 'var(--orange)', time: '18:00', days: MWF, url: '#/train',
-      generic: 'Today’s session is ready. 20 minutes, +40 XP.',
-      body: () => 'Today’s session is ready. 20 minutes, +40 XP.', done: () => q.workoutsOn(U.today()).length > 0 },
-    { id: 'streak', title: 'Your streak is on the line', icon: 'flame', c: 'var(--mustard)', time: '19:30', days: ALL, url: '#/home',
+    { id: 'workout', title: 'Time to move', icon: 'play', c: 'var(--orange)', time: '18:00', days: MWF, url: '#/move',
+      generic: 'A walk counts. 10 minutes keeps your week on track.',
+      body: () => { const mw = q.moveWeek(); return `${mw.minutes} of ${mw.goal} active minutes this week. A 10-minute walk counts.`; }, done: () => q.moveDone() },
+    { id: 'streak', title: 'Keep your streak going', icon: 'flame', c: 'var(--mustard)', time: '19:30', days: ALL, url: '#/home',
       generic: 'Earn 50 XP today to keep your hot streak alive.',
       body: () => { const n = q.xpStreak().count, need = Math.max(0, 50 - (S().xpLog[U.today()] || 0)); return `${need} XP keeps your ${n}-day streak alive. One quick win?`; },
-      done: () => { const st = q.xpStreak(); return st.todayDone || st.count === 0; } },
+      done: () => { const st = q.xpStreak(); return st.todayDone || st.count === 0 || (!st.atRisk && !st.restThisWeek); } }, // only nudge when the rest day is used up
     { id: 'meals', title: 'Log today\'s meals', icon: 'leafFill', c: 'var(--olive)', time: '20:00', days: ALL, url: '#/fuel',
       generic: 'Two taps per meal. Wholesome ones earn +10 XP.',
       body: () => 'Two taps per meal. Wholesome ones earn +10 XP.', done: () => q.fuel().meals.length >= 2 },
@@ -34,9 +34,12 @@ const Reminders = (() => {
       generic: 'How\'s tonight going? An honest check-in earns XP.',
       body: () => q.dryStreak() > 0 ? `${q.dryStreak()}-day alcohol-free streak. Keep it rolling tonight?` : 'How\'s tonight going? An honest check-in earns XP.',
       done: () => S().drinks[U.today()] !== undefined },
+    { id: 'review', title: 'Your week in review', icon: 'bell', c: 'var(--mustard)', time: '18:00', days: [0], url: '#/review',
+      generic: 'Two minutes: see your wins and plan next week. +30 XP.',
+      body: () => 'Two minutes: see your wins and plan next week. +30 XP.', done: () => !!S().reviews[App.reviewWeek()] },
     { id: 'winddown', title: 'Wind-down time', icon: 'sleep', c: 'var(--navy)', time: '22:00', days: ALL, url: '#/sleep',
       generic: 'Lights low, phone down. Your best sleep starts now.',
-      body: () => `Lights low, phone down. Bed soon to hit your ${S().settings.sleepGoal}h goal.`, done: () => false }
+      body: () => `Lights low, phone down. Your alarm is set for ${S().settings.wakeTarget}, right?`, done: () => false }
   ];
 
   const supported = () => 'Notification' in window;

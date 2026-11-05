@@ -16,7 +16,7 @@ const App = {
     const view = App.views[name] ? name : 'home';
     const fn = App.views[view];
     document.getElementById('view').innerHTML = fn(...args);
-    const tab = { routine: 'train', library: 'train', me: 'home', sleep: 'progress', fuel: 'progress', sip: 'progress' }[view] || view;
+    const tab = { routine: 'train', library: 'train', me: 'home', sleep: 'progress', fuel: 'progress', sip: 'progress', move: 'progress', mood: 'progress', review: 'home' }[view] || view;
     document.querySelectorAll('#tabbar a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
     fn.mount && fn.mount(...args);
     if (scrollTop) window.scrollTo(0, 0);

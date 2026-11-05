@@ -16,16 +16,18 @@
     const list = GREETINGS[band], name = S().profile.name || 'friend';
     return list[U.hash(U.today() + band) % list.length].replace('{n}', U.esc(name));
   }
-  function streakLine(n) {
-    if (!n) return q.bestXpStreak() > 0 ? 'Streaks bend, they don’t break' : 'Let’s start a streak today';
+  function streakLine(st) {
+    const n = st.count;
+    if (!n) return 'Fresh start today';
+    if (st.atRisk) return `${n}-day streak · yesterday was your rest day`;
     if (n === 1) return '1-day streak. Great start!';
     if (n < 3) return `${n}-day streak`;
     if (n < 7) return `${n}-day streak · on a roll`;
     if (n < 14) return `${n}-day streak · unstoppable`;
     return `${n}-day streak · legendary`;
   }
-  function mood(done, h, slept) {
-    if (done === 5) return 'cool';
+  function mood(done, h, slept, total = 5) {
+    if (done === total) return 'cool';
     if ((h < 11 && !slept) || h >= 22) return 'sleepy';
     if (done >= 4) return 'beaming';
     if (done >= 2) return 'happy';
@@ -47,13 +49,14 @@
     const now = new Date(), h = now.getHours();
     const dateStr = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
     const doneCount = quests.filter(x => x.done).length;
-    const t = U.today(), w = q.workoutsOn(t), sl = q.sleepOn(t), f = q.fuel(), dr = s.drinks[t];
+    const t = U.today(), sl = q.sleepOn(t), f = q.fuel(), dr = s.drinks[t], md = s.moods[t], mw = q.moveWeek(), total = quests.length;
     const sg = s.settings;
-    const wk = q.workoutsInWeek().length, recent = q.sleepRecent(7), avgSleep = U.avg(recent.map(x => x.hours));
+    const recent = q.sleepRecent(7), avgSleep = U.avg(recent.map(x => x.hours));
     const drinksWk = q.drinksWeek();
     const just = id => !!(prevDone && Q[id].done && !prevDone.has(id));
     const glow = id => just(id) ? 'glow' : '';
-    const perfect = doneCount === 5;
+    const perfect = doneCount === total;
+    const focus = App.weekFocus();
     prevDone = new Set(quests.filter(x => x.done).map(x => x.id));
 
     return `
@@ -64,38 +67,43 @@
     </header>
 
     <div class="card row" style="gap:14px">
-      <button class="buddy" data-act="buddy" aria-label="Your sun companion. Tap for a cheer">${Art.buddy(mood(doneCount, h, !!sl))}</button>
+      <button class="buddy" data-act="buddy" aria-label="Your sun companion. Tap for a cheer">${Art.buddy(mood(doneCount, h, !!sl, total))}</button>
       <div class="status-text">
-        <div class="line1">${streakLine(st.count)}</div>
+        <div class="line1">${streakLine(st)}</div>
         <div class="line2">Level ${lv.level} · ${lv.need - lv.into} XP to level ${lv.level + 1}</div>
         <div class="bar sun"><i style="width:${(lv.pct * 100).toFixed(1)}%"></i></div>
       </div>
     </div>
 
+    ${App.reviewDue() ? `<section class="sec"><a class="card row" href="#/review" style="gap:12px">${Art.badge(I.chart, 'var(--warn)')}<span class="grow"><span style="display:block;font-weight:700">Your week in review</span><span class="small muted" style="display:block">2 minutes: see your wins and plan next week. +30 XP</span></span>${I.right.replace('<svg', '<svg class="chev"')}</a></section>` : ''}
+    ${focus ? `<section class="sec"><div class="note-card"><b>This week's focus</b>${U.esc(focus)}</div></section>` : ''}
     <section class="sec">
-      <div class="sec-head"><h2 class="${perfect ? 'perfect' : ''}">${perfect ? 'Perfect day' : 'Today'}</h2><span class="small muted">${doneCount} of 5 done</span></div>
+      <div class="sec-head"><h2 class="${perfect ? 'perfect' : ''}">${perfect ? 'Perfect day' : 'Today'}</h2><span class="small muted">${doneCount} of ${total} done</span></div>
       <div class="list">
-        ${row('#/train', Art.badge(I.dumbbell, 'var(--move)'), 'Workout',
-          w.length ? `${Math.max(1, Math.round(U.sum(w.map(x => x.duration)) / 60))} min · ${U.sum(w.map(x => x.sets))} sets` : `${App.ui.minutes}-minute ${FOCUS[App.ui.focus].name.toLowerCase()} workout`,
-          Q.workout.done ? check(just('workout')) : '<button class="btn sm" data-act="quickStart">Start</button>', glow('workout'))}
+        ${row('#/move', Art.badge(I.dumbbell, 'var(--move)'), 'Move',
+          App.moveSummary(mw),
+          Q.move.done ? check(just('move')) : '<button class="btn sm" data-act="logMove">Log</button>', glow('move'))}
         ${row('#/sleep', Art.badge(I.sleep, 'var(--sleep)'), 'Sleep',
-          sl ? `${U.hm(sl.hours)} · ${QUAL[sl.quality] || ''}` : 'How did you sleep last night?',
+          sl ? `Woke ${sl.wake} · ${q.onSchedule(sl) ? 'on schedule' : `aim for ${sg.wakeTarget}`} · ${U.hm(sl.hours)}` : 'How did you sleep last night?',
           Q.sleep.done ? check(just('sleep')) : '<button class="btn sm secondary" data-act="logSleep">Log</button>', glow('sleep'))}
-        ${row('#/fuel', Art.badge(I.drop, 'var(--water)'), 'Water', Q.water.done ? `<span class="goal-met">${f.water} glasses · goal met</span>` : `${f.water} of ${sg.waterGoal} glasses`, stepper('water', f.water, 'Glasses of water'), glow('water'))}
         ${row('#/fuel', Art.badge(I.apple, 'var(--food)'), 'Fruit &amp; veg', Q.veg.done ? `<span class="goal-met">${f.veg} servings · goal met</span>` : `${f.veg} of ${sg.vegGoal} servings`, stepper('veg', f.veg, 'Servings of fruit and veg'), glow('veg'))}
         ${row('#/sip', Art.badge(I.glassW, 'var(--drink)'), 'Alcohol',
           dr === undefined ? (q.plannedDry() ? 'Planned alcohol-free day' : 'Not checked in yet') : dr === 0 ? 'Alcohol-free today' : `${dr} drink${dr === 1 ? '' : 's'} today`,
           dr === undefined ? '<button class="btn sm secondary" data-act="checkIn">Check in</button>' : check(just('sip')), glow('sip'))}
+        ${row('#/mood', Art.badge(I.heart, 'var(--rose)'), 'Mood',
+          md ? `${App.MOODS[md.mood]} · stress: ${App.STRESS[md.stress].toLowerCase()}` : 'How are you feeling today?',
+          md ? check(just('mood')) : '<button class="btn sm secondary" data-act="logMood">Check in</button>', glow('mood'))}
+        ${sg.showWater ? row('#/fuel', Art.badge(I.drop, 'var(--water)'), 'Water <span class="muted small">(optional)</span>', `${f.water} glasses`, stepper('water', f.water, 'Glasses of water')) : ''}
       </div>
-      <p class="fine" style="margin:10px 4px 0">${perfect ? 'All five done. Your sun is wearing sunglasses. 😎' : 'Finish all 5 for a 50 XP bonus. Earn 50 XP a day to keep your streak.'}</p>
+      <p class="fine" style="margin:10px 4px 0">${perfect ? 'All done. Your sun is wearing sunglasses. 😎' : `Finish all ${total} for a 50 XP bonus. Earn 50 XP a day for your streak; you get one free rest day a week${st.restThisWeek ? ' (used)' : ''}.`}</p>
     </section>
 
     <section class="sec">
       <div class="sec-head"><h2>This week</h2><a href="#/progress">See progress</a></div>
       <a class="card inline-stats" href="#/progress">
-        <div><b>${wk}</b><span>Workouts</span></div>
+        <div><b>${mw.minutes}/${mw.goal}</b><span>Active min</span></div>
         <div><b>${recent.length ? U.hm(avgSleep).replace(' ', '') : '–'}</b><span>Avg sleep</span></div>
-        <div><b style="${drinksWk > sg.drinkLimit ? 'color:var(--drink)' : ''}">${drinksWk}/${sg.drinkLimit}</b><span>Drinks</span></div>
+        <div><b style="${drinksWk > sg.drinkLimit ? 'color:var(--drink)' : ''}">${+drinksWk.toFixed(1)}/${sg.drinkLimit}</b><span>Drinks</span></div>
       </a>
     </section>
 
@@ -154,7 +162,7 @@
     </header>
 
     <div class="stats four">
-      <div class="stat"><div class="k">Workouts</div><div class="v">${t.workouts}</div></div>
+      <div class="stat"><div class="k">Active weeks</div><div class="v">${t.activeWeeks}</div></div>
       <div class="stat"><div class="k">Nights logged</div><div class="v">${t.nights}</div></div>
       <div class="stat"><div class="k">Healthy meals</div><div class="v">${t.wholesome}</div></div>
       <div class="stat"><div class="k">Alcohol-free days</div><div class="v">${t.dry}</div></div>
@@ -170,12 +178,14 @@
       <div class="card stack">
         <label class="field"><span>Name</span><input class="input" data-setting="name" maxlength="24" value="${U.esc(s.profile.name)}"></label>
         <div><div class="label">Fitness level</div><div class="seg">${Object.entries(LEVELS).map(([k, v]) => `<button class="${st.level === k ? 'on' : ''}" data-act="setLevel" data-v="${k}">${v.name}</button>`).join('')}</div></div>
-        <div class="grid2">${num('sleepGoal', 'Sleep (hours)', 5, 11, 0.5)}${num('waterGoal', 'Water (glasses)', 1, 20)}</div>
+        <div class="grid2">${num('moveGoal', 'Active minutes a week', 30, 600, 10)}${num('strengthGoal', 'Strength days a week', 0, 7)}</div>
+        <div class="grid2"><label class="field"><span>Wake-up time</span><input class="input" type="time" data-setting="wakeTarget" value="${st.wakeTarget}"></label>${num('sleepGoal', 'Sleep (hours)', 5, 11, 0.5)}</div>
         <div class="grid2">${num('vegGoal', 'Fruit &amp; veg a day', 1, 12)}${num('drinkLimit', 'Drinks a week (max)', 0, 60)}</div>
         <div class="grid2">${num('dayLimit', 'Drinks a day (max)', 0, 20)}${num('baselineDrinks', 'Drinks a week before', 0, 100)}</div>
         <div class="grid2">${num('drinkPrice', 'Price per drink', 0, 100, 0.5)}<span></span></div>
         <p class="fine">Australian guidelines: no more than 10 standard drinks a week and 4 on any day.</p>
         <label class="field"><span>Currency</span><select class="input" data-setting="currency">${['USD', 'AUD', 'GBP', 'EUR', 'CAD', 'NZD'].map(c => `<option ${st.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+        <div class="row" style="gap:12px"><span class="grow small">Show water on Today <span class="muted">(optional)</span></span><button class="switch ${st.showWater ? 'on' : ''}" data-act="toggleWater" role="switch" aria-checked="${!!st.showWater}" aria-label="Show water on Today"></button></div>
       </div>
     </section>
 
@@ -205,6 +215,7 @@
       const k = inp.dataset.setting, s = S();
       if (k === 'name') s.profile.name = inp.value.trim();
       else if (k === 'currency') s.settings.currency = inp.value;
+      else if (k === 'wakeTarget') { if (inp.value) s.settings.wakeTarget = inp.value; }
       else { const v = parseFloat(inp.value); if (!isNaN(v)) s.settings[k] = U.clamp(v, +inp.min, +inp.max); }
       Store.save(); UI.toast('Saved'); App.refresh();
     });
@@ -219,6 +230,7 @@
     };
   };
 
+  App.act.toggleWater = () => { S().settings.showWater = !S().settings.showWater; Store.save(); App.refresh(); };
   App.act.toggleSound = () => { S().settings.sound = !S().settings.sound; Store.save(); App.refresh(); };
   App.act.export = () => {
     const blob = new Blob([JSON.stringify(S(), null, 2)], { type: 'application/json' });

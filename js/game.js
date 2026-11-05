@@ -45,13 +45,13 @@ const Game = (() => {
 
   /* ----- Daily quests ----- */
   const QUESTS = {
-    workout: { done: 'Workout', label: () => 'Work out', icon: 'dumbbell', c: 'var(--move)', xp: 40, p: d => [Math.min(q.workoutsOn(d).length, 1), 1] },
+    move: { done: 'Moved today', label: () => 'Move', icon: 'dumbbell', c: 'var(--move)', xp: 30, p: d => [q.moveDone(d) ? 1 : 0, 1] },
     sleep: { done: 'Sleep logged', label: () => 'Log your sleep', icon: 'sleep', c: 'var(--sleep)', xp: 15, p: d => [q.sleepOn(d) ? 1 : 0, 1] },
-    water: { done: 'Water goal met', label: () => 'Water', icon: 'drop', c: 'var(--water)', xp: 25, p: d => [Math.min(q.fuel(d).water, S().settings.waterGoal), S().settings.waterGoal] },
     veg: { done: 'Fruit & veg goal met', label: () => 'Fruit & veg', icon: 'apple', c: 'var(--food)', xp: 25, p: d => [Math.min(q.fuel(d).veg, S().settings.vegGoal), S().settings.vegGoal] },
-    sip: { done: 'Checked in', label: () => 'Alcohol check-in', icon: 'glassW', c: 'var(--drink)', xp: 15, p: d => [S().drinks[d] !== undefined ? 1 : 0, 1] }
+    sip: { done: 'Checked in', label: () => 'Alcohol check-in', icon: 'glassW', c: 'var(--drink)', xp: 15, p: d => [S().drinks[d] !== undefined ? 1 : 0, 1] },
+    mood: { done: 'Mood checked in', label: () => 'Mood', icon: 'heart', c: 'var(--rose)', xp: 10, p: d => [S().moods[d] ? 1 : 0, 1] }
   };
-  const ORDER = ['workout', 'sleep', 'water', 'veg', 'sip'];
+  const ORDER = ['move', 'sleep', 'veg', 'sip', 'mood'];
   function questsFor(d = U.today()) {
     return ORDER.map(id => {
       const Q = QUESTS[id]; const [cur, goal] = Q.p(d);
@@ -67,11 +67,16 @@ const Game = (() => {
     { id: 'gold', name: '50 workouts', desc: 'Finish 50 workouts', c: 'var(--move)', icon: 'trophy', test: () => T().workouts >= 50 },
     { id: 'reps1k', name: '1,000 reps', desc: 'Log 1,000 reps', c: 'var(--move)', icon: 'bolt', test: () => T().reps >= 1000 },
     { id: 'dj', name: 'Routine maker', desc: 'Build your own routine', c: 'var(--move)', icon: 'edit', test: () => S().routines.some(r => !r.saved) },
-    { id: 'streak3', name: '3-day streak', desc: '3 days in a row', c: 'var(--warn)', icon: 'flame', test: () => q.bestXpStreak() >= 3 },
-    { id: 'streak7', name: '7-day streak', desc: '7 days in a row', c: 'var(--warn)', icon: 'flame', test: () => q.bestXpStreak() >= 7 },
-    { id: 'streak30', name: '30-day streak', desc: '30 days in a row', c: 'var(--warn)', icon: 'flame', test: () => q.bestXpStreak() >= 30 },
+    { id: 'streak3', name: '3-day streak', desc: 'Rest days allowed', c: 'var(--warn)', icon: 'flame', test: () => q.bestXpStreak() >= 3 },
+    { id: 'streak7', name: '7-day streak', desc: 'Rest days allowed', c: 'var(--warn)', icon: 'flame', test: () => q.bestXpStreak() >= 7 },
+    { id: 'streak30', name: '30-day streak', desc: 'Rest days allowed', c: 'var(--warn)', icon: 'flame', test: () => q.bestXpStreak() >= 30 },
     { id: 'night1', name: 'First sleep log', desc: 'Log a night', c: 'var(--sleep)', icon: 'sleep', test: () => T().nights >= 1 },
     { id: 'dream7', name: 'Well rested', desc: 'Hit your sleep goal 7 times', c: 'var(--sleep)', icon: 'moonFill', test: () => T().sleepGoalNights >= 7 },
+    { id: 'steady7', name: 'Steady sleeper', desc: 'Wake on schedule 7 times', c: 'var(--sleep)', icon: 'sun', test: () => T().onSchedule >= 7 },
+    { id: 'active1', name: 'Active week', desc: 'Meet the weekly movement goal', c: 'var(--move)', icon: 'bolt', test: () => T().activeWeeks >= 1 },
+    { id: 'active4', name: 'Active month', desc: 'Meet it 4 weeks', c: 'var(--move)', icon: 'trophy', test: () => T().activeWeeks >= 4 },
+    { id: 'mood7', name: 'Self-aware', desc: 'Check in on your mood 7 times', c: 'var(--rose)', icon: 'heart', test: () => T().moods >= 7 },
+    { id: 'review1', name: 'Week reviewed', desc: 'Do a weekly review', c: 'var(--warn)', icon: 'chart', test: () => T().reviews >= 1 },
     { id: 'water1', name: 'Hydrated', desc: 'Hit your water goal', c: 'var(--water)', icon: 'dropFill', test: () => T().waterDays >= 1 },
     { id: 'water7', name: 'Hydrated ×7', desc: 'Hit your water goal 7 times', c: 'var(--water)', icon: 'dropFill', test: () => T().waterDays >= 7 },
     { id: 'green20', name: 'Eating well', desc: 'Log 20 healthy meals', c: 'var(--food)', icon: 'apple', test: () => T().wholesome >= 20 },
@@ -89,7 +94,9 @@ const Game = (() => {
     const d = U.today();
     questsFor(d).forEach(qq => { if (qq.done) award(`quest:${d}:${qq.id}`, qq.xp, qq.doneLabel); });
     // all quests bonus
-    if (questsFor(d).every(qq => qq.done)) award(`quest:${d}:all`, 50, 'All 5 done today');
+    if (questsFor(d).every(qq => qq.done)) award(`quest:${d}:all`, 50, 'All done today');
+    const mw = q.moveWeek(d);
+    if (mw.met) award(`moveweek:${U.weekStart(d)}`, 50, 'Active week: guideline met');
     let changed = true;
     while (changed) { // achievements can unlock levels which unlock achievements
       changed = false;
