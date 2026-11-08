@@ -43,5 +43,5 @@ const U = {
       o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur + 0.02);
     } catch (e) { /* audio is optional */ }
   },
-  buzz(p = 40) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
+  buzz(p = 40) { try { if (window.Store && Store.state.settings.vibrate === false) return; navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
 };

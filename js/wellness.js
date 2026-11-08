@@ -292,7 +292,7 @@
       <div class="sec-head"><h2>This week</h2><span class="small" style="color:${tot > lim ? 'var(--drink)' : 'var(--muted)'}">${fmtD(tot)} of ${lim}</span></div>
       <div class="card">
         <div class="bar" style="--c:${tot > lim ? 'var(--drink)' : 'var(--good)'}"><i style="width:${lim ? Math.min(tot / lim, 1) * 100 : tot ? 100 : 0}%"></i></div>
-        <p class="small muted" style="margin-top:8px">${tot > lim ? 'Over your goal this week. Tomorrow is a fresh start.' : lim - tot === 0 ? 'You\'ve reached your goal for the week.' : `${plural(fmtD(lim - tot), 'drink')} left this week.`}</p>
+        <p class="small muted" style="margin-top:8px">${tot > lim ? `You've had ${plural(fmtD(tot), 'drink')} this week, ${fmtD(tot - lim)} over your goal of ${lim}. Next step: plan an alcohol-free evening tonight.` : lim - tot === 0 ? 'You\'ve reached your goal for the week.' : `${plural(fmtD(lim - tot), 'drink')} left this week.`}</p>
         ${UI.chart(week.map(d => { const v = s.drinks[d]; return { key: d, v: v === 0 ? maxD * 0.06 : v || 0, text: v === undefined ? undefined : fmtD(v), color: v === 0 ? 'var(--good)' : null, faded: d > U.today() }; }), { max: maxD, color: 'var(--drink)', height: 90 })}
       </div>
     </section>
@@ -308,7 +308,11 @@
 
     ${App.delayCard()}
     <section class="sec">
-      <div class="list"><button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait it out</span></span>${chev()}</button></div>
+      <div class="list">
+        <button class="item compact" data-act="reset">${Art.badge(I.moonFill, 'var(--sleep)')}<span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">10 minutes to unwind instead of a drink</span></span>${chev()}</button>
+        <button class="item compact" data-act="overload">${Art.badge(I.sun, 'var(--warn)')}<span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${chev()}</button>
+        <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait 20 minutes</span></span>${chev()}</button>
+      </div>
     </section>
 
     <section class="sec">
@@ -494,8 +498,8 @@
     const started = Date.now();
     let promptIdx = 0;
     UI.sheet(`<div class="center">
-      <h2>Ride out the craving</h2>
-      <p class="muted">Cravings rise and fall like a wave. Breathe with the circle.</p>
+      <h2>Get through a craving</h2>
+      <p class="muted">Cravings usually fade within 15 to 20 minutes. Breathe in time with the circle.</p>
       <div class="breath"><div><div id="urge-t" style="font-size:30px;font-weight:700" class="num">0:00</div><div class="small muted" id="urge-b">Breathe in</div></div></div>
       <p id="urge-p" style="min-height:48px;max-width:360px;margin:0 auto" aria-live="polite">${URGE_PROMPTS[0]}</p>
       <div class="bar" style="margin:16px auto 6px;max-width:280px;--c:var(--water)"><i id="urge-bar" style="width:0"></i></div>
@@ -525,4 +529,80 @@
     else UI.toast('Well done. That takes strength.');
     App.commit();
   };
+
+  /* ================= EVENING RESET & OVERLOAD ================= */
+  const RESETS = [
+    { id: 'quiet', name: 'Quiet time', desc: 'Somewhere quiet, with low light', mins: 10, icon: 'moonFill', c: 'var(--sleep)' },
+    { id: 'shower', name: 'Shower or bath', desc: 'Warm water helps your body switch off', icon: 'drop', c: 'var(--water)' },
+    { id: 'walk', name: 'Short walk', desc: 'Outside, at an easy pace', mins: 15, icon: 'train', c: 'var(--food)' },
+    { id: 'stretch', name: 'Stretch', desc: 'A guided 10-minute stretch', workout: true, icon: 'wave', c: 'var(--move)' },
+    { id: 'drink', name: 'Alcohol-free drink', desc: 'Make one of the drinks from the ideas list', icon: 'glassW', c: 'var(--drink)' },
+    { id: 'absorb', name: 'Something absorbing', desc: 'A game, build or project you enjoy', mins: 20, icon: 'star', c: 'var(--warn)' }
+  ];
+  const OVERLOAD = [
+    { id: 'quiet', name: 'Go somewhere quiet', desc: 'Step away for 5 minutes', mins: 5, icon: 'moonFill', c: 'var(--sleep)' },
+    { id: 'dim', name: 'Turn lights and sound down', desc: 'Dim the screen, lights and any noise', icon: 'sun', c: 'var(--warn)' },
+    { id: 'ears', name: 'Headphones or earplugs', desc: 'Block out noise for a while', icon: 'bell', c: 'var(--move)' },
+    { id: 'breathe', name: 'Breathe with the circle', desc: '3-minute guided breathing', breathe: true, icon: 'wave', c: 'var(--water)' },
+    { id: 'water', name: 'Drink a glass of water', desc: 'Logs one glass for you', water: true, icon: 'drop', c: 'var(--water)' },
+    { id: 'lie', name: 'Lie down', desc: 'Rest somewhere comfortable', mins: 10, icon: 'sleep', c: 'var(--sleep)' }
+  ];
+  let resetTimer = null;
+  function record(kind) {
+    const s = S(), t = U.today();
+    (s.resets || (s.resets = [])).push({ date: t, kind, ts: Date.now() });
+    if (kind.indexOf('overload') === 0) Game.award(`overload:${t}`, 10, 'Looking after yourself');
+    else Game.award(`reset:${t}`, 20, 'Evening reset done');
+    App.commit();
+  }
+  function optionList(title, intro, list, prefix) {
+    const body = UI.sheet(`<h2>${title}</h2><p class="muted">${intro}</p>
+      <div style="margin-top:16px">${list.map(o => `<button class="opt" data-id="${o.id}">${Art.badge(I[o.icon], o.c)}<span class="grow"><span class="t">${o.name}</span><span class="s">${o.desc}</span></span>${o.mins ? `<span class="mins">${o.mins} min</span>` : ''}</button>`).join('')}</div>
+      <button class="link-btn" style="width:100%;margin-top:8px" data-act="closeSheet">Not now</button>`);
+    body.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const o = list.find(x => x.id === b.dataset.id);
+      if (o.workout) { UI.closeSheet(); record(prefix + o.id); Player.start(Train.generate({ focus: 'mobility', minutes: 10, name: '10-min evening stretch' })); return; }
+      if (o.breathe) { record(prefix + o.id); App.act.urgeBreathe(); return; }
+      if (o.water) { UI.closeSheet(); App.act.water({ dataset: { d: '1' } }); record(prefix + o.id); return; }
+      if (o.id === 'drink' && prefix === 'reset:') return drinkIdeas();
+      if (o.mins) return timer(o, prefix);
+      UI.closeSheet(); record(prefix + o.id); UI.toast(`${o.name}: done. Well done.`);
+    });
+  }
+  function drinkIdeas() {
+    UI.sheet(`<h2>Alcohol-free drink</h2><p class="muted">Pick one and make it now.</p>
+      <div class="list" style="margin-top:14px">${MOCKTAILS.map(m => `<div class="item compact"><span class="grow"><span class="t" style="display:block">${m.name}</span><span class="s" style="display:block;white-space:normal">${m.how}</span></span></div>`).join('')}</div>
+      <button class="btn block" style="margin-top:16px" id="dr-done">I made one</button>`).querySelector('#dr-done').onclick = () => { UI.closeSheet(); record('reset:drink'); };
+  }
+  function timer(o, prefix) {
+    const total = o.mins * 60, started = Date.now();
+    let paused = 0, pauseAt = null;
+    const body = UI.sheet(`<div class="center"><h2>${o.name}</h2><p class="muted">${o.desc}. You can stop any time.</p>
+      <div class="np-big num" id="rt-time" style="margin:24px 0 8px">${U.mmss(total)}</div>
+      <div class="bar" style="max-width:280px;margin:0 auto"><i id="rt-bar" style="width:0"></i></div>
+      <button class="btn block" style="margin-top:24px" id="rt-done">I'm done</button>
+      <button class="link-btn" style="width:100%;margin-top:4px" id="rt-pause">Pause</button></div>`, { onClose: () => { clearInterval(resetTimer); resetTimer = null; } });
+    body.querySelector('#rt-done').onclick = () => { clearInterval(resetTimer); UI.closeSheet(); record(prefix + o.id); };
+    body.querySelector('#rt-pause').onclick = e => {
+      if (pauseAt) { paused += Date.now() - pauseAt; pauseAt = null; e.target.textContent = 'Pause'; }
+      else { pauseAt = Date.now(); e.target.textContent = 'Resume'; }
+    };
+    clearInterval(resetTimer);
+    resetTimer = setInterval(() => {
+      if (pauseAt) return;
+      const el = (Date.now() - started - paused) / 1000, rem = Math.max(0, total - el);
+      const t = document.getElementById('rt-time'); if (!t) return;
+      t.textContent = U.mmss(Math.ceil(rem));
+      document.getElementById('rt-bar').style.width = (Math.min(el / total, 1) * 100) + '%';
+      if (rem <= 0) { U.buzz([60, 80, 60]); clearInterval(resetTimer); t.textContent = 'Time’s up'; }
+    }, 250);
+  }
+  App.act.reset = () => optionList('Evening reset', 'A short break to unwind, instead of a drink. Pick one:', RESETS, 'reset:');
+  App.act.overload = () => optionList('Feeling overloaded?', 'Pick one thing. One small step is enough.', OVERLOAD, 'overload:');
+
+  /* routes used by reminders and notification buttons */
+  App.views.reset = () => '';
+  App.views.reset.mount = () => { location.replace('#/home'); setTimeout(() => App.act.reset(), 50); };
+  App.views.addwater = () => '';
+  App.views.addwater.mount = () => { location.replace('#/home'); setTimeout(() => App.act.water({ dataset: { d: '1' } }), 50); };
 })();

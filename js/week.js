@@ -200,7 +200,7 @@
         <div class="label" style="margin-top:0">Alcohol-free days</div>
         <div class="chips">${DAY_ORDER.map(d => { const on = (sg.afDays || []).includes(d); return `<button class="chip ${on ? 'on' : ''}" data-act="afDay" data-d="${d}" aria-pressed="${on}">${DAY_SHORT[d]}</button>`; }).join('')}</div>
         <label class="field" style="margin-top:16px"><span>One thing to focus on</span><input class="input" id="rv-focus" maxlength="80" placeholder="e.g. Walk at lunch on Tuesday and Thursday" value="${U.esc(done ? done.focus || '' : App.ui.reviewFocus || '')}"></label>
-        <p class="fine" style="margin-top:8px">New week, fresh start. People are more likely to act on goals at the start of a week.</p>
+        <p class="fine" style="margin-top:8px">A new week is a good time to set goals. People are more likely to act on goals at the start of a week.</p>
       </div>
     </section>
 

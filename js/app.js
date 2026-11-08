@@ -18,6 +18,7 @@ const App = {
     document.getElementById('view').innerHTML = fn(...args);
     const tab = { routine: 'train', library: 'train', me: 'home', sleep: 'progress', fuel: 'progress', sip: 'progress', move: 'progress', mood: 'progress', review: 'home' }[view] || view;
     document.querySelectorAll('#tabbar a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+    document.body.classList.toggle('no-motion', Store.state.settings.motion === false);
     fn.mount && fn.mount(...args);
     if (scrollTop) window.scrollTo(0, 0);
     Player.renderMini();
