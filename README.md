@@ -51,6 +51,15 @@ Solstice has no server, so reminders are delivered in three ways:
 
 On iPhone, add Solstice to your Home Screen and open it from there before notifications can be allowed (iOS 16.4+).
 
+### Made to fit you (sensory, routine and body-signal settings)
+- **Separate switches** in Profile for vibration, sounds and animations (defaults: vibration on, sounds off, animations on).
+- **Friendly but clear wording:** greetings say what's left today, streak messages are plain facts, and there are no idioms or sayings.
+- **Kind, honest setbacks:** if your streak restarts, Today says so plainly, reminds you of your best, and gives one next step.
+- **Body-signal prompts at fixed times:** a water break every 2 hours from 9:00 to 19:00 (tap "I drank one" to log it), plus lunch and dinner fruit & veg checks.
+- **Evening reset:** at the time you'd usually drink, pick a short alternative: quiet time, a shower, a walk, a stretch, an alcohol-free drink, or something absorbing. Most have an optional timer.
+- **Feeling overloaded?** Quick calming options: somewhere quiet, lights and sound down, headphones, breathing, water, or lying down.
+- **One reminder at a time,** and never while you're in the middle of a timer, sheet or workout.
+
 ### How the game works
 - **Points (XP)** for every healthy action. Logging treats and drinks honestly still earns a little, so honesty never costs you.
 - **Daily checklist:** the 5 items on Today. Finish all 5 for a 50 XP bonus.

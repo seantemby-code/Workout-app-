@@ -6,42 +6,49 @@ const Reminders = (() => {
   const ORDER = [1, 2, 3, 4, 5, 6, 0]; // show Monday first
   const WINDOW = 180; // minutes after the set time a missed reminder may still fire
 
+  const nowHM = () => { const d = new Date(); return `${U.z(d.getHours())}:${U.z(d.getMinutes())}`; };
   const DEFS = [
-    { id: 'sleep', title: 'Morning check-in', icon: 'moonFill', c: 'var(--sky)', time: '07:30', days: ALL, url: '#/sleep',
-      generic: 'How did you sleep? Log last night for +15 XP.',
-      body: () => 'How did you sleep? Log last night for +15 XP.', done: () => !!q.sleepOn(U.today()) },
-    { id: 'water', title: 'Hydration check', icon: 'dropFill', c: 'var(--teal)', time: '11:00', days: ALL, url: '#/fuel', off: true,
-      generic: 'Time for a glass of water. Every glass earns XP.',
-      body: () => `You're on ${q.fuel().water}/${S().settings.waterGoal} glasses. Top up?`, done: () => q.fuel().water >= S().settings.waterGoal },
-    { id: 'water2', title: 'Afternoon top-up', icon: 'dropFill', c: 'var(--teal)', time: '15:30', days: ALL, url: '#/fuel', off: true,
-      generic: 'Afternoon slump? Probably thirst. Grab a glass.',
-      body: () => `Afternoon slump? Probably thirst. ${q.fuel().water}/${S().settings.waterGoal} so far.`, done: () => q.fuel().water >= S().settings.waterGoal },
+    { id: 'sleep', title: 'Log your sleep', icon: 'moonFill', c: 'var(--sky)', time: '07:30', days: ALL, url: '#/sleep',
+      generic: 'Good morning. Tap to log how you slept last night.',
+      body: () => 'Good morning. Tap to log how you slept last night.', done: () => !!q.sleepOn(U.today()) },
+    { id: 'hydrate', title: 'Water break', icon: 'dropFill', c: 'var(--water)', slots: ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00'], window: 90, days: ALL, url: '#/fuel', action: 'water',
+      generic: 'Drink a glass of water.',
+      body: () => `It's ${nowHM()}. Drink a glass of water. You've had ${q.fuel().water} of ${S().settings.waterGoal} today.`, done: () => q.fuel().water >= S().settings.waterGoal },
+    { id: 'lunch', title: 'Lunch check', icon: 'leafFill', c: 'var(--food)', time: '12:30', days: ALL, url: '#/fuel',
+      generic: 'It\'s lunchtime. Log any fruit and veg you\'ve eaten.',
+      body: () => `It's lunchtime. Log any fruit and veg you've eaten. You're on ${q.fuel().veg} of ${S().settings.vegGoal}.`, done: () => q.fuel().veg >= S().settings.vegGoal },
     { id: 'workout', title: 'Time to move', icon: 'play', c: 'var(--orange)', time: '18:00', days: MWF, url: '#/move',
       generic: 'A walk counts. 10 minutes keeps your week on track.',
       body: () => { const mw = q.moveWeek(); return `${mw.minutes} of ${mw.goal} active minutes this week. A 10-minute walk counts.`; }, done: () => q.moveDone() },
     { id: 'streak', title: 'Keep your streak going', icon: 'flame', c: 'var(--mustard)', time: '19:30', days: ALL, url: '#/home',
-      generic: 'Earn 50 XP today to keep your hot streak alive.',
-      body: () => { const n = q.xpStreak().count, need = Math.max(0, 50 - (S().xpLog[U.today()] || 0)); return `${need} XP keeps your ${n}-day streak alive. One quick win?`; },
+      generic: 'Earn 50 XP today to keep your streak.',
+      body: () => { const n = q.xpStreak().count, xp = S().xpLog[U.today()] || 0; return `You've earned ${xp} of 50 XP today. ${Math.max(0, 50 - xp)} more keeps your ${n}-day streak.`; },
       done: () => { const st = q.xpStreak(); return st.todayDone || st.count === 0 || (!st.atRisk && !st.restThisWeek); } }, // only nudge when the rest day is used up
-    { id: 'meals', title: 'Log today\'s meals', icon: 'leafFill', c: 'var(--olive)', time: '20:00', days: ALL, url: '#/fuel',
-      generic: 'Two taps per meal. Wholesome ones earn +10 XP.',
-      body: () => 'Two taps per meal. Wholesome ones earn +10 XP.', done: () => q.fuel().meals.length >= 2 },
+    { id: 'dinner', title: 'Dinner check', icon: 'leafFill', c: 'var(--food)', time: '18:30', days: ALL, url: '#/fuel',
+      generic: 'It\'s dinnertime. Log any fruit and veg you\'ve eaten.',
+      body: () => { const n = Math.max(0, S().settings.vegGoal - q.fuel().veg); return `It's dinnertime. You need ${n} more serving${n === 1 ? '' : 's'} of fruit and veg today.`; }, done: () => q.fuel().veg >= S().settings.vegGoal },
     { id: 'plan', title: 'Your evening plan', icon: 'glass', c: 'var(--rose)', time: '17:30', days: ALL, url: '#/sip',
-      generic: 'Evenings are when the habit kicks in. Have your plan ready.',
-      body: () => { const p = S().plans[0]; return q.plannedDry() ? 'Today is a planned alcohol-free day. You\'ve got this.' : p ? `If ${p.when}, then I'll ${p.then}.` : 'Evenings are when the habit kicks in. Have your plan ready.'; },
+      generic: 'Evenings are when you usually drink. Here is your plan.',
+      body: () => { const p = S().plans[0]; return q.plannedDry() ? 'Today is a planned alcohol-free day.' : p ? `Your plan: if ${p.when}, then I'll ${p.then}.` : 'Evenings are when you usually drink. Here is your plan.'; },
       done: () => S().drinks[U.today()] !== undefined || (!S().plans.length && !q.plannedDry()) },
+    { id: 'reset', title: 'Evening reset', icon: 'wave', c: 'var(--water)', time: '19:00', days: ALL, url: '#/reset',
+      generic: 'This is usually when you\'d have a drink. Try a 10-minute evening reset instead.',
+      body: () => 'This is usually when you\'d have a drink. Try a 10-minute evening reset instead.',
+      done: () => S().drinks[U.today()] !== undefined || (S().resets || []).some(x => x.date === U.today() && x.kind.indexOf('overload') !== 0) },
     { id: 'sip', title: 'Evening check-in', icon: 'glass', c: 'var(--rose)', time: '21:00', days: ALL, url: '#/sip',
-      generic: 'How\'s tonight going? An honest check-in earns XP.',
-      body: () => q.dryStreak() > 0 ? `${q.dryStreak()}-day alcohol-free streak. Keep it rolling tonight?` : 'How\'s tonight going? An honest check-in earns XP.',
+      generic: 'Tap to log today: alcohol-free, or how many drinks.',
+      body: () => q.dryStreak() > 0 ? `You have ${q.dryStreak()} alcohol-free days in a row. Tap to log today.` : 'Tap to log today: alcohol-free, or how many drinks.',
       done: () => S().drinks[U.today()] !== undefined },
     { id: 'review', title: 'Your week in review', icon: 'bell', c: 'var(--mustard)', time: '18:00', days: [0], url: '#/review',
       generic: 'Two minutes: see your wins and plan next week. +30 XP.',
       body: () => 'Two minutes: see your wins and plan next week. +30 XP.', done: () => !!S().reviews[App.reviewWeek()] },
     { id: 'winddown', title: 'Wind-down time', icon: 'sleep', c: 'var(--navy)', time: '22:00', days: ALL, url: '#/sleep',
-      generic: 'Lights low, phone down. Your best sleep starts now.',
-      body: () => `Lights low, phone down. Your alarm is set for ${S().settings.wakeTarget}, right?`, done: () => false }
+      generic: 'Start getting ready for bed. Dim the lights and put your phone away.',
+      body: () => `Start getting ready for bed. Dim the lights and put your phone away. Your wake-up time is ${S().settings.wakeTarget}.`, done: () => false }
   ];
 
+  /* each reminder fires at one time, or at several fixed slots */
+  const occurrences = d => d.slots ? d.slots.map(t => ({ key: `${d.id}@${t}`, time: t })) : [{ key: d.id, time: cfg(d.id).time }];
   const supported = () => 'Notification' in window;
   const perm = () => supported() ? Notification.permission : 'unsupported';
   const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -50,13 +57,14 @@ const Reminders = (() => {
 
   function cfg(id) {
     const all = S().settings.reminders || (S().settings.reminders = {});
-    if (!all[id]) { const d = DEFS.find(x => x.id === id); all[id] = { on: !d.off, time: d.time, days: [...d.days] }; }
+    if (!all[id]) { const d = DEFS.find(x => x.id === id); all[id] = { on: !d.off, time: d.time || (d.slots && d.slots[0]), days: [...d.days] }; }
     return all[id];
   }
 
   /* ---------- delivery ---------- */
-  async function systemNotify(title, body, url, tag) {
-    const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag, data: { url }, renotify: true };
+  async function systemNotify(title, body, url, tag, action) {
+    const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag, data: { url, action }, renotify: true };
+    if (action === 'water') opts.actions = [{ action: 'water', title: 'I drank a glass' }];
     try {
       const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
       if (reg) return reg.showNotification(title, opts);
@@ -64,10 +72,13 @@ const Reminders = (() => {
     } catch (e) { /* some browsers only allow SW notifications */ }
   }
   function nudge(def, body) {
-    const el = document.createElement('button');
+    const el = document.createElement('div');
     el.className = 'nudge';
-    el.innerHTML = `<span class="qicon" style="--c:${def.c}">${I[def.icon]}</span><span class="grow"><b>${def.title}</b><span>${U.esc(body)}</span></span>`;
-    el.onclick = () => { el.remove(); App.go(def.url.replace('#/', '')); };
+    el.setAttribute('role', 'status');
+    el.innerHTML = `<button class="nudge-main"><span class="qicon" style="--c:${def.c}">${I[def.icon]}</span><span class="grow"><b>${def.title}</b><span>${U.esc(body)}</span></span></button>${def.action === 'water' ? '<button class="btn sm">I drank one</button>' : ''}`;
+    el.querySelector('.nudge-main').onclick = () => { el.remove(); App.go(def.url.replace('#/', '')); };
+    const quick = el.querySelector('.btn');
+    if (quick) quick.onclick = () => { el.remove(); App.act.water({ dataset: { d: '1' } }); };
     document.getElementById('toasts').appendChild(el);
     if (S().settings.sound) { U.beep(784, .1); setTimeout(() => U.beep(1046, .14), 120); }
     U.buzz([40, 60, 40]);
@@ -75,25 +86,31 @@ const Reminders = (() => {
   }
   function deliver(def, body) {
     if (document.visibilityState === 'visible' || perm() !== 'granted') nudge(def, body);
-    else systemNotify(def.title, body, def.url, 'hifi-' + def.id);
+    else systemNotify(def.title, body, def.url, 'hifi-' + def.id, def.action);
   }
 
   /* ---------- scheduler (runs while the app is open or backgrounded) ---------- */
   let checking = false;
   async function check() {
     if (checking || !S().settings.remindersOn || !S().profile.onboarded) return;
+    // don't interrupt: wait while a sheet, the workout player or another reminder is showing
+    const busy = document.querySelector('#sheet-root .sheet') || !document.getElementById('player').hidden || document.querySelector('.nudge');
+    if (busy && document.visibilityState === 'visible') return;
     checking = true;
     try {
       await mergeSwLog();
       const now = new Date(), today = U.today(), mins = now.getHours() * 60 + now.getMinutes();
-      let changed = false;
+      let changed = false, sent = false;
       for (const d of DEFS) {
         const c = cfg(d.id);
         if (!c.on || !c.days.includes(now.getDay())) continue;
-        const t = U.toMin(c.time);
-        if (mins < t || mins > t + WINDOW || log()[d.id] === today) continue;
-        log()[d.id] = today; changed = true;
-        if (!d.done()) deliver(d, d.body()); // smart skip: already done today → stay quiet
+        for (const o of occurrences(d)) {
+          const t = U.toMin(o.time);
+          if (mins < t || mins > t + (d.window || WINDOW) || log()[o.key] === today) continue;
+          log()[o.key] = today; changed = true;
+          if (!d.done()) { deliver(d, d.body()); sent = true; break; } // smart skip: already done today → stay quiet
+        }
+        if (sent) break; // one reminder at a time; the next waits for the following check
       }
       if (changed) { Store.save(); sync(); }
     } finally { checking = false; }
@@ -115,7 +132,7 @@ const Reminders = (() => {
       const prev = await readMirror();
       const data = {
         on: !!S().settings.remindersOn, today: U.today(), window: WINDOW, fired: { ...log() }, swFired: (prev && prev.swFired) || {},
-        list: DEFS.map(d => { const c = cfg(d.id); return { id: d.id, title: d.title, body: d.body(), generic: d.generic, url: d.url, on: c.on, time: c.time, days: c.days, doneToday: d.done() }; })
+        list: DEFS.flatMap(d => { const c = cfg(d.id), body = d.body(), done = d.done(); return occurrences(d).map(o => ({ id: o.key, title: d.title, body, generic: d.generic, url: d.url, action: d.action, window: d.window, on: c.on, time: o.time, days: c.days, doneToday: done })); })
       };
       await (await caches.open(META)).put(KEY, new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } }));
     } catch (e) { }
@@ -143,10 +160,12 @@ const Reminders = (() => {
     DEFS.forEach(d => {
       const c = cfg(d.id);
       if (!c.on || !c.days.length) return;
+      occurrences(d).forEach(o => {
       n++;
-      L.push('BEGIN:VEVENT', `UID:hifi-${d.id}-${start}@hifi.local`, `DTSTAMP:${stamp}`, `DTSTART:${start}T${c.time.replace(':', '')}00`, 'DURATION:PT10M',
+      L.push('BEGIN:VEVENT', `UID:hifi-${o.key.replace('@', '-').replace(':', '')}-${start}@hifi.local`, `DTSTAMP:${stamp}`, `DTSTART:${start}T${o.time.replace(':', '')}00`, 'DURATION:PT10M',
         `RRULE:FREQ=WEEKLY;BYDAY=${c.days.map(i => BY[i]).join(',')}`, `SUMMARY:${esc('Solstice · ' + d.title)}`, `DESCRIPTION:${esc(d.generic)}`, 'TRANSP:TRANSPARENT',
         'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(d.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+      });
     });
     L.push('END:VCALENDAR');
     if (!n) return UI.toast('Turn on at least one reminder first', '#e39aa8');
@@ -179,7 +198,7 @@ const Reminders = (() => {
               <div class="grow"><div style="font-weight:600">${d.title}</div><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${U.esc(d.generic)}</div></div>
               <button class="switch sm ${c.on ? 'on' : ''}" data-act="remToggle" data-id="${d.id}" role="switch" aria-checked="${c.on}" aria-label="${d.title}"></button></div>
             <div class="row" style="margin-top:10px;padding-left:52px;gap:10px;flex-wrap:wrap">
-              <input class="input rem-time" type="time" data-id="${d.id}" value="${c.time}" aria-label="${d.title} time">
+              ${d.slots ? `<span class="small muted" style="min-height:40px;display:flex;align-items:center">Every 2 hours, ${d.slots[0]} to ${d.slots[d.slots.length - 1]}</span>` : `<input class="input rem-time" type="time" data-id="${d.id}" value="${c.time}" aria-label="${d.title} time">`}
               <div class="daypick" style="--c:${d.c}">${ORDER.map(i => `<button class="${c.days.includes(i) ? 'on' : ''}" data-act="remDay" data-id="${d.id}" data-d="${i}" aria-label="${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]}">${DAY_LETTERS[i]}</button>`).join('')}</div>
             </div></div>`;
         }).join('')}
@@ -210,7 +229,7 @@ const Reminders = (() => {
     S().settings.remindersOn = true;
     // don't instantly fire everything already past today — start fresh from now
     const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
-    DEFS.forEach(d => { if (U.toMin(cfg(d.id).time) < mins - 1) log()[d.id] = U.today(); });
+    DEFS.forEach(d => occurrences(d).forEach(o => { if (U.toMin(o.time) < mins - 1) log()[o.key] = U.today(); }));
     Store.save();
     registerPeriodic();
     sync();
@@ -233,7 +252,7 @@ const Reminders = (() => {
   App.act.remTest = async () => {
     if (supported() && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) { } renderSheet(); }
     const d = DEFS.find(x => x.id === 'workout');
-    if (perm() === 'granted') { await systemNotify('Solstice is in rhythm ✦', 'Reminders will look like this.', '#/home', 'hifi-test'); UI.toast('Test notification sent', '#8fc9c0'); }
+    if (perm() === 'granted') { await systemNotify('Test reminder', 'Your reminders will look like this.', '#/home', 'hifi-test'); UI.toast('Test notification sent', '#8fc9c0'); }
     else nudge(d, 'This is how in-app reminders look. Tap to jump straight in.');
   };
   App.act.remIcs = () => ics();
@@ -246,6 +265,7 @@ const Reminders = (() => {
   // notification clicks from the service worker
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
     if (e.data && e.data.type === 'hifi-open' && e.data.hash) location.hash = e.data.hash;
+    if (e.data && e.data.type === 'hifi-water') App.act.water({ dataset: { d: '1' } });
   });
 
   window.addEventListener('DOMContentLoaded', () => {

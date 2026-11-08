@@ -74,24 +74,24 @@ const LEVELS = {
 const MIX_WORDS = ['Daybreak', 'Solstice', 'Equinox', 'Zenith', 'Meridian', 'Afterglow', 'Dusk', 'Twilight', 'Lunar', 'Aurora', 'Nightfall', 'Starlight', 'Horizon', 'Eclipse', 'Halcyon', 'First Light'];
 
 const SLEEP_TIPS = [
-  'Dim the lights an hour before bed — your brain reads it as sunset and starts making melatonin.',
-  'Keep the same wake-up time on weekends. Consistency beats a lie-in.',
-  'Cool room, warm feet. Aim for about 18°C / 65°F.',
-  'Caffeine has a long tail: try to finish your last coffee before 2pm.',
-  'Alcohol knocks you out but fragments deep sleep. A dry night is a better night.',
+  'Dim the lights an hour before bed. Low light tells your body to start making melatonin, the sleep hormone.',
+  'Wake up at the same time every day, including weekends. It helps your body clock and your sleep.',
+  'A cool bedroom helps you sleep. Aim for about 18°C / 65°F.',
+  'Caffeine stays in your body for hours. Try to finish your last coffee before 2pm.',
+  'Alcohol can make you fall asleep faster, but it wakes you more during the night. Nights without alcohol usually mean better sleep.',
   'Phone on the far side of the room. Read something on paper instead.',
   'Get daylight in your eyes within an hour of waking to set your body clock.',
   'Can\'t sleep after 20 minutes? Get up, do something dull in dim light, and try again.'
 ];
 const FUEL_TIPS = [
-  'Swap the afternoon biscuit for a handful of nuts and an apple — fibre plus fat keeps you full longer.',
+  'Swap the afternoon biscuit for a handful of nuts and an apple. They keep you full for longer.',
   'Build plates by halves: half veg, a quarter protein, a quarter smart carbs.',
-  'Thirsty often masquerades as hungry. Have a glass of water and wait ten minutes.',
-  'Frozen veg counts. It\'s picked at peak ripeness and saves you a shop.',
-  'Protein at breakfast helps steady cravings all day — eggs, yoghurt, beans on toast.',
-  'Sparkling water with citrus scratches the soda itch without the sugar.',
-  'Eat the rainbow: each colour brings different nutrients. Aim for three colours a meal.',
-  'Cook once, eat twice. Make a double batch and lunch is sorted.'
+  'Thirst can feel like hunger. Drink a glass of water and wait ten minutes.',
+  'Frozen veg counts as a serving, and it keeps for months.',
+  'Protein at breakfast (eggs, yoghurt, beans on toast) helps reduce cravings later in the day.',
+  'Sparkling water with lemon or lime is a good swap for fizzy drinks, without the sugar.',
+  'Different coloured fruit and veg have different nutrients. Aim for three colours a meal.',
+  'Cook a double batch at dinner, so tomorrow\'s lunch is ready.'
 ];
 const MOCKTAILS = [
   { name: 'Palm Springs Spritz', how: 'Soda water, a splash of grapefruit, rosemary sprig, lots of ice.', a: '#f2c38a', b: '#e39aa8' },
@@ -101,12 +101,12 @@ const MOCKTAILS = [
   { name: 'Blue Lagoon Lounge', how: 'Butterfly pea tea, tonic, squeeze of lemon — watch it change colour.', a: '#2b2f5e', b: '#9db5e6' }
 ];
 const URGE_PROMPTS = [
-  'Notice where the craving sits in your body. Is it tight, warm, restless?',
-  'Cravings rise, peak and fall like a wave — usually within 15 to 20 minutes.',
-  'Breathe in for four. Hold for four. Out slowly for six.',
-  'What do you actually need right now — rest, company, a reward, a break?',
-  'Picture tomorrow morning: clear head, good sleep, a streak still alive.',
-  'You don\'t have to fight the wave. Just ride it until it passes.'
+  'Notice where you feel the craving in your body, for example your chest, hands or stomach.',
+  'Cravings usually get stronger, peak, then fade within 15 to 20 minutes.',
+  'Breathe in for 4 seconds. Hold for 4. Breathe out slowly for 6.',
+  'Ask yourself what you need right now: rest, quiet, company, food, or a break.',
+  'Think about tomorrow morning: a clear head and better sleep.',
+  'You don\'t have to do anything with the craving. Keep breathing until it fades.'
 ];
 
 /* ---- Alcohol: evidence-based tools ---- */
@@ -134,7 +134,7 @@ const NEEDS = [
   { id: 'stress', name: 'Calm down', swaps: ['Three minutes of slow breathing', 'Write down what\'s on your mind, then close the notebook', 'A short workout or stretch to burn off the tension'] },
   { id: 'reward', name: 'Treat myself', swaps: ['A really good dessert, cheese or dark chocolate', 'Put tonight\'s wine money toward something you want', 'A bath, a good album or an episode you\'ve been saving'] },
   { id: 'habit', name: 'Just habit', swaps: ['Change the routine: a different room, a different glass', 'Make dinner first. Cravings drop once you\'ve eaten', 'Wait 20 minutes. Most cravings pass on their own'] },
-  { id: 'bored', name: 'Something to do', swaps: ['Cook something new', '20 minutes on a hobby: music, drawing, a puzzle', 'Tidy one small thing. It\'s oddly satisfying'] },
+  { id: 'bored', name: 'Something to do', swaps: ['Cook something new', '20 minutes on a hobby: music, drawing, a puzzle', 'Tidy one small thing, like a drawer or your desk'] },
   { id: 'lonely', name: 'Company', swaps: ['Text or call someone you like', 'Walk to a café, park or the shops', 'Join an online group, like Daybreak\'s community'] },
   { id: 'tired', name: 'Rest or food', swaps: ['Eat a proper meal or snack now', 'A cup of tea and an early night', 'Lie down for 15 minutes with the lights low'] }
 ];
@@ -148,14 +148,14 @@ const PLAN_PRESETS = [
   { when: 'someone offers me a top-up', then: 'say "I\'m good, thanks" and ask for water' }
 ];
 const ALCOHOL_TIPS = [
-  'Don\'t keep wine at home on weeknights. If it isn\'t there, the habit has nothing to grab.',
+  'Don\'t keep wine at home on weeknights. If it isn\'t there, it\'s much easier not to drink it.',
   'Buy single bottles, not a case. A full rack makes the next bottle feel free.',
   'Use a smaller glass and pour 100ml. That\'s one standard drink of wine.',
   'Eat before your first drink. Drinking on an empty stomach makes the next glass easier.',
   'Alternate every drink with a glass of water.',
   'Start later. Pushing your first drink back an hour often means one fewer.',
   'Decide your number before you start, and tell someone.',
-  'Put the bottle back in the fridge after you pour. Out of sight, out of mind.',
+  'Put the bottle back in the fridge after you pour. You\'re less likely to top up if you can\'t see it.',
   'Plan your alcohol-free days at the start of the week, not on the night.',
   'A heavier night isn\'t failure. Notice what led to it and plan for that moment next time.'
 ];

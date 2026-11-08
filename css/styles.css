@@ -335,7 +335,7 @@ button.item:active, a.item:active { background: var(--surface-2); }
 .switch.sm { width: 51px; height: 31px; }
 .rem { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); transition: opacity .2s; }
 .rem.off { opacity: .55; }
-.rem .input { min-height: 40px; width: 120px; padding: 0 10px; font-size: 15px; }
+.rem .input { min-height: 40px; width: 150px; padding: 0 10px; font-size: 15px; }
 .rem .qicon, .nudge .qicon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); flex: none; }
 .rem .qicon svg, .nudge .qicon svg { width: 18px; height: 18px; }
 .daypick { display: flex; gap: 4px; }
@@ -350,7 +350,7 @@ button.item:active, a.item:active { background: var(--surface-2); }
 
 /* ---------- Sunrise touches ---------- */
 html, body { overflow-x: clip; }
-#view { position: relative; isolation: isolate; }
+#view { position: relative; isolation: isolate; overflow-x: clip; }
 .sun-peek { position: absolute; top: calc(-150px + var(--safe-t)); right: -90px; width: 300px; height: 300px; border-radius: 50%; pointer-events: none; z-index: -1;
   background: radial-gradient(circle, #ffd9a8 0%, #ffb877 38%, rgba(255, 166, 92, .25) 58%, rgba(255, 166, 92, 0) 70%); opacity: .75; }
 @media (prefers-color-scheme: dark) { .sun-peek { opacity: .22; } }
@@ -367,3 +367,15 @@ html, body { overflow-x: clip; }
 .status-text .bar { margin-top: 8px; }
 .bar.sun > i { background: var(--sunrise); }
 .perfect { background: var(--sunrise); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* animations switched off in settings */
+.no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }
+
+/* evening reset & overload options */
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); min-height: 60px; }
+.opt + .opt { margin-top: 8px; }
+.opt .t { font-weight: 600; font-size: 16px; display: block; }
+.opt .s { font-size: 14px; color: var(--muted); display: block; margin-top: 1px; }
+.opt .mins { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.nudge .nudge-main { display: flex; align-items: center; gap: 12px; text-align: left; flex: 1; min-width: 0; }
+.nudge .btn { flex: none; }

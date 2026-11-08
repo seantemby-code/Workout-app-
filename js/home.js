@@ -4,27 +4,39 @@
   const QUAL = ['', 'Rough', 'Restless', 'Okay', 'Good', 'Great'];
   const initial = () => U.esc((S().profile.name || 'S')[0].toUpperCase());
 
-  /* rotating, kind greetings: stable for the day and time band */
+  /* friendly but clear: greetings vary, but always say something literal */
   const GREETINGS = {
-    morning: ['Good morning, {n}', 'Morning, {n}! Water first?', 'Rise and shine, {n}', 'Hello, sunshine', 'Morning, {n}. Fresh start'],
-    afternoon: ['Good afternoon, {n}', 'Afternoon, {n}! Stretch break?', 'Hey {n}, halfway there', 'Keep it rolling, {n}'],
-    evening: ['Good evening, {n}', 'Evening, {n}. Kettle on?', 'Winding down, {n}?', 'Nice work today, {n}'],
-    night: ['Hey, night owl', 'Still up, {n}?', 'Time to wind down, {n}', 'Sleep well soon, {n}']
+    morning: ['Good morning, {n}', 'Morning, {n}', 'Hi {n}, good morning', 'Welcome back, {n}'],
+    afternoon: ['Good afternoon, {n}', 'Hi {n}', 'Welcome back, {n}', 'Afternoon, {n}'],
+    evening: ['Good evening, {n}', 'Hi {n}', 'Welcome back, {n}', 'Evening, {n}'],
+    night: ['Hi {n}, it\'s late', 'Good evening, {n}', 'Hi {n}']
   };
   function greeting(h) {
     const band = h < 5 || h >= 22 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
-    const list = GREETINGS[band], name = S().profile.name || 'friend';
+    const list = GREETINGS[band], name = S().profile.name || 'there';
     return list[U.hash(U.today() + band) % list.length].replace('{n}', U.esc(name));
   }
+  const SHORT = { move: 'movement', sleep: 'sleep log', veg: 'fruit & veg', sip: 'alcohol check-in', mood: 'mood check-in' };
+  const NEXT = { move: 'log some movement (a 10-minute walk counts)', sleep: 'log your sleep', veg: 'log some fruit or veg', sip: 'check in on alcohol', mood: 'check in on your mood' };
+  const joinList = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+  function todayLine(quests) {
+    const todo = quests.filter(x => !x.done);
+    if (!todo.length) return `All ${quests.length} done today. Well done!`;
+    if (todo.length === quests.length) return `You have ${todo.length} things to do today. Start with any one.`;
+    return `${todo.length} ${todo.length === 1 ? 'thing' : 'things'} left today: ${joinList(todo.map(x => SHORT[x.id] || x.label.toLowerCase()))}.`;
+  }
   function streakLine(st) {
-    const n = st.count;
-    if (!n) return 'Fresh start today';
-    if (st.atRisk) return `${n}-day streak · yesterday was your rest day`;
-    if (n === 1) return '1-day streak. Great start!';
-    if (n < 3) return `${n}-day streak`;
-    if (n < 7) return `${n}-day streak · on a roll`;
-    if (n < 14) return `${n}-day streak · unstoppable`;
-    return `${n}-day streak · legendary`;
+    const n = st.count, best = q.bestXpStreak();
+    if (!n) return best > 0 ? 'Your streak starts again today' : 'Start your streak today';
+    if (st.atRisk) return `${n}-day streak · yesterday used your rest day`;
+    return n >= best ? `${n}-day streak · your best so far` : `${n}-day streak · your best is ${best}`;
+  }
+  /* a kind, honest setback note with one clear next step */
+  function setbackLine(st, quests) {
+    const best = q.bestXpStreak();
+    if (st.count || !best) return '';
+    const next = quests.find(x => !x.done);
+    return `Your streak restarted. That's okay, your best of ${best} days still counts.${next ? ` Next step: ${NEXT[next.id] || next.label.toLowerCase()}.` : ''}`;
   }
   function mood(done, h, slept, total = 5) {
     if (done === total) return 'cool';
@@ -33,7 +45,16 @@
     if (done >= 2) return 'happy';
     return 'calm';
   }
-  const CHEERS = ['You’re doing great.', 'One small step at a time.', 'Little wins add up.', 'Proud of you.', 'Sunshine says hi!', 'A glass of water, maybe?', 'You showed up. That counts.'];
+  function cheers() {
+    const qs = Game.questsFor(), done = qs.filter(x => x.done).length, next = qs.find(x => !x.done), t = q.totals();
+    return [
+      `You've done ${done} of ${qs.length} today.`,
+      next ? `Next step: ${NEXT[next.id] || next.label.toLowerCase()}.` : 'Everything on today\'s list is done.',
+      `You've done ${t.workouts} workout${t.workouts === 1 ? '' : 's'} in total.`,
+      `Your best streak is ${q.bestXpStreak()} days.`,
+      `You've had ${t.dry} alcohol-free day${t.dry === 1 ? '' : 's'} so far.`
+    ];
+  }
   let prevDone = null;
 
   /* one checklist row: tappable label (goes to details) + one control on the right */
@@ -56,13 +77,14 @@
     const just = id => !!(prevDone && Q[id].done && !prevDone.has(id));
     const glow = id => just(id) ? 'glow' : '';
     const perfect = doneCount === total;
+    const resetDone = (s.resets || []).some(x => x.date === t && x.kind.indexOf('overload') !== 0);
     const focus = App.weekFocus();
     prevDone = new Set(quests.filter(x => x.done).map(x => x.id));
 
     return `
     <div class="sun-peek" aria-hidden="true"></div>
     <header class="page-head">
-      <div><div class="date">${U.esc(dateStr)}</div><h1>${greeting(h)}</h1></div>
+      <div><div class="date">${U.esc(dateStr)}</div><h1>${greeting(h)}</h1><div class="muted" style="margin-top:4px">${todayLine(quests)}</div></div>
       <a class="avatar" href="#/me" aria-label="Profile and settings">${initial()}</a>
     </header>
 
@@ -70,7 +92,7 @@
       <button class="buddy" data-act="buddy" aria-label="Your sun companion. Tap for a cheer">${Art.buddy(mood(doneCount, h, !!sl, total))}</button>
       <div class="status-text">
         <div class="line1">${streakLine(st)}</div>
-        <div class="line2">Level ${lv.level} · ${lv.need - lv.into} XP to level ${lv.level + 1}</div>
+        <div class="line2">${setbackLine(st, quests) || `Level ${lv.level} · ${lv.need - lv.into} XP to level ${lv.level + 1}`}</div>
         <div class="bar sun"><i style="width:${(lv.pct * 100).toFixed(1)}%"></i></div>
       </div>
     </div>
@@ -95,7 +117,7 @@
           md ? check(just('mood')) : '<button class="btn sm secondary" data-act="logMood">Check in</button>', glow('mood'))}
         ${sg.showWater ? row('#/fuel', Art.badge(I.drop, 'var(--water)'), 'Water <span class="muted small">(optional)</span>', `${f.water} glasses`, stepper('water', f.water, 'Glasses of water')) : ''}
       </div>
-      <p class="fine" style="margin:10px 4px 0">${perfect ? 'All done. Your sun is wearing sunglasses. 😎' : `Finish all ${total} for a 50 XP bonus. Earn 50 XP a day for your streak; you get one free rest day a week${st.restThisWeek ? ' (used)' : ''}.`}</p>
+      <p class="fine" style="margin:10px 4px 0">${perfect ? 'All done today. Well done!' : `Finish all ${total} for a 50 XP bonus. Earn 50 XP a day for your streak; you get one free rest day a week${st.restThisWeek ? ' (used)' : ''}.`}</p>
     </section>
 
     <section class="sec">
@@ -111,7 +133,9 @@
     ${App.delayCard ? App.delayCard() : ''}
     <section class="sec">
       <div class="list">
-        <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait it out</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
+        ${h >= 16 ? `<div class="item compact">${Art.badge(I.moonFill, 'var(--sleep)')}<span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">${resetDone ? 'Done today. Well done.' : '10 minutes to unwind instead of a drink'}</span></span>${resetDone ? check(false) : '<button class="btn sm secondary" data-act="reset">Start</button>'}</div>` : ''}
+        <button class="item compact" data-act="overload">${Art.badge(I.sun, 'var(--warn)')}<span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
+        <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait 20 minutes</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
       </div>
     </section>
 
@@ -139,7 +163,7 @@
   App.act.buddy = el => {
     el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
     setTimeout(() => el.classList.remove('wiggle'), 700);
-    UI.toast(CHEERS[Math.floor(Math.random() * CHEERS.length)]);
+    const c = cheers(); UI.toast(c[Math.floor(Math.random() * c.length)]);
   };
 
   /* quick start from Today: uses the Workout tab's last choices */
@@ -193,7 +217,9 @@
       <h2 style="margin-bottom:10px">Settings</h2>
       <div class="list">
         <button class="item compact" data-act="reminders"><span class="grow"><span class="t" style="display:block">Reminders</span><span class="s" style="display:block">${st.remindersOn ? `${Reminders.DEFS.filter(d => Reminders.cfg(d.id).on).length} on` : 'Off'}</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
-        <div class="item compact"><span class="grow t">Sounds</span><button class="switch ${st.sound ? 'on' : ''}" data-act="toggleSound" role="switch" aria-checked="${!!st.sound}" aria-label="Sounds"></button></div>
+        <div class="item compact"><span class="grow"><span class="t" style="display:block">Vibration</span><span class="s" style="display:block">Gentle buzz for timers and reminders</span></span><button class="switch ${st.vibrate !== false ? 'on' : ''}" data-act="toggleSetting" data-k="vibrate" role="switch" aria-checked="${st.vibrate !== false}" aria-label="Vibration"></button></div>
+        <div class="item compact"><span class="grow"><span class="t" style="display:block">Sounds</span><span class="s" style="display:block">Beeps and chimes</span></span><button class="switch ${st.sound ? 'on' : ''}" data-act="toggleSetting" data-k="sound" role="switch" aria-checked="${!!st.sound}" aria-label="Sounds"></button></div>
+        <div class="item compact"><span class="grow"><span class="t" style="display:block">Animations</span><span class="s" style="display:block">Popping ticks and small movements</span></span><button class="switch ${st.motion !== false ? 'on' : ''}" data-act="toggleSetting" data-k="motion" role="switch" aria-checked="${st.motion !== false}" aria-label="Animations"></button></div>
       </div>
     </section>
 
@@ -232,6 +258,12 @@
 
   App.act.toggleWater = () => { S().settings.showWater = !S().settings.showWater; Store.save(); App.refresh(); };
   App.act.toggleSound = () => { S().settings.sound = !S().settings.sound; Store.save(); App.refresh(); };
+  App.act.toggleSetting = el => {
+    const k = el.dataset.k, st = S().settings;
+    st[k] = k === 'sound' ? !st[k] : st[k] === false;
+    Store.save(); App.refresh();
+    if (k === 'vibrate' && st.vibrate) U.buzz(40);
+  };
   App.act.export = () => {
     const blob = new Blob([JSON.stringify(S(), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');

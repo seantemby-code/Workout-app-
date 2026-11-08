@@ -85,7 +85,7 @@ const Game = (() => {
     { id: 'dry30', name: 'Alcohol-free month', desc: '30 days in a row', c: 'var(--drink)', icon: 'trophy', test: () => q.bestDryStreak() >= 30 },
     { id: 'plan1', name: 'Made a plan', desc: 'Write an if-then plan', c: 'var(--drink)', icon: 'edit', test: () => S().plans.length >= 1 },
     { id: 'plankeep4', name: 'Plan keeper', desc: 'Keep 4 planned alcohol-free days', c: 'var(--drink)', icon: 'check', test: () => q.plansKept() >= 4 },
-    { id: 'surf5', name: 'Craving beaten ×5', desc: 'Ride out 5 cravings', c: 'var(--water)', icon: 'wave', test: () => T().urges >= 5 },
+    { id: 'surf5', name: 'Craving beaten ×5', desc: 'Get through 5 cravings', c: 'var(--water)', icon: 'wave', test: () => T().urges >= 5 },
     { id: 'lvl5', name: 'Level 5', desc: 'Reach level 5', c: 'var(--warn)', icon: 'star', test: () => level().level >= 5 },
     { id: 'lvl10', name: 'Level 10', desc: 'Reach level 10', c: 'var(--warn)', icon: 'trophy', test: () => level().level >= 10 }
   ];
