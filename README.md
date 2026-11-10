@@ -25,10 +25,10 @@ python3 -m http.server 8000
 
 | Screen | What it does |
 |---|---|
-| **Today** | Your streak and level, then a 5-item checklist: move (log a walk or any activity), sleep (Log), fruit & veg (− / +), alcohol check-in and a mood check-in. Water is optional (turn it on in your profile). On Sunday evening and Monday a **weekly review** card appears; your focus for the week shows at the top |
+| **Today** | Your streak and level, then a 5-item checklist: move (log a walk or any activity), sleep (Log), fruit & veg (− / +), alcohol check-in and a mood check-in. On Sunday evening and Monday a **weekly review** card appears; your focus for the week shows at the top |
 | **Workout** | Quick start (length, focus, level → Start workout), your saved routines, a routine builder, and a 39-exercise library with how-to tips and personal bests |
 | **Workout player** | One exercise at a time: a big rep count or timer, one main button, and small Back/Skip links. Rest periods count down automatically, and targets go up a little as you improve |
-| **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Movement** (weekly active minutes and strength days, activity log), **Sleep** (wake-time schedule, chart, history), **Eating** (fruit & veg, meals, optional water), **Alcohol** (see below) and **Mood** (chart, links between mood, movement, stress and drinks) |
+| **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Movement** (weekly active minutes and strength days, activity log), **Sleep** (wake-time schedule, chart, history), **Eating** (fruit & veg, meals), **Alcohol** (see below) and **Mood** (chart, links between mood, movement, stress and drinks) |
 | **Profile** (tap your initial) | Stats, badges, goals, reminders, sounds, backup/restore |
 | **Reminders** | 10 optional reminders, each with its own time and days. They skip anything you've already done |
 
@@ -45,7 +45,7 @@ Built on approaches with good evidence for cutting back on habitual drinking:
 
 ### How reminders work
 Solstice has no server, so reminders are delivered in three ways:
-1. **Smart nudges:** while the app is open or in the background, Solstice checks every 30 seconds. If the app is on screen you get an in-app banner; otherwise a system notification. A reminder is **skipped if you've already done that thing today**, e.g. no water nudge once you've hit your goal. Missed reminders can still fire up to 3 hours late.
+1. **Smart nudges:** while the app is open or in the background, Solstice checks every 30 seconds. If the app is on screen you get an in-app banner; otherwise a system notification. A reminder is **skipped if you've already done that thing today**, e.g. no fruit & veg nudge once you've hit your goal. Missed reminders can still fire up to 3 hours late.
 2. **Background checks:** when installed in Chrome on Android, the service worker can also check about once an hour while the app is closed (periodic background sync).
 3. **Calendar export:** *Add to calendar* downloads an `.ics` file of recurring events with alerts. These work on any phone, even when Solstice is closed, but they can't skip tasks you've already done.
 
@@ -55,9 +55,9 @@ On iPhone, add Solstice to your Home Screen and open it from there before notifi
 - **Separate switches** in Profile for vibration, sounds and animations (defaults: vibration on, sounds off, animations on).
 - **Friendly but clear wording:** greetings say what's left today, streak messages are plain facts, and there are no idioms or sayings.
 - **Kind, honest setbacks:** if your streak restarts, Today says so plainly, reminds you of your best, and gives one next step.
-- **Body-signal prompts at fixed times:** a water break every 2 hours from 9:00 to 19:00 (tap "I drank one" to log it), plus lunch and dinner fruit & veg checks.
+- **Body-signal prompts at fixed times:** lunch and dinner fruit & veg checks.
 - **Evening reset:** at the time you'd usually drink, pick a short alternative: quiet time, a shower, a walk, a stretch, an alcohol-free drink, or something absorbing. Most have an optional timer.
-- **Feeling overloaded?** Quick calming options: somewhere quiet, lights and sound down, headphones, breathing, water, or lying down.
+- **Feeling overloaded?** Quick calming options: somewhere quiet, lights and sound down, headphones, breathing, or lying down.
 - **One reminder at a time,** and never while you're in the middle of a timer, sheet or workout.
 
 ### How the game works

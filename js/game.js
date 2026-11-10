@@ -77,8 +77,6 @@ const Game = (() => {
     { id: 'active4', name: 'Active month', desc: 'Meet it 4 weeks', c: 'var(--move)', icon: 'trophy', test: () => T().activeWeeks >= 4 },
     { id: 'mood7', name: 'Self-aware', desc: 'Check in on your mood 7 times', c: 'var(--rose)', icon: 'heart', test: () => T().moods >= 7 },
     { id: 'review1', name: 'Week reviewed', desc: 'Do a weekly review', c: 'var(--warn)', icon: 'chart', test: () => T().reviews >= 1 },
-    { id: 'water1', name: 'Hydrated', desc: 'Hit your water goal', c: 'var(--water)', icon: 'dropFill', test: () => T().waterDays >= 1 },
-    { id: 'water7', name: 'Hydrated ×7', desc: 'Hit your water goal 7 times', c: 'var(--water)', icon: 'dropFill', test: () => T().waterDays >= 7 },
     { id: 'green20', name: 'Eating well', desc: 'Log 20 healthy meals', c: 'var(--food)', icon: 'apple', test: () => T().wholesome >= 20 },
     { id: 'dry1', name: 'Alcohol-free day', desc: 'Your first one', c: 'var(--drink)', icon: 'glassW', test: () => T().dry >= 1 },
     { id: 'dry7', name: 'Alcohol-free week', desc: '7 days in a row', c: 'var(--drink)', icon: 'star', test: () => q.bestDryStreak() >= 7 },

@@ -11,9 +11,6 @@ const Reminders = (() => {
     { id: 'sleep', title: 'Log your sleep', icon: 'moonFill', c: 'var(--sky)', time: '07:30', days: ALL, url: '#/sleep',
       generic: 'Good morning. Tap to log how you slept last night.',
       body: () => 'Good morning. Tap to log how you slept last night.', done: () => !!q.sleepOn(U.today()) },
-    { id: 'hydrate', title: 'Water break', icon: 'dropFill', c: 'var(--water)', slots: ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00'], window: 90, days: ALL, url: '#/fuel', action: 'water',
-      generic: 'Drink a glass of water.',
-      body: () => `It's ${nowHM()}. Drink a glass of water. You've had ${q.fuel().water} of ${S().settings.waterGoal} today.`, done: () => q.fuel().water >= S().settings.waterGoal },
     { id: 'lunch', title: 'Lunch check', icon: 'leafFill', c: 'var(--food)', time: '12:30', days: ALL, url: '#/fuel',
       generic: 'It\'s lunchtime. Log any fruit and veg you\'ve eaten.',
       body: () => `It's lunchtime. Log any fruit and veg you've eaten. You're on ${q.fuel().veg} of ${S().settings.vegGoal}.`, done: () => q.fuel().veg >= S().settings.vegGoal },
@@ -205,7 +202,7 @@ const Reminders = (() => {
       </div>
       <div class="card flat" style="margin-top:14px">
         <div style="font-weight:600">Smart skip</div>
-        <p class="small muted" style="margin-top:4px;line-height:1.5">Already logged your sleep or finished your water? That reminder stays quiet. Solstice checks while it's open or in the background. Installed on Android, Chrome may also check about once an hour when it's closed.</p>
+        <p class="small muted" style="margin-top:4px;line-height:1.5">If you've already done something, its reminder stays quiet. Solstice checks while it's open or in the background. Installed on Android, Chrome may also check about once an hour when it's closed.</p>
       </div>
       <div class="row wrap" style="margin-top:14px;gap:8px">
         <button class="btn sm dark" data-act="remTest">Send a test</button>
@@ -265,7 +262,6 @@ const Reminders = (() => {
   // notification clicks from the service worker
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
     if (e.data && e.data.type === 'hifi-open' && e.data.hash) location.hash = e.data.hash;
-    if (e.data && e.data.type === 'hifi-water') App.act.water({ dataset: { d: '1' } });
   });
 
   window.addEventListener('DOMContentLoaded', () => {

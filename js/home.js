@@ -115,7 +115,6 @@
         ${row('#/mood', Art.badge(I.heart, 'var(--rose)'), 'Mood',
           md ? `${App.MOODS[md.mood]} · stress: ${App.STRESS[md.stress].toLowerCase()}` : 'How are you feeling today?',
           md ? check(just('mood')) : '<button class="btn sm secondary" data-act="logMood">Check in</button>', glow('mood'))}
-        ${sg.showWater ? row('#/fuel', Art.badge(I.drop, 'var(--water)'), 'Water <span class="muted small">(optional)</span>', `${f.water} glasses`, stepper('water', f.water, 'Glasses of water')) : ''}
       </div>
       <p class="fine" style="margin:10px 4px 0">${perfect ? 'All done today. Well done!' : `Finish all ${total} for a 50 XP bonus. Earn 50 XP a day for your streak; you get one free rest day a week${st.restThisWeek ? ' (used)' : ''}.`}</p>
     </section>
@@ -209,7 +208,6 @@
         <div class="grid2">${num('drinkPrice', 'Price per drink', 0, 100, 0.5)}<span></span></div>
         <p class="fine">Australian guidelines: no more than 10 standard drinks a week and 4 on any day.</p>
         <label class="field"><span>Currency</span><select class="input" data-setting="currency">${['USD', 'AUD', 'GBP', 'EUR', 'CAD', 'NZD'].map(c => `<option ${st.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-        <div class="row" style="gap:12px"><span class="grow small">Show water on Today <span class="muted">(optional)</span></span><button class="switch ${st.showWater ? 'on' : ''}" data-act="toggleWater" role="switch" aria-checked="${!!st.showWater}" aria-label="Show water on Today"></button></div>
       </div>
     </section>
 
@@ -256,7 +254,6 @@
     };
   };
 
-  App.act.toggleWater = () => { S().settings.showWater = !S().settings.showWater; Store.save(); App.refresh(); };
   App.act.toggleSound = () => { S().settings.sound = !S().settings.sound; Store.save(); App.refresh(); };
   App.act.toggleSetting = el => {
     const k = el.dataset.k, st = S().settings;

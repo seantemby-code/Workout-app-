@@ -14,7 +14,6 @@
     const recent = q.sleepRecent(7), avg = U.avg(recent.map(x => x.hours));
     const onSch = recent.filter(q.onSchedule).length;
     const moods = days.map(d => (s.moods[d] || {}).mood).filter(Boolean);
-    const waterDays = days.filter(d => q.fuel(d).water >= sg.waterGoal).length;
     const vegDays = days.filter(d => q.fuel(d).veg >= sg.vegGoal).length;
     const drinks = q.drinksWeek(), sv = q.savings(), dry = q.dryStreak();
     const maxD = Math.max(4, ...week.map(d => s.drinks[d] || 0));
@@ -43,7 +42,7 @@
     <a class="card pcard" href="#/fuel">
       ${head(I.apple, 'var(--food)', 'Eating')}
       <div class="big">${vegDays}<small>of 7 days on fruit &amp; veg goal</small></div>
-      <div class="note">Water goal met on ${waterDays} of 7 days</div>
+      <div class="note">${plural(q.fuel().meals.length, 'meal')} logged today</div>
       ${UI.chart(days.map(d => ({ key: d, v: q.fuelScore(d) })), { color: 'var(--food)', height: 80, max: 100 })}
     </a>
 
@@ -152,7 +151,6 @@
     <a class="back" href="#/progress">${I.back} Progress</a>
     <h1 style="margin:4px 0 16px">Eating</h1>
     <div class="list">
-      <div class="item">${Art.badge(I.drop, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Water</span><span class="s" style="display:block">${f.water} glasses · optional, drink to thirst</span></span>${stepper('water', f.water, 'Glasses of water')}</div>
       <div class="item">${Art.badge(I.apple, 'var(--food)')}<span class="grow"><span class="t" style="display:block">Fruit &amp; veg</span><span class="s" style="display:block">${f.veg} of ${sg.vegGoal} servings</span></span>${stepper('veg', f.veg, 'Servings of fruit and veg')}</div>
     </div>
 
@@ -230,7 +228,7 @@
   /* gentle nudge the first time a day goes over the daily max */
   function checkDayLimit(day, before, after) {
     const lim = S().settings.dayLimit;
-    if (lim > 0 && before <= lim && after > lim) UI.toast(`That's over your ${lim}-a-day max. Water next?`);
+    if (lim > 0 && before <= lim && after > lim) UI.toast(`That's over your ${lim}-a-day max. Try an alcohol-free drink next.`);
   }
 
   /* "wait 20 minutes" craving timer, shown on Today and Alcohol */
@@ -544,7 +542,6 @@
     { id: 'dim', name: 'Turn lights and sound down', desc: 'Dim the screen, lights and any noise', icon: 'sun', c: 'var(--warn)' },
     { id: 'ears', name: 'Headphones or earplugs', desc: 'Block out noise for a while', icon: 'bell', c: 'var(--move)' },
     { id: 'breathe', name: 'Breathe with the circle', desc: '3-minute guided breathing', breathe: true, icon: 'wave', c: 'var(--water)' },
-    { id: 'water', name: 'Drink a glass of water', desc: 'Logs one glass for you', water: true, icon: 'drop', c: 'var(--water)' },
     { id: 'lie', name: 'Lie down', desc: 'Rest somewhere comfortable', mins: 10, icon: 'sleep', c: 'var(--sleep)' }
   ];
   let resetTimer = null;
@@ -563,7 +560,6 @@
       const o = list.find(x => x.id === b.dataset.id);
       if (o.workout) { UI.closeSheet(); record(prefix + o.id); Player.start(Train.generate({ focus: 'mobility', minutes: 10, name: '10-min evening stretch' })); return; }
       if (o.breathe) { record(prefix + o.id); App.act.urgeBreathe(); return; }
-      if (o.water) { UI.closeSheet(); App.act.water({ dataset: { d: '1' } }); record(prefix + o.id); return; }
       if (o.id === 'drink' && prefix === 'reset:') return drinkIdeas();
       if (o.mins) return timer(o, prefix);
       UI.closeSheet(); record(prefix + o.id); UI.toast(`${o.name}: done. Well done.`);
@@ -603,6 +599,4 @@
   /* routes used by reminders and notification buttons */
   App.views.reset = () => '';
   App.views.reset.mount = () => { location.replace('#/home'); setTimeout(() => App.act.reset(), 50); };
-  App.views.addwater = () => '';
-  App.views.addwater.mount = () => { location.replace('#/home'); setTimeout(() => App.act.water({ dataset: { d: '1' } }), 50); };
 })();

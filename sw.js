@@ -1,5 +1,5 @@
 /* Offline cache — bump VERSION when you change files */
-const VERSION = 'hifi-v9';
+const VERSION = 'hifi-v10';
 const META = 'hifi-meta'; // reminder schedule mirrored by the page
 const ASSETS = ['./', 'index.html', 'css/styles.css', 'js/utils.js', 'js/data.js', 'js/art.js', 'js/store.js', 'js/ui.js', 'js/game.js', 'js/app.js', 'js/train.js', 'js/player.js', 'js/home.js', 'js/wellness.js', 'js/week.js', 'js/reminders.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -40,7 +40,6 @@ async function checkReminders() {
     const fresh = d.today === today;
     if (fresh && x.doneToday) continue; // smart skip
     const opts = { body: fresh ? x.body : x.generic, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'hifi-' + x.id, data: { url: x.url, action: x.action } };
-    if (x.action === 'water') opts.actions = [{ action: 'water', title: 'I drank a glass' }];
     await self.registration.showNotification(x.title, opts);
   }
   if (changed) await cache.put('./__reminders.json', new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } }));
@@ -48,11 +47,10 @@ async function checkReminders() {
 self.addEventListener('periodicsync', e => { if (e.tag === 'hifi-reminders') e.waitUntil(checkReminders()); });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const water = e.action === 'water';
-  const hash = water ? '#/addwater' : (e.notification.data && e.notification.data.url) || '#/home';
+  const hash = (e.notification.data && e.notification.data.url) || '#/home';
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
     const w = ws[0];
-    if (w) { w.postMessage(water ? { type: 'hifi-water' } : { type: 'hifi-open', hash }); return water ? undefined : w.focus(); }
+    if (w) { w.postMessage({ type: 'hifi-open', hash }); return w.focus(); }
     return clients.openWindow(new URL('./' + hash, self.registration.scope).href);
   }));
 });
