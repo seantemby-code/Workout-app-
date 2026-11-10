@@ -51,6 +51,14 @@ Solstice has no server, so reminders are delivered in three ways:
 
 On iPhone, add Solstice to your Home Screen and open it from there before notifications can be allowed (iOS 16.4+).
 
+### Way home (the trip from work)
+For walking or public transport home, when the urge to stop at the bottle shop is strongest:
+- **Before you leave:** eat something, and pick what you'll do the moment you get home.
+- **On the way:** take your route that avoids the shop (e.g. a different station exit), and put on your "switch-off" music or podcast. Optionally note one good thing from today.
+- **"I'm near the bottle shop":** a 90-second breathing timer, your own reasons, money saved, one-tap call or text to your support person, and the 24/7 alcohol and drug hotline.
+- **When you're home:** "I'm home. I didn't stop" (+30 XP), or an honest "I stopped", with no judgement. After a few stops it shows your riskiest day and most common reason.
+- A weekday reminder at your leaving time, and a Way home row on Today around then.
+
 ### Made to fit you (sensory, routine and body-signal settings)
 - **Separate switches** in Profile for vibration, sounds and animations (defaults: vibration on, sounds off, animations on).
 - **Friendly but clear wording:** greetings say what's left today, streak messages are plain facts, and there are no idioms or sayings.
