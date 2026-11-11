@@ -115,7 +115,7 @@
         dr === undefined ? (q.plannedDry() ? 'Planned alcohol-free day' : 'Not checked in yet') : dr === 0 ? 'Alcohol-free today' : `${dr} drink${dr === 1 ? '' : 's'} today`, Q.sip.done,
         dr === undefined ? '<button class="btn sm secondary" data-act="checkIn">Check in</button>' : doneTag, just('sip'))}
       ${stop(5, '#/mood', 'Mood',
-        md ? `${App.MOODS[md.mood]} · stress: ${App.STRESS[md.stress].toLowerCase()}` : 'How are you feeling today?', Q.mood.done,
+        md ? `${App.MOODS[md.mood]} · stress: ${App.STRESS[md.stress].toLowerCase()}${md.note ? ' · note added' : ''}` : 'How are you feeling today?', Q.mood.done,
         md ? doneTag : '<button class="btn sm secondary" data-act="logMood">Check in</button>', just('mood'))}
     </div>
 

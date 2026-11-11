@@ -83,11 +83,12 @@
   App.act.logMood = () => {
     const cur = S().moods[U.today()] || {};
     let mood = cur.mood || 0, stress = cur.stress || 0;
-    const body = UI.sheet(`<h2>How are you feeling?</h2><p class="muted">Two taps. Over time you'll see what lifts your mood, and what leads to a drink.</p>
+    const body = UI.sheet(`<h2>How are you feeling?</h2><p class="muted">Two taps, plus a note if you want one. Over time you'll see what lifts your mood, and what leads to a drink.</p>
       <div class="label">Mood</div>
       <div class="rating" id="md-mood" style="--c:var(--rose)">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}" class="${i === mood ? 'on' : ''}" aria-pressed="${i === mood}">${MOODS[i]}</button>`).join('')}</div>
       <div class="label">Stress</div>
       <div class="rating" id="md-stress" style="--c:var(--sleep)">${[1, 2, 3, 4].map(i => `<button data-v="${i}" class="${i === stress ? 'on' : ''}" aria-pressed="${i === stress}">${STRESS[i]}</button>`).join('')}</div>
+      <label class="field" style="margin-top:16px"><span>Note (optional)</span><textarea class="input" id="md-note" rows="3" maxlength="280" placeholder="Anything behind today's mood or stress? For example: deadline at work, slept badly." style="padding:10px 12px;min-height:84px;resize:vertical">${U.esc(cur.note || '')}</textarea></label>
       <button class="btn block" style="margin-top:20px" id="md-save" ${mood && stress ? '' : 'disabled'}>Save</button>`);
     const upd = () => body.querySelector('#md-save').disabled = !(mood && stress);
     const pick = (sel, cb) => body.querySelector(sel).onclick = e => {
@@ -97,7 +98,8 @@
     pick('#md-mood', v => mood = v);
     pick('#md-stress', v => stress = v);
     body.querySelector('#md-save').onclick = () => {
-      S().moods[U.today()] = { mood, stress, ts: Date.now() };
+      const note = body.querySelector('#md-note').value.trim();
+      S().moods[U.today()] = { mood, stress, ts: Date.now(), ...(note ? { note } : {}) };
       UI.closeSheet();
       App.commit();
       if (stress >= 3 && new Date().getHours() >= 12) setTimeout(() => UI.toast('Tough day. If the evening pulls at you, try a swap from "Having a craving?"'), 2200);
@@ -147,7 +149,7 @@
     <section class="sec"><div class="note-card"><b>Did you know?</b>Walking, yoga and strength training all reduced symptoms of depression in a large 2024 review of trials. Moving is one of the best "swaps" for a stressful evening.</div></section>
 
     ${Object.keys(s.moods).length ? `<section class="sec"><h2 style="margin-bottom:10px">History</h2><div class="list">
-      ${Object.keys(s.moods).sort().reverse().slice(0, 14).map(d => `<div class="item compact"><span class="grow"><span class="t" style="display:block">${MOODS[s.moods[d].mood]} · ${STRESS[s.moods[d].stress] === 'Very' ? 'very stressed' : STRESS[s.moods[d].stress].toLowerCase()}</span><span class="s" style="display:block">${U.pretty(d)}</span></span></div>`).join('')}
+      ${Object.keys(s.moods).sort().reverse().slice(0, 14).map(d => `<div class="item compact"><span class="grow"><span class="t" style="display:block">${MOODS[s.moods[d].mood]} · ${STRESS[s.moods[d].stress] === 'Very' ? 'very stressed' : STRESS[s.moods[d].stress].toLowerCase()}</span><span class="s" style="display:block">${U.pretty(d)}</span>${s.moods[d].note ? `<span class="s mood-note" style="display:block;color:var(--text);margin-top:4px">“${U.esc(s.moods[d].note)}”</span>` : ''}</span></div>`).join('')}
     </div></section>` : ''}`;
   };
 
