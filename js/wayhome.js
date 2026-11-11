@@ -63,7 +63,7 @@
 
     ${t ? `<div class="card" style="margin-bottom:16px"><div class="row"><span class="check-done">${Art.sunCheck()}</span><span class="grow"><b>${t.ok ? 'You got home without stopping today.' : 'Today is logged.'}</b><span class="small muted" style="display:block">${t.ok ? 'Well done. That counts.' : 'Thanks for being honest. Tomorrow\'s plan is below.'}</span></span></div></div>` : ''}
 
-    <button class="btn block" style="--c:var(--drink);background:var(--drink);color:#fff;min-height:58px;font-size:18px" data-act="waySos">I'm near the bottle shop</button>
+    <button class="btn block" style="background:var(--hot);border-color:var(--hot);color:var(--on-hot);min-height:58px;font-size:18px" data-act="waySos">I'm near the bottle shop</button>
     <p class="fine center" style="margin-top:6px">Tap this the moment the urge starts. It helps you walk past.</p>
 
     <section class="sec">

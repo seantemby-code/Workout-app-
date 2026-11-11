@@ -57,12 +57,15 @@
   }
   let prevDone = null;
 
-  /* one checklist row: tappable label (goes to details) + one control on the right */
-  const row = (href, badge, title, sub, control, cls = '') => `<div class="item ${cls}">
-      <a class="row grow" href="${href}" style="min-width:0">${badge}<span class="grow"><span class="t" style="display:block">${title}</span><span class="s" style="display:block">${sub}</span></span></a>
+  /* one stop on today's line: marker, tappable label (goes to details), one control on the right */
+  const stop = (n, href, title, sub, done, control, just) => `<div class="stop${done ? ' done' : ''}${just ? ' just' : ''}">
+      <span class="mark" data-n="0${n}" aria-hidden="true"></span>
+      <a class="grow" href="${href}"><span class="t">${title}</span><span class="s">${sub}</span></a>
       ${control}</div>`;
-  const check = pop => `<span class="check-done${pop ? ' pop' : ''}" role="img" aria-label="Done">${Art.sunCheck()}</span>`;
+  const doneTag = '<span class="done-tag">Done</span>';
+  const check = () => `<span class="check-done" role="img" aria-label="Done">${Art.sunCheck()}</span>`;
   const stepper = (act, val, label) => `<div class="stepper" role="group" aria-label="${label}"><button data-act="${act}" data-d="-1" aria-label="One less">−</button><b>${val}</b><button data-act="${act}" data-d="1" aria-label="One more">+</button></div>`;
+  const chev = () => I.right.replace('<svg', '<svg class="chev"');
 
   App.views.home = () => {
     const s = S(), lv = Game.level(), st = q.xpStreak();
@@ -75,49 +78,52 @@
     const recent = q.sleepRecent(7), avgSleep = U.avg(recent.map(x => x.hours));
     const drinksWk = q.drinksWeek();
     const just = id => !!(prevDone && Q[id].done && !prevDone.has(id));
-    const glow = id => just(id) ? 'glow' : '';
-    const perfect = doneCount === total;
+    const left = total - doneCount, perfect = left === 0;
+    const todo = quests.filter(x => !x.done);
     const resetDone = (s.resets || []).some(x => x.date === t && x.kind.indexOf('overload') !== 0);
     const focus = App.weekFocus();
+    const best = q.bestXpStreak(), sqN = Math.min(10, Math.max(best, st.count, 1));
+    const setback = setbackLine(st, quests);
+    const wh = App.wayHome, whDone = wh && wh.doneToday(), whDue = wh && wh.due();
     prevDone = new Set(quests.filter(x => x.done).map(x => x.id));
 
     return `
-    <div class="sun-peek" aria-hidden="true"></div>
-    <header class="page-head">
-      <div><div class="date">${U.esc(dateStr)}</div><h1>${greeting(h)}</h1><div class="muted" style="margin-top:4px">${todayLine(quests)}</div></div>
-      <a class="avatar" href="#/me" aria-label="Profile and settings">${initial()}</a>
+    <header class="t-head">
+      <div class="t-top"><span class="brand">SOLSTICE</span><a class="avatar" href="#/me" aria-label="Profile and settings">${initial()}</a></div>
+      <div class="t-date">${U.esc(dateStr)}</div>
+      ${perfect
+        ? `<div class="t-count"><h1 style="max-width:none">All ${total} done</h1></div>`
+        : `<div class="t-count"><span class="n" aria-hidden="true">${left}</span><h1><span class="sr">${left} </span><span class="only-light">${left === 1 ? 'stop' : 'stops'} left</span><span class="only-dark">Left today</span></h1></div>`}
+      <div class="t-sub">${greeting(h)}. ${perfect ? 'Everything on today\'s list is done. Well done!' : left === total ? 'Start with any one.' : `Left: ${joinList(todo.map(x => SHORT[x.id] || x.label.toLowerCase()))}.`}</div>
     </header>
+    <div class="t-strip">
+      <span class="sq" role="img" aria-label="${st.count}-day streak, best ${best}">${Array.from({ length: sqN }, (_, i) => `<i class="${i < Math.min(st.count, sqN) ? 'on' : ''}"></i>`).join('')}</span>
+      <span>${streakLine(st)}</span>
+      <span>Level ${lv.level}</span>
+    </div>
+    ${setback ? `<p class="t-note">${setback}</p>` : ''}
 
-    <div class="card row" style="gap:14px">
-      <button class="buddy" data-act="buddy" aria-label="Your sun companion. Tap for a cheer">${Art.buddy(mood(doneCount, h, !!sl, total))}</button>
-      <div class="status-text">
-        <div class="line1">${streakLine(st)}</div>
-        <div class="line2">${setbackLine(st, quests) || `Level ${lv.level} · ${lv.need - lv.into} XP to level ${lv.level + 1}`}</div>
-        <div class="bar sun"><i style="width:${(lv.pct * 100).toFixed(1)}%"></i></div>
-      </div>
+    <div class="stops" aria-label="Today's list">
+      ${stop(1, '#/move', 'Move', App.moveSummary(mw), Q.move.done,
+        Q.move.done ? doneTag : '<button class="btn sm" data-act="logMove">Log</button>', just('move'))}
+      ${stop(2, '#/sleep', 'Sleep',
+        sl ? `Woke ${sl.wake} · ${q.onSchedule(sl) ? 'on schedule' : `aim for ${sg.wakeTarget}`} · ${U.hm(sl.hours)}` : 'How did you sleep last night?', Q.sleep.done,
+        Q.sleep.done ? doneTag : '<button class="btn sm secondary" data-act="logSleep">Log</button>', just('sleep'))}
+      ${stop(3, '#/fuel', 'Fruit &amp; veg', Q.veg.done ? `${f.veg} servings · goal met` : `${f.veg} of ${sg.vegGoal} servings`, Q.veg.done,
+        stepper('veg', f.veg, 'Servings of fruit and veg'), just('veg'))}
+      ${stop(4, '#/sip', 'Alcohol',
+        dr === undefined ? (q.plannedDry() ? 'Planned alcohol-free day' : 'Not checked in yet') : dr === 0 ? 'Alcohol-free today' : `${dr} drink${dr === 1 ? '' : 's'} today`, Q.sip.done,
+        dr === undefined ? '<button class="btn sm secondary" data-act="checkIn">Check in</button>' : doneTag, just('sip'))}
+      ${stop(5, '#/mood', 'Mood',
+        md ? `${App.MOODS[md.mood]} · stress: ${App.STRESS[md.stress].toLowerCase()}` : 'How are you feeling today?', Q.mood.done,
+        md ? doneTag : '<button class="btn sm secondary" data-act="logMood">Check in</button>', just('mood'))}
     </div>
 
-    ${App.reviewDue() ? `<section class="sec"><a class="card row" href="#/review" style="gap:12px">${Art.badge(I.chart, 'var(--warn)')}<span class="grow"><span style="display:block;font-weight:700">Your week in review</span><span class="small muted" style="display:block">2 minutes: see your wins and plan next week. +30 XP</span></span>${I.right.replace('<svg', '<svg class="chev"')}</a></section>` : ''}
+    ${wh && whDue && !whDone ? `<a class="wh-block" href="#/wayhome"><span class="time">${U.esc(wh.finish())}</span><span class="grow"><span class="t">Way home</span><span class="s">Your plan for the trip home from work</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>` : ''}
+    <p class="fine" style="margin:12px 0 0">${perfect ? `Level ${lv.level} · ${lv.need - lv.into} XP to level ${lv.level + 1}.` : `Finish all ${total} for a 50 XP bonus. Earn 50 XP a day for your streak; you get one free rest day a week${st.restThisWeek ? ' (used)' : ''}. ${lv.need - lv.into} XP to level ${lv.level + 1}.`}</p>
+
+    ${App.reviewDue() ? `<section class="sec"><a class="card row" href="#/review" style="gap:12px"><span class="grow"><span style="display:block;font-weight:700">Your week in review</span><span class="small muted" style="display:block">2 minutes: see your wins and plan next week. +30 XP</span></span>${chev()}</a></section>` : ''}
     ${focus ? `<section class="sec"><div class="note-card"><b>This week's focus</b>${U.esc(focus)}</div></section>` : ''}
-    <section class="sec">
-      <div class="sec-head"><h2 class="${perfect ? 'perfect' : ''}">${perfect ? 'Perfect day' : 'Today'}</h2><span class="small muted">${doneCount} of ${total} done</span></div>
-      <div class="list">
-        ${row('#/move', Art.badge(I.dumbbell, 'var(--move)'), 'Move',
-          App.moveSummary(mw),
-          Q.move.done ? check(just('move')) : '<button class="btn sm" data-act="logMove">Log</button>', glow('move'))}
-        ${row('#/sleep', Art.badge(I.sleep, 'var(--sleep)'), 'Sleep',
-          sl ? `Woke ${sl.wake} · ${q.onSchedule(sl) ? 'on schedule' : `aim for ${sg.wakeTarget}`} · ${U.hm(sl.hours)}` : 'How did you sleep last night?',
-          Q.sleep.done ? check(just('sleep')) : '<button class="btn sm secondary" data-act="logSleep">Log</button>', glow('sleep'))}
-        ${row('#/fuel', Art.badge(I.apple, 'var(--food)'), 'Fruit &amp; veg', Q.veg.done ? `<span class="goal-met">${f.veg} servings · goal met</span>` : `${f.veg} of ${sg.vegGoal} servings`, stepper('veg', f.veg, 'Servings of fruit and veg'), glow('veg'))}
-        ${row('#/sip', Art.badge(I.glassW, 'var(--drink)'), 'Alcohol',
-          dr === undefined ? (q.plannedDry() ? 'Planned alcohol-free day' : 'Not checked in yet') : dr === 0 ? 'Alcohol-free today' : `${dr} drink${dr === 1 ? '' : 's'} today`,
-          dr === undefined ? '<button class="btn sm secondary" data-act="checkIn">Check in</button>' : check(just('sip')), glow('sip'))}
-        ${row('#/mood', Art.badge(I.heart, 'var(--rose)'), 'Mood',
-          md ? `${App.MOODS[md.mood]} · stress: ${App.STRESS[md.stress].toLowerCase()}` : 'How are you feeling today?',
-          md ? check(just('mood')) : '<button class="btn sm secondary" data-act="logMood">Check in</button>', glow('mood'))}
-      </div>
-      <p class="fine" style="margin:10px 4px 0">${perfect ? 'All done today. Well done!' : `Finish all ${total} for a 50 XP bonus. Earn 50 XP a day for your streak; you get one free rest day a week${st.restThisWeek ? ' (used)' : ''}.`}</p>
-    </section>
 
     <section class="sec">
       <div class="sec-head"><h2>This week</h2><a href="#/progress">See progress</a></div>
@@ -131,11 +137,12 @@
     ${h >= 15 && dr === undefined && s.plans.length ? `<section class="sec"><div class="note-card"><b>Tonight's plan</b>${s.plans.map(p => `If ${U.esc(p.when)}, then I'll ${U.esc(p.then)}.`).join('<br>')}</div></section>` : ''}
     ${App.delayCard ? App.delayCard() : ''}
     <section class="sec">
+      <div class="sec-head"><h2>Help right now</h2></div>
       <div class="list">
-        ${App.wayHome && (App.wayHome.due() || App.wayHome.doneToday()) ? `<a class="item compact" href="#/wayhome">${Art.badge(I.train, 'var(--move)')}<span class="grow"><span class="t" style="display:block">Way home</span><span class="s" style="display:block">${App.wayHome.doneToday() ? 'Logged for today' : 'Your plan for the trip home from work'}</span></span>${App.wayHome.doneToday() ? check(false) : '<span class="btn sm">Open</span>'}</a>` : ''}
-        ${h >= 16 ? `<div class="item compact">${Art.badge(I.moonFill, 'var(--sleep)')}<span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">${resetDone ? 'Done today. Well done.' : '10 minutes to unwind instead of a drink'}</span></span>${resetDone ? check(false) : '<button class="btn sm secondary" data-act="reset">Start</button>'}</div>` : ''}
-        <button class="item compact" data-act="overload">${Art.badge(I.sun, 'var(--warn)')}<span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
-        <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait 20 minutes</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
+        ${wh && !(whDue && !whDone) ? `<a class="item compact" href="#/wayhome"><span class="grow"><span class="t" style="display:block">Way home</span><span class="s" style="display:block">${whDone ? 'Logged for today' : 'Your plan for the trip home from work'}</span></span>${whDone ? check() : chev()}</a>` : ''}
+        ${h >= 16 ? `<div class="item compact"><span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">${resetDone ? 'Done today. Well done.' : '10 minutes to unwind instead of a drink'}</span></span>${resetDone ? check() : '<button class="btn sm secondary" data-act="reset">Start</button>'}</div>` : ''}
+        <button class="item compact" data-act="overload"><span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${chev()}</button>
+        <button class="item compact" data-act="urge"><span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait 20 minutes</span></span>${chev()}</button>
       </div>
     </section>
 
@@ -155,7 +162,6 @@
       s.perfectDay = t; Store.save();
       const tab = document.querySelector('#tabbar a[data-tab="home"]');
       if (tab) { tab.classList.add('spin'); setTimeout(() => tab.classList.remove('spin'), 1300); }
-      const b = document.querySelector('.buddy'); if (b) { b.classList.add('wiggle'); setTimeout(() => b.classList.remove('wiggle'), 700); }
       if (s.settings.sound) { U.beep(523, .14); setTimeout(() => U.beep(659, .14), 140); setTimeout(() => U.beep(784, .14), 280); setTimeout(() => U.beep(1046, .3), 420); }
       U.buzz([30, 50, 30, 50, 60]);
     }
