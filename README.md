@@ -6,9 +6,10 @@ A simple, gamified daily checklist for four goals: **move more, sleep better, ea
 
 **Design principles:** one main action per screen, plain language, big tap targets, automatic light/dark mode, and colour used only to tell the four goals apart. Logging happens in quick bottom sheets so you never lose your place. Points and badges show up as small, non-blocking messages.
 
-**Sunrise theme:** warm cream (light) or pre-dawn navy (dark), sunrise-gradient buttons, rounded Nunito headings, and a soft sun peeking over the top of Today. A little touch of fun:
-- a **sun companion** that's sleepy until you log your sleep, gets happier as you tick things off, and wears sunglasses on a perfect day (tap it for a cheer)
-- finished items get a **sun tick** that pops in, with a brief glow on the row
+**Two themes, picked by your phone's light/dark setting.** Both avoid gradients, rounded cards, pastel icon tiles and mascots: flat colour, square corners, type doing the work.
+- **Wayfinding (light):** transit-signage look. White, black and signal yellow, Overpass type. Today is a line with five stops; each stop fills in when it is done. Way home is a blue sign with your finish time.
+- **Darkroom (dark):** near-black with one orange-red accent, Sofia Sans Condensed capitals. A large number shows how many things are left today; streak days are small squares.
+- finished stops **pop in** with a brief highlight on the row
 - a once-a-day **"Perfect day"** moment when all five are done
 - **greetings** that change through the day, and **kind streak messages** ("Streaks bend, they don't break")
 
@@ -25,10 +26,10 @@ python3 -m http.server 8000
 
 | Screen | What it does |
 |---|---|
-| **Today** | Your streak and level, then a 5-item checklist: move (log a walk or any activity), sleep (Log), fruit & veg (− / +), alcohol check-in and a mood check-in. Water is optional (turn it on in your profile). On Sunday evening and Monday a **weekly review** card appears; your focus for the week shows at the top |
+| **Today** | Your streak and level, then a 5-item checklist: move (log a walk or any activity), sleep (Log), fruit & veg (− / +), alcohol check-in and a mood check-in. On Sunday evening and Monday a **weekly review** card appears; your focus for the week shows at the top |
 | **Workout** | Quick start (length, focus, level → Start workout), your saved routines, a routine builder, and a 39-exercise library with how-to tips and personal bests |
 | **Workout player** | One exercise at a time: a big rep count or timer, one main button, and small Back/Skip links. Rest periods count down automatically, and targets go up a little as you improve |
-| **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Movement** (weekly active minutes and strength days, activity log), **Sleep** (wake-time schedule, chart, history), **Eating** (fruit & veg, meals, optional water), **Alcohol** (see below) and **Mood** (chart, links between mood, movement, stress and drinks) |
+| **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Movement** (weekly active minutes and strength days, activity log), **Sleep** (wake-time schedule, chart, history), **Eating** (fruit & veg, meals), **Alcohol** (see below) and **Mood** (chart, links between mood, movement, stress and drinks) |
 | **Profile** (tap your initial) | Stats, badges, goals, reminders, sounds, backup/restore |
 | **Reminders** | 10 optional reminders, each with its own time and days. They skip anything you've already done |
 
@@ -45,19 +46,27 @@ Built on approaches with good evidence for cutting back on habitual drinking:
 
 ### How reminders work
 Solstice has no server, so reminders are delivered in three ways:
-1. **Smart nudges:** while the app is open or in the background, Solstice checks every 30 seconds. If the app is on screen you get an in-app banner; otherwise a system notification. A reminder is **skipped if you've already done that thing today**, e.g. no water nudge once you've hit your goal. Missed reminders can still fire up to 3 hours late.
+1. **Smart nudges:** while the app is open or in the background, Solstice checks every 30 seconds. If the app is on screen you get an in-app banner; otherwise a system notification. A reminder is **skipped if you've already done that thing today**, e.g. no fruit & veg nudge once you've hit your goal. Missed reminders can still fire up to 3 hours late.
 2. **Background checks:** when installed in Chrome on Android, the service worker can also check about once an hour while the app is closed (periodic background sync).
 3. **Calendar export:** *Add to calendar* downloads an `.ics` file of recurring events with alerts. These work on any phone, even when Solstice is closed, but they can't skip tasks you've already done.
 
 On iPhone, add Solstice to your Home Screen and open it from there before notifications can be allowed (iOS 16.4+).
 
+### Way home (the trip from work)
+For walking or public transport home, when the urge to stop at the bottle shop is strongest:
+- **Before you leave:** eat something, and pick what you'll do the moment you get home.
+- **On the way:** take your route that avoids the shop (e.g. a different station exit), and put on your "switch-off" music or podcast. Optionally note one good thing from today.
+- **"I'm near the bottle shop":** a 90-second breathing timer, your own reasons, money saved, one-tap call or text to your support person, and the 24/7 alcohol and drug hotline.
+- **When you're home:** "I'm home. I didn't stop" (+30 XP), or an honest "I stopped", with no judgement. After a few stops it shows your riskiest day and most common reason.
+- A weekday reminder at your leaving time, and a Way home row on Today around then.
+
 ### Made to fit you (sensory, routine and body-signal settings)
 - **Separate switches** in Profile for vibration, sounds and animations (defaults: vibration on, sounds off, animations on).
 - **Friendly but clear wording:** greetings say what's left today, streak messages are plain facts, and there are no idioms or sayings.
 - **Kind, honest setbacks:** if your streak restarts, Today says so plainly, reminds you of your best, and gives one next step.
-- **Body-signal prompts at fixed times:** a water break every 2 hours from 9:00 to 19:00 (tap "I drank one" to log it), plus lunch and dinner fruit & veg checks.
+- **Body-signal prompts at fixed times:** lunch and dinner fruit & veg checks.
 - **Evening reset:** at the time you'd usually drink, pick a short alternative: quiet time, a shower, a walk, a stretch, an alcohol-free drink, or something absorbing. Most have an optional timer.
-- **Feeling overloaded?** Quick calming options: somewhere quiet, lights and sound down, headphones, breathing, water, or lying down.
+- **Feeling overloaded?** Quick calming options: somewhere quiet, lights and sound down, headphones, breathing, or lying down.
 - **One reminder at a time,** and never while you're in the middle of a timer, sheet or workout.
 
 ### How the game works

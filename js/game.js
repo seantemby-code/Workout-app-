@@ -77,8 +77,6 @@ const Game = (() => {
     { id: 'active4', name: 'Active month', desc: 'Meet it 4 weeks', c: 'var(--move)', icon: 'trophy', test: () => T().activeWeeks >= 4 },
     { id: 'mood7', name: 'Self-aware', desc: 'Check in on your mood 7 times', c: 'var(--rose)', icon: 'heart', test: () => T().moods >= 7 },
     { id: 'review1', name: 'Week reviewed', desc: 'Do a weekly review', c: 'var(--warn)', icon: 'chart', test: () => T().reviews >= 1 },
-    { id: 'water1', name: 'Hydrated', desc: 'Hit your water goal', c: 'var(--water)', icon: 'dropFill', test: () => T().waterDays >= 1 },
-    { id: 'water7', name: 'Hydrated ×7', desc: 'Hit your water goal 7 times', c: 'var(--water)', icon: 'dropFill', test: () => T().waterDays >= 7 },
     { id: 'green20', name: 'Eating well', desc: 'Log 20 healthy meals', c: 'var(--food)', icon: 'apple', test: () => T().wholesome >= 20 },
     { id: 'dry1', name: 'Alcohol-free day', desc: 'Your first one', c: 'var(--drink)', icon: 'glassW', test: () => T().dry >= 1 },
     { id: 'dry7', name: 'Alcohol-free week', desc: '7 days in a row', c: 'var(--drink)', icon: 'star', test: () => q.bestDryStreak() >= 7 },
@@ -86,6 +84,8 @@ const Game = (() => {
     { id: 'plan1', name: 'Made a plan', desc: 'Write an if-then plan', c: 'var(--drink)', icon: 'edit', test: () => S().plans.length >= 1 },
     { id: 'plankeep4', name: 'Plan keeper', desc: 'Keep 4 planned alcohol-free days', c: 'var(--drink)', icon: 'check', test: () => q.plansKept() >= 4 },
     { id: 'surf5', name: 'Craving beaten ×5', desc: 'Get through 5 cravings', c: 'var(--water)', icon: 'wave', test: () => T().urges >= 5 },
+    { id: 'home1', name: 'Home without stopping', desc: 'Your first trip home without stopping', c: 'var(--move)', icon: 'train', test: () => (S().trips || []).some(t => t.ok) },
+    { id: 'home10', name: 'Way home ×10', desc: '10 trips home without stopping', c: 'var(--move)', icon: 'trophy', test: () => (S().trips || []).filter(t => t.ok).length >= 10 },
     { id: 'lvl5', name: 'Level 5', desc: 'Reach level 5', c: 'var(--warn)', icon: 'star', test: () => level().level >= 5 },
     { id: 'lvl10', name: 'Level 10', desc: 'Reach level 10', c: 'var(--warn)', icon: 'trophy', test: () => level().level >= 10 }
   ];

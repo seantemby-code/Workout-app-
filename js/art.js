@@ -39,6 +39,7 @@ const I = (() => {
     apple: s('<path d="M12 7c-1.5-1.5-5-1.6-6.4 1.2C4 11.5 6 18 8.6 19.6c1.3.8 2.3.2 3.4.2s2.1.6 3.4-.2C18 18 20 11.5 18.4 8.2 17 5.4 13.5 5.5 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/>'),
     glassW: s('<path d="M7 3h10l-1.2 9.2A3.8 3.8 0 0 1 12 15.5a3.8 3.8 0 0 1-3.8-3.3z"/><path d="M12 15.5V21M8.5 21h7"/>'),
     chart: s('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    phone: s('<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/>'),
     clock: s('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     trophy: s('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>'),
     shuffle: s('<path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.5 0 2.6-1.4 3.6-3M14 9c1-1.2 1.8-2 3-2H21M18 4l3 3-3 3M18 14l3 3-3 3"/>'),
@@ -65,11 +66,9 @@ const Art = (() => {
   }
   function glyph(cat, sm = false) { return badge(I.cat[cat] || I.cat.core, 'var(--move)', false, sm); }
   function medal(color, glyph) { return `<div class="medal" style="--c:${color}">${glyph}</div>`; }
-  /* finished-item tick: a little sun */
+  /* finished-item tick: flat, in the theme's ink colour */
   function sunCheck() {
-    let rays = '';
-    for (let i = 0; i < 8; i++) rays += `<line x1="17" y1="2.5" x2="17" y2="6" transform="rotate(${i * 45} 17 17)"/>`;
-    return `<svg viewBox="0 0 34 34" aria-hidden="true"><g stroke="#ffb877" stroke-width="2.6" stroke-linecap="round">${rays}</g><circle cx="17" cy="17" r="10.5" fill="#ff9a5c"/><path d="m12.5 17.2 3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return `<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" style="fill:var(--text)"/><path d="m10.5 17.5 4.5 4.5 8.5-9" fill="none" style="stroke:var(--bg)" stroke-width="3.4"/></svg>`;
   }
   /* the sun companion: sleepy, calm, happy, beaming, cool */
   function buddy(mood) {
