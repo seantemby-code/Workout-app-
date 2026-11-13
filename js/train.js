@@ -28,7 +28,13 @@ const Train = (() => {
       used.add(ex.id);
       exercises.push({ exId: ex.id, sets, target: targetFor(ex, L) });
     }
-    if (minutes >= 20 && focus !== 'mobility' && !used.has('jacks')) exercises.unshift({ exId: 'jacks', sets: 1, target: 30 });
+    // warm-up before and stretches after (can be switched off on the Workout tab)
+    if (focus !== 'mobility' && S().settings.warmup !== false) {
+      const n2 = minutes >= 20 ? 2 : 1;
+      const take = (ids, phase) => ids.filter(i => EX[i] && !used.has(i)).slice(0, n2).map(i => { used.add(i); return { exId: i, sets: 1, target: EX[i].type === 'time' ? 30 : 6, phase }; });
+      const warm = take(['jacks', 'catcow', 'shadow_box'], 'Warm-up'), cool = take(['wgs', 'deep_squat', 'couch'], 'Cool-down');
+      exercises.unshift(...warm); exercises.push(...cool);
+    } else if (minutes >= 20 && focus !== 'mobility' && !used.has('jacks')) exercises.unshift({ exId: 'jacks', sets: 1, target: 30 });
     const rid = id || 'gen-' + U.uid();
     return { id: rid, cover: rid, name: name || `${minutes}-min ${F.name.toLowerCase()}`, exercises, rest: focus === 'mobility' ? 10 : L.rest, focus, minutes, generated: true };
   }
@@ -52,7 +58,7 @@ const Train = (() => {
   };
   const exRow = x => {
     const ex = EX[x.exId]; if (!ex) return '';
-    return `<button class="item compact" data-act="exInfo" data-id="${ex.id}">${Art.glyph(ex.cat, true)}<span class="grow"><span class="t" style="display:block">${ex.name}</span><span class="s" style="display:block">${x.sets} × ${target(ex, x)}</span></span>${chev}</button>`;
+    return `<button class="item compact" data-act="exInfo" data-id="${ex.id}">${Art.glyph(ex.cat, true)}<span class="grow"><span class="t" style="display:block">${ex.name}</span><span class="s" style="display:block">${x.phase ? x.phase + ' · ' : ''}${x.sets} × ${target(ex, x)}</span></span>${chev}</button>`;
   };
 
   /* ---------- Workout tab ---------- */
@@ -72,6 +78,7 @@ const Train = (() => {
       <div class="chips">${Object.entries(FOCUS).map(([k, v]) => `<button class="chip ${ui.focus === k ? 'on' : ''}" data-act="setUi" data-k="focus" data-v="${k}">${v.name}</button>`).join('')}</div>
       <div class="label">Level</div>
       <div class="seg">${Object.entries(LEVELS).map(([k, v]) => `<button class="${s.settings.level === k ? 'on' : ''}" data-act="setLevel" data-v="${k}">${v.name}</button>`).join('')}</div>
+      <div class="row" style="margin-top:16px"><span class="grow"><span style="display:block;font-weight:600">Warm-up and cool-down</span><span class="small muted" style="display:block">A short warm-up first and stretches at the end</span></span><button class="switch ${s.settings.warmup !== false ? 'on' : ''}" data-act="toggleSetting" data-k="warmup" role="switch" aria-checked="${s.settings.warmup !== false}" aria-label="Warm-up and cool-down"></button></div>
       <button class="btn block" style="margin-top:20px" data-act="quickStart">Start workout</button>
       <button class="link-btn" style="width:100%;margin-top:4px" data-act="generate">See the exercises first</button>
     </div>

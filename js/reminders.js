@@ -61,6 +61,13 @@ const Reminders = (() => {
     return all[id];
   }
 
+  /* discreet mode: nothing about drinking or health on the lock screen */
+  const DISCREET = { title: 'Solstice', body: 'You have a reminder. Tap to open.' };
+  const discreet = () => !!S().settings.discreet;
+  /* on a minimum day only the two things that count get a nudge */
+  const QUIET_ON_MIN = ['sleep', 'lunch', 'dinner', 'workout'];
+  const isDone = d => (q.minDay() && QUIET_ON_MIN.includes(d.id)) || d.done();
+
   /* ---------- delivery ---------- */
   async function systemNotify(title, body, url, tag, action) {
     const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag, data: { url, action }, renotify: true };
@@ -86,6 +93,7 @@ const Reminders = (() => {
   }
   function deliver(def, body) {
     if (document.visibilityState === 'visible' || perm() !== 'granted') nudge(def, body);
+    else if (discreet()) systemNotify(DISCREET.title, DISCREET.body, def.url, 'hifi-' + def.id);
     else systemNotify(def.title, body, def.url, 'hifi-' + def.id, def.action);
   }
 
@@ -108,7 +116,7 @@ const Reminders = (() => {
           const t = U.toMin(o.time);
           if (mins < t || mins > t + (d.window || WINDOW) || log()[o.key] === today) continue;
           log()[o.key] = today; changed = true;
-          if (!d.done()) { deliver(d, d.body()); sent = true; break; } // smart skip: already done today → stay quiet
+          if (!isDone(d)) { deliver(d, d.body()); sent = true; break; } // smart skip: already done today → stay quiet
         }
         if (sent) break; // one reminder at a time; the next waits for the following check
       }
@@ -132,7 +140,7 @@ const Reminders = (() => {
       const prev = await readMirror();
       const data = {
         on: !!S().settings.remindersOn, today: U.today(), window: WINDOW, fired: { ...log() }, swFired: (prev && prev.swFired) || {},
-        list: DEFS.flatMap(d => { const c = cfg(d.id), body = d.body(), done = d.done(); return occurrences(d).map(o => ({ id: o.key, title: d.title, body, generic: d.generic, url: d.url, action: d.action, window: d.window, on: c.on, time: o.time, days: c.days, doneToday: done })); })
+        list: DEFS.flatMap(d => { const hide = discreet(), c = cfg(d.id), body = hide ? DISCREET.body : d.body(), done = isDone(d); return occurrences(d).map(o => ({ id: o.key, title: hide ? DISCREET.title : d.title, body, generic: hide ? DISCREET.body : d.generic, url: d.url, action: d.action, window: d.window, on: c.on, time: o.time, days: c.days, doneToday: done })); })
       };
       await (await caches.open(META)).put(KEY, new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } }));
     } catch (e) { }
@@ -163,8 +171,8 @@ const Reminders = (() => {
       occurrences(d).forEach(o => {
       n++;
       L.push('BEGIN:VEVENT', `UID:hifi-${o.key.replace('@', '-').replace(':', '')}-${start}@hifi.local`, `DTSTAMP:${stamp}`, `DTSTART:${start}T${o.time.replace(':', '')}00`, 'DURATION:PT10M',
-        `RRULE:FREQ=WEEKLY;BYDAY=${c.days.map(i => BY[i]).join(',')}`, `SUMMARY:${esc('Solstice · ' + d.title)}`, `DESCRIPTION:${esc(d.generic)}`, 'TRANSP:TRANSPARENT',
-        'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(d.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+        `RRULE:FREQ=WEEKLY;BYDAY=${c.days.map(i => BY[i]).join(',')}`, `SUMMARY:${esc(discreet() ? 'Solstice reminder' : 'Solstice · ' + d.title)}`, `DESCRIPTION:${esc(discreet() ? DISCREET.body : d.generic)}`, 'TRANSP:TRANSPARENT',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(discreet() ? 'Solstice reminder' : d.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
       });
     });
     L.push('END:VCALENDAR');
@@ -202,6 +210,11 @@ const Reminders = (() => {
               <div class="daypick" style="--c:${d.c}">${ORDER.map(i => `<button class="${c.days.includes(i) ? 'on' : ''}" data-act="remDay" data-id="${d.id}" data-d="${i}" aria-label="${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]}">${DAY_LETTERS[i]}</button>`).join('')}</div>
             </div></div>`;
         }).join('')}
+      </div>
+      <div class="card flat row" style="margin-top:14px">
+        <div class="grow"><div style="font-weight:600">Discreet notifications</div>
+        <p class="small muted" style="margin-top:4px;line-height:1.5">Notifications and calendar entries only say "Solstice: you have a reminder", so nothing about drinking shows on your lock screen. Banners inside the app stay detailed.</p></div>
+        <button class="switch ${S().settings.discreet ? 'on' : ''}" data-act="remDiscreet" role="switch" aria-checked="${!!S().settings.discreet}" aria-label="Discreet notifications"></button>
       </div>
       <div class="card flat" style="margin-top:14px">
         <div style="font-weight:600">Smart skip</div>
@@ -252,10 +265,11 @@ const Reminders = (() => {
   App.act.remTest = async () => {
     if (supported() && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) { } renderSheet(); }
     const d = DEFS.find(x => x.id === 'workout');
-    if (perm() === 'granted') { await systemNotify('Test reminder', 'Your reminders will look like this.', '#/home', 'hifi-test'); UI.toast('Test notification sent', '#8fc9c0'); }
+    if (perm() === 'granted') { await systemNotify(discreet() ? DISCREET.title : 'Test reminder', discreet() ? DISCREET.body : 'Your reminders will look like this.', '#/home', 'hifi-test'); UI.toast('Test notification sent', '#8fc9c0'); }
     else nudge(d, 'This is how in-app reminders look. Tap to jump straight in.');
   };
   App.act.remIcs = () => ics();
+  App.act.remDiscreet = () => { S().settings.discreet = !S().settings.discreet; Store.save(); sync(); renderSheet(); };
   App.act.remDismiss = () => { S().settings.remPromptDismissed = true; Store.save(); App.refresh(); };
 
   // keep the service-worker mirror fresh after every change

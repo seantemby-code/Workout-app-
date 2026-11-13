@@ -69,6 +69,33 @@ For walking or public transport home, when the urge to stop at the bottle shop i
 - **Feeling overloaded?** Quick calming options: somewhere quiet, lights and sound down, headphones, breathing, or lying down.
 - **One reminder at a time,** and never while you're in the middle of a timer, sheet or workout.
 
+### Purpose: where you're heading, and whether it's working
+- **Your why.** One sentence on what this is for. It shows on Today, in the weekly review, in the craving and bottle-shop screens, and after a slip.
+- **Step-down plan.** Lower the weekly drinks limit a little at a time (for example 12 → 7, down 1 every 2 weeks). It only steps down after a week you stayed within the limit and logged at least 5 days; a harder week holds it where it is.
+- **Goal suggestions.** The weekly review looks at your last four full weeks and offers to raise a goal you keep meeting, or ease one that is out of reach.
+- **Is it working?** A monthly four-question check-in (energy, sleep, mood, feeling in control), your first month against your latest from your own logs, and a named **savings goal** for the money not spent on drinks.
+- **Trends.** Week-by-week charts for the last 4 weeks or 3 months, plus past weekly reviews.
+- **Heads up for tonight.** If today is usually a heavier day, you've stopped at the shop on this weekday before, you slept badly, or you logged stress, Today says so early and shows your plan.
+- **Minimum day.** For sick, overloaded or travel days: the list shrinks to an alcohol check-in and a mood check-in, and doing both keeps your streak. Up to two a week.
+- **One thing that matters.** One non-health priority for today, chosen the night before if you like.
+- **Evening list.** Your own things to do in the evening; they appear in Evening reset and the craving screen.
+
+### Looking after your data
+- **Yesterday.** Anything not logged yesterday can be logged from Today, and the points count towards yesterday, so a late log can still save a streak.
+- **Workout resume.** A workout in progress is saved after every step. If the app closes, a bar offers to resume it.
+- **Damaged saves.** Solstice keeps one known-good copy per day. A save it can't read is set aside (never overwritten) and the last good copy is restored.
+- **Backups.** Imports are checked before they replace anything, and Today reminds you to export a backup about once a month.
+- **Discreet notifications.** An optional switch so notifications and calendar entries only say "you have a reminder".
+
+### Workouts
+- Optional **warm-up and cool-down**, **swap an exercise** mid-workout, and optional **spoken cues**.
+
+### Tests
+```bash
+node --test tests/*.test.js
+```
+Covers the streak rules, late logging, minimum days and save recovery.
+
 ### How the game works
 - **Points (XP)** for every healthy action. Logging treats and drinks honestly still earns a little, so honesty never costs you.
 - **Daily checklist:** the 5 items on Today. Finish all 5 for a 50 XP bonus.

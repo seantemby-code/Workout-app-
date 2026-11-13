@@ -12,11 +12,12 @@ const App = {
     return { name, args };
   },
   render(scrollTop = true) {
+    App.tick && App.tick();
     const { name, args } = App.route();
     const view = App.views[name] ? name : 'home';
     const fn = App.views[view];
     document.getElementById('view').innerHTML = fn(...args);
-    const tab = { routine: 'train', library: 'train', me: 'home', sleep: 'progress', fuel: 'progress', sip: 'progress', move: 'progress', mood: 'progress', review: 'home', wayhome: 'home' }[view] || view;
+    const tab = { routine: 'train', library: 'train', me: 'home', sleep: 'progress', fuel: 'progress', sip: 'progress', move: 'progress', mood: 'progress', month: 'progress', trends: 'progress', review: 'home', wayhome: 'home' }[view] || view;
     document.querySelectorAll('#tabbar a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
     document.body.classList.toggle('no-motion', Store.state.settings.motion === false);
     fn.mount && fn.mount(...args);
@@ -61,6 +62,7 @@ function onboard() {
         <label class="field"><span>Weekly goal</span><input class="input" id="ob-limit" type="number" inputmode="numeric" min="0" max="100" value="${s.settings.drinkLimit}"></label>
       </div>
       <p class="fine">Count standard drinks: 100ml of wine is one, a typical glass about 1.5. Guidelines suggest no more than 10 a week.</p>
+      <label class="field"><span>Why are you doing this? (optional)</span><input class="input" id="ob-why" maxlength="140" placeholder="e.g. To wake up with a clear head"></label>
       <p class="fine">Your data stays on this phone. You can change these later in your profile.</p>
       <button class="btn block" id="ob-go">Get started</button>
     </div>`);
@@ -73,6 +75,7 @@ function onboard() {
     s.settings.level = body.querySelector('#ob-level .on')?.dataset.v || 'beginner';
     s.settings.baselineDrinks = Math.max(0, +body.querySelector('#ob-base').value || 0);
     s.settings.drinkLimit = Math.max(0, +body.querySelector('#ob-limit').value || 0);
+    s.profile.why = body.querySelector('#ob-why').value.trim();
     s.profile.onboarded = true;
     Store.save();
     UI.closeSheet();
@@ -85,5 +88,7 @@ window.addEventListener('DOMContentLoaded', () => {
   App.render();
   if (!Store.state.profile.onboarded) setTimeout(onboard, 300);
   else { Game.evaluate(); Store.save(); }
+  // ask the browser not to clear this app's storage when the phone runs low on space
+  try { if (Store.state.profile.onboarded && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
 });
