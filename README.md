@@ -122,7 +122,10 @@ js/player.js        workout player
 js/home.js          Today checklist + Profile
 js/wellness.js      Progress + Sleep, Eating, Alcohol pages and quick-log sheets
 js/week.js          Movement, Mood and Weekly review pages
+js/wayhome.js      Way home (the trip from work)
+js/purpose.js      why, step-down plan, check-ins, trends, heads-up, minimum day, one thing, catch-up
 js/reminders.js     reminder scheduler, notifications, .ics export
+tests/             node tests for streaks, late logging and save recovery
 sw.js               offline cache
 ```
 
