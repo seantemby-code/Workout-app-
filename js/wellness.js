@@ -24,6 +24,7 @@
       <div><h1>Progress</h1><div class="muted" style="margin-top:2px">The last 7 days</div></div>
       <a class="avatar" href="#/me" aria-label="Profile and settings">${U.esc((s.profile.name || 'S')[0].toUpperCase())}</a>
     </header>
+    <div class="grid2" style="margin-bottom:14px"><a class="btn sm secondary" href="#/trends">Trends</a><a class="btn sm secondary" href="#/month">Is it working?</a></div>
 
     <a class="card pcard" href="#/move">
       ${head(I.dumbbell, 'var(--move)', 'Movement')}
@@ -104,8 +105,9 @@
         <button class="icon-btn" data-act="delSleep" data-id="${e.id}" aria-label="Delete night of ${U.pretty(e.date)}">${I.trash}</button></div>`).join('')}</div></section>` : ''}`;
   };
 
-  App.act.logSleep = () => {
+  App.act.logSleep = el => {
     const s = S(), ref = s.sleep[s.sleep.length - 1] || { bed: '23:00', wake: '07:00' };
+    const startDate = el && el.dataset && el.dataset.day === 'yesterday' ? U.addDays(U.today(), -1) : U.today();
     let quality = 4;
     const body = UI.sheet(`<h2>Log sleep</h2><p class="muted">Last night, or pick another date.</p>
       <div class="stack" style="margin-top:16px">
@@ -115,7 +117,7 @@
         </div>
         <div><div class="label">How did you sleep?</div>
           <div class="rating" id="sl-q" style="--c:var(--sleep)">${[1, 2, 3, 4, 5].map(i => `<button data-q="${i}" class="${i === quality ? 'on' : ''}" aria-pressed="${i === quality}">${QUAL[i]}</button>`).join('')}</div></div>
-        <label class="field"><span>Morning of</span><input class="input" type="date" id="sl-date" value="${U.today()}" max="${U.today()}"></label>
+        <label class="field"><span>Morning of</span><input class="input" type="date" id="sl-date" value="${startDate}" max="${U.today()}"></label>
         <button class="btn block" id="sl-save">Save</button>
       </div>`);
     body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
@@ -132,9 +134,9 @@
       s.sleep.push({ id: U.uid(), date, bed, wake, hours, quality });
       s.sleep.sort((a, b) => a.date.localeCompare(b.date));
       UI.closeSheet();
-      Game.award(`sleep:${date}`, 15, 'Sleep logged');
-      if (q.onSchedule({ wake })) Game.award(`wakeon:${date}`, 15, 'Woke on schedule');
-      if (hours >= s.settings.sleepGoal - 0.25) Game.award(`sleepgoal:${date}`, 5, 'Sleep goal met');
+      Game.award(`sleep:${date}`, 15, 'Sleep logged', null, date);
+      if (q.onSchedule({ wake })) Game.award(`wakeon:${date}`, 15, 'Woke on schedule', null, date);
+      if (hours >= s.settings.sleepGoal - 0.25) Game.award(`sleepgoal:${date}`, 5, 'Sleep goal met', null, date);
       App.commit();
     };
   };
@@ -178,15 +180,15 @@
     f.water = n;
     App.commit();
   }
-  function setVeg(n) {
-    const s = S(), f = q.fuel(U.today(), true);
+  function setVeg(n, day = U.today()) {
+    const s = S(), f = q.fuel(day, true);
     n = U.clamp(n, 0, 30);
-    for (let i = f.veg + 1; i <= Math.min(n, s.settings.vegGoal); i++) Game.award(`veg:${U.today()}:${i}`, 3, 'Fruit & veg');
+    for (let i = f.veg + 1; i <= Math.min(n, s.settings.vegGoal); i++) Game.award(`veg:${day}:${i}`, 3, 'Fruit & veg', null, day);
     f.veg = n;
     App.commit();
   }
   App.act.water = el => setWater(q.fuel().water + +el.dataset.d);
-  App.act.veg = el => setVeg(q.fuel().veg + +el.dataset.d);
+  App.act.veg = el => { const day = el.dataset.day === 'yesterday' ? U.addDays(U.today(), -1) : U.today(); setVeg(q.fuel(day).veg + +el.dataset.d, day); };
   App.act.addMeal = () => {
     let type = mealType(), rating = 'wholesome';
     const body = UI.sheet(`<h2>Add a meal</h2>
@@ -282,7 +284,7 @@
       ${pourChips('drink')}
       ${val === 0 ? '' : `<button class="btn block tint" style="--c:var(--good);margin-top:14px" data-act="dry" data-day="${yest ? 'yesterday' : 'today'}">I didn't drink ${yest ? 'yesterday' : 'today'}</button>`}
       ${val > 0 ? `<div class="divider"></div>
-        ${val > sg.dayLimit && sg.dayLimit ? `<p class="small" style="margin-bottom:10px">A heavier ${yest ? 'night' : 'day'}. No judgement: noticing what led to it is how you plan for next time.</p>` : ''}
+        ${val > sg.dayLimit && sg.dayLimit ? `<p class="small" style="margin-bottom:10px">A heavier ${yest ? 'night' : 'day'}. No judgement: noticing what led to it is how you plan for next time.${s.profile.why ? ` Your why still stands: <b>${U.esc(s.profile.why)}</b>` : ''}</p>` : ''}
         <div class="label" style="margin-top:0">What was going on?</div>${whyChips(why, yest ? 'yesterday' : 'today')}` : ''}
     </div>
 
@@ -304,6 +306,8 @@
       </div>
     </section>
 
+    <section class="sec"><div class="card">${App.purpose.savingsBlock()}</div></section>
+
     ${App.delayCard()}
     <section class="sec">
       <div class="list">
@@ -319,6 +323,8 @@
         <div class="label" style="margin-top:0">Alcohol-free days each week</div>
         <div class="chips">${DAY_ORDER.map(d => { const on = (sg.afDays || []).includes(d); return `<button class="chip ${on ? 'on' : ''}" data-act="afDay" data-d="${d}" aria-pressed="${on}">${DAY_SHORT[d]}</button>`; }).join('')}</div>
         <p class="fine" style="margin-top:8px">Decide now, not on the night. Keeping a planned day earns +10 XP.</p>
+        <div class="divider"></div>
+        ${App.purpose.planCard()}
         <div class="divider"></div>
         <div class="sec-head" style="margin:0 0 8px"><div class="label" style="margin:0">If-then plans</div><button data-act="addPlan">Add</button></div>
         ${s.plans.length ? `<div class="list">${s.plans.map(p => `<div class="item compact"><span class="grow small" style="white-space:normal">${planLine(p)}</span>
@@ -407,7 +413,7 @@
     if (cur === undefined && d < 0) return;
     s.drinks[day] = fmtD(U.clamp((cur ?? 0) + d, 0, 40));
     if (s.drinks[day] === 0) delete s.drinkWhy[day];
-    Game.award(`sipcheck:${day}`, 5, 'Checked in');
+    Game.award(`sipcheck:${day}`, 5, 'Checked in', null, day);
     checkDayLimit(day, cur || 0, s.drinks[day]);
     App.commit();
   };
@@ -417,9 +423,9 @@
     s.drinks[day] = 0;
     delete s.drinkWhy[day];
     UI.closeSheet();
-    Game.award(`sipcheck:${day}`, 5, 'Checked in');
-    Game.award(`dry:${day}`, 25, 'Alcohol-free day');
-    if (q.plannedDry(day)) Game.award(`afplan:${day}`, 10, 'Kept your plan');
+    Game.award(`sipcheck:${day}`, 5, 'Checked in', null, day);
+    Game.award(`dry:${day}`, 25, 'Alcohol-free day', null, day);
+    if (q.plannedDry(day)) Game.award(`afplan:${day}`, 10, 'Kept your plan', null, day);
     App.commit();
   };
   App.act.why = el => {
@@ -473,6 +479,8 @@
       <div class="chips" id="need-chips" style="margin-top:14px">${NEEDS.map(n => `<button class="chip" data-n="${n.id}" aria-pressed="false">${n.name}</button>`).join('')}</div>
       <div id="need-out" aria-live="polite"></div>
       ${plans.length ? `<div class="label">Your plans</div><div class="note-card small">${plans.map(planLine).join('<br>')}</div>` : ''}
+      ${App.eveningOptions().length ? `<div class="label">From your evening list</div><div class="note-card small">${App.eveningOptions().map(o => U.esc(o.name)).join(' · ')}</div>` : ''}
+      ${App.purpose.whyNote('Your why')}
       <button class="btn block" style="margin-top:20px" data-act="urgeBreathe">Breathe through it · 3 min</button>
       <button class="btn block secondary" style="margin-top:8px" data-act="urgeDelay">Wait 20 minutes</button>
       <button class="link-btn" style="width:100%;margin-top:4px" data-act="closeSheet">Close</button>`);
@@ -554,7 +562,8 @@
   }
   function optionList(title, intro, list, prefix) {
     const body = UI.sheet(`<h2>${title}</h2><p class="muted">${intro}</p>
-      <div style="margin-top:16px">${list.map(o => `<button class="opt" data-id="${o.id}">${Art.badge(I[o.icon], o.c)}<span class="grow"><span class="t">${o.name}</span><span class="s">${o.desc}</span></span>${o.mins ? `<span class="mins">${o.mins} min</span>` : ''}</button>`).join('')}</div>
+      <div style="margin-top:16px">${list.map(o => `<button class="opt" data-id="${o.id}">${Art.badge(I[o.icon], o.c)}<span class="grow"><span class="t">${U.esc(o.name)}</span><span class="s">${o.desc}</span></span>${o.mins ? `<span class="mins">${o.mins} min</span>` : ''}</button>`).join('')}</div>
+      ${prefix === 'reset:' ? `<button class="link-btn" style="width:100%;margin-top:8px" data-act="eveningList">${App.eveningOptions().length ? 'Edit my evening list' : 'Add your own things to this list'}</button>` : ''}
       <button class="link-btn" style="width:100%;margin-top:8px" data-act="closeSheet">Not now</button>`);
     body.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const o = list.find(x => x.id === b.dataset.id);
@@ -562,7 +571,7 @@
       if (o.breathe) { record(prefix + o.id); App.act.urgeBreathe(); return; }
       if (o.id === 'drink' && prefix === 'reset:') return drinkIdeas();
       if (o.mins) return timer(o, prefix);
-      UI.closeSheet(); record(prefix + o.id); UI.toast(`${o.name}: done. Well done.`);
+      UI.closeSheet(); record(prefix + o.id); UI.toast(o.id.indexOf('mine-') === 0 ? `Enjoy: ${o.name}.` : `${o.name}: done. Well done.`);
     });
   }
   function drinkIdeas() {
@@ -593,7 +602,7 @@
       if (rem <= 0) { U.buzz([60, 80, 60]); clearInterval(resetTimer); t.textContent = 'Time’s up'; }
     }, 250);
   }
-  App.act.reset = () => optionList('Evening reset', 'A short break to unwind, instead of a drink. Pick one:', RESETS, 'reset:');
+  App.act.reset = () => optionList('Evening reset', 'A short break to unwind, instead of a drink. Pick one:', [...App.eveningOptions(), ...RESETS], 'reset:');
   App.act.overload = () => optionList('Feeling overloaded?', 'Pick one thing. One small step is enough.', OVERLOAD, 'overload:');
 
   /* routes used by reminders and notification buttons */

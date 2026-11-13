@@ -46,13 +46,14 @@ const UI = (() => {
   function confetti() { /* intentionally calm: no confetti */ }
 
   /* items: [{key, v, text, color, faded}] */
-  function chart(items, { max, goal, goalLabel = '', height = 110, color = 'var(--text)' } = {}) {
+  /* labels: optional array of axis labels (defaults to the day letter); label: what the chart shows, for screen readers */
+  function chart(items, { max, goal, goalLabel = '', height = 110, color = 'var(--text)', labels, label } = {}) {
     const m = max || Math.max(1, ...items.map(i => i.v || 0));
     const t = U.today();
-    return `<div class="chart" style="--c:${color}" role="img" aria-label="Last ${items.length} days"><div class="bars" style="--h:${height}px">
+    return `<div class="chart" style="--c:${color}" role="img" aria-label="${label || `Last ${items.length} days`}"><div class="bars" style="--h:${height}px">
       ${goal ? `<div class="goal" style="bottom:${(goal / m) * 100}%"><span>${goalLabel}</span></div>` : ''}
       ${items.map(i => `<div class="slot"><div class="b ${i.v ? '' : 'empty'}" style="height:${i.v ? Math.max((i.v / m) * 100, 4) : 3}%;${i.color ? `background:${i.color};` : ''}${i.faded ? 'opacity:.35' : ''}">${i.text !== undefined ? `<span>${i.text}</span>` : ''}</div></div>`).join('')}
-    </div><div class="days">${items.map(i => `<span class="${i.key === t ? 'today' : ''}">${U.dow(i.key)[0]}</span>`).join('')}</div></div>`;
+    </div><div class="days">${items.map((i, n) => `<span class="${i.key === t ? 'today' : ''}">${labels ? labels[n] : U.dow(i.key)[0]}</span>`).join('')}</div></div>`;
   }
 
   return { chart, toast, sheet, sheetBody, closeSheet, confetti, celebrate };

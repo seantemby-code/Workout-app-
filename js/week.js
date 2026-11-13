@@ -53,9 +53,10 @@
     <section class="sec"><div class="note-card"><b>Why weekly?</b>Australian guidelines ask for 2½ to 5 hours of moderate activity a week, plus muscle strengthening on 2 days. Walking counts, and rest days are part of the plan.</div></section>`;
   };
 
-  App.act.logMove = () => {
+  App.act.logMove = el => {
     let type = 'walk', minutes = 20;
-    const body = UI.sheet(`<h2>Log activity</h2><p class="muted">Today. Anything that gets you a little out of breath counts.</p>
+    const late = !!(el && el.dataset && el.dataset.day === 'yesterday'), day = late ? U.addDays(U.today(), -1) : U.today();
+    const body = UI.sheet(`<h2>Log activity</h2><p class="muted">${late ? `Yesterday (${U.pretty(day)})` : 'Today'}. Anything that gets you a little out of breath counts.</p>
       <div class="label">What did you do?</div>
       <div class="chips" id="mv-type">${ACTIVITIES.map(a => `<button class="chip ${a.id === type ? 'on' : ''}" data-v="${a.id}">${a.name}</button>`).join('')}</div>
       <div class="label">How long?</div>
@@ -69,10 +70,10 @@
     pick('#mv-type', v => type = v);
     pick('#mv-min', v => minutes = +v);
     body.querySelector('#mv-save').onclick = () => {
-      const s = S(), t = U.today(), a = { id: U.uid(), date: t, ts: Date.now(), type, minutes, strength: !!(ACTIVITIES.find(x => x.id === type) || {}).strength };
+      const s = S(), t = day, a = { id: U.uid(), date: t, ts: Date.now(), type, minutes, strength: !!(ACTIVITIES.find(x => x.id === type) || {}).strength };
       s.activities.push(a);
       UI.closeSheet();
-      if (minutes >= 10 && q.activitiesOn(t).length <= 3) Game.award(`act:${a.id}`, 10, `${actName(type)} logged`);
+      if (minutes >= 10 && q.activitiesOn(t).length <= 3) Game.award(`act:${a.id}`, 10, `${actName(type)} logged`, null, t);
       App.commit();
     };
   };
@@ -80,10 +81,11 @@
   App.act.delMove = el => { if (!confirm('Delete this activity?')) return; S().activities = S().activities.filter(a => a.id !== el.dataset.id); Store.save(); App.refresh(); };
 
   /* ================= MOOD ================= */
-  App.act.logMood = () => {
-    const cur = S().moods[U.today()] || {};
+  App.act.logMood = el => {
+    const late = !!(el && el.dataset && el.dataset.day === 'yesterday'), day = late ? U.addDays(U.today(), -1) : U.today();
+    const cur = S().moods[day] || {};
     let mood = cur.mood || 0, stress = cur.stress || 0;
-    const body = UI.sheet(`<h2>How are you feeling?</h2><p class="muted">Two taps, plus a note if you want one. Over time you'll see what lifts your mood, and what leads to a drink.</p>
+    const body = UI.sheet(`<h2>${late ? 'How were you feeling yesterday?' : 'How are you feeling?'}</h2><p class="muted">Two taps, plus a note if you want one. Over time you'll see what lifts your mood, and what leads to a drink.</p>
       <div class="label">Mood</div>
       <div class="rating" id="md-mood" style="--c:var(--rose)">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}" class="${i === mood ? 'on' : ''}" aria-pressed="${i === mood}">${MOODS[i]}</button>`).join('')}</div>
       <div class="label">Stress</div>
@@ -99,10 +101,10 @@
     pick('#md-stress', v => stress = v);
     body.querySelector('#md-save').onclick = () => {
       const note = body.querySelector('#md-note').value.trim();
-      S().moods[U.today()] = { mood, stress, ts: Date.now(), ...(note ? { note } : {}) };
+      S().moods[day] = { mood, stress, ts: Date.now(), ...(note ? { note } : {}) };
       UI.closeSheet();
       App.commit();
-      if (stress >= 3 && new Date().getHours() >= 12) setTimeout(() => UI.toast('Tough day. If the evening pulls at you, try a swap from "Having a craving?"'), 2200);
+      if (!late && stress >= 3 && new Date().getHours() >= 12) setTimeout(() => UI.toast('Tough day. If the evening pulls at you, try a swap from "Having a craving?"'), 2200);
     };
   };
 
@@ -183,6 +185,7 @@
     <a class="back" href="#/home">${I.back} Today</a>
     <h1 style="margin:4px 0 4px">Your week</h1>
     <div class="muted" style="margin-bottom:16px">${U.pretty(days[0])} to ${U.pretty(days[6])}</div>
+    ${App.purpose.whyLine()}
 
     <div class="stats">
       ${stat('Active minutes', `${mw.minutes}<small>/ ${mw.goal}</small>`, `Strength ${mw.strengthDays} of ${mw.sGoal}`)}
@@ -195,6 +198,8 @@
       <h2 style="margin-bottom:10px">Wins</h2>
       <div class="list">${wins.map(w => `<div class="item compact">${Art.badge(I.check, 'var(--good)', false, true)}<span class="grow small" style="white-space:normal">${w}.</span></div>`).join('')}</div>
     </section>
+
+    ${App.purpose.suggestCard()}
 
     <section class="sec">
       <h2 style="margin-bottom:10px">Plan next week</h2>

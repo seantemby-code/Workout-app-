@@ -435,3 +435,21 @@ button.item:active, a.item:active { background: var(--surface-2); }
 .opt .t { font-weight: 700; font-size: 16px; display: block; }
 .opt .s { font-size: 14px; color: var(--muted); display: block; margin-top: 1px; }
 .opt .mins { font-size: 13px; color: var(--muted); white-space: nowrap; font-weight: 700; }
+
+/* ---------- Purpose layer: why, one thing, comparisons ---------- */
+.why-line { display: block; width: 100%; text-align: left; margin-top: 12px; padding: 10px 14px; border-left: 6px solid var(--hot); background: var(--surface-2); font-size: 15px; line-height: 1.4; color: var(--text); }
+.why-line b { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 1px; }
+.one-thing { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-top: 12px; padding: 10px 14px; min-height: 60px; border: var(--bw) solid var(--bc); background: var(--surface); color: var(--text); }
+.one-thing.sub { margin-top: -1px; min-height: 52px; }
+.one-thing .k { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.one-thing .v { display: block; text-align: left; font-size: 17px; font-weight: 700; line-height: 1.25; color: inherit; }
+.one-thing .v.muted { font-weight: 600; font-size: 15px; color: var(--muted); }
+.one-thing.done .v { text-decoration: line-through; color: var(--muted); }
+.one-thing .chev { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.stop.optional:not(.done) { opacity: .6; }
+.cmp { display: flex; align-items: baseline; gap: 8px; padding: 9px 0; font-size: 15px; }
+.cmp + .cmp { border-top: 1px solid var(--line); }
+.cmp b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.cmp b small { font-size: 12px; font-weight: 600; color: var(--muted); }
+ul.plain { margin: 6px 0 0; padding-left: 18px; }
+ul.plain li + li { margin-top: 4px; }

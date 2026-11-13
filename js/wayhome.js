@@ -162,6 +162,7 @@
       <div class="label">What got in the way? (optional)</div>
       <div class="chips" id="ws-why">${STOP_REASONS.map(r => `<button class="chip" data-v="${r}" aria-pressed="false">${r}</button>`).join('')}</div>
       <div class="note-card" style="margin-top:16px"><b>For next time</b>Eat before you leave, and tap "I'm near the bottle shop" as soon as the urge starts.</div>
+      ${App.purpose.whyNote('Your why still stands')}
       <button class="btn block" style="margin-top:16px" id="ws-save">Save</button>
       <button class="link-btn" style="width:100%;margin-top:4px" data-act="closeSheet">Cancel</button>`);
     body.querySelectorAll('#ws-why button').forEach(b => b.onclick = () => { const v = b.dataset.v; why.has(v) ? why.delete(v) : why.add(v); b.classList.toggle('on', why.has(v)); b.setAttribute('aria-pressed', why.has(v)); });
@@ -183,6 +184,7 @@
       <p class="muted">The urge will peak and then fade. Keep walking while you breathe.</p>
       <div class="breath" style="width:150px;height:150px"><div><div id="sos-t" class="num" style="font-size:30px;font-weight:800">1:30</div><div class="small muted" id="sos-b">Breathe in</div></div></div>
       </div>
+      ${App.purpose.whyNote('Your why')}
       ${c.reasons.length ? `<div class="label">Your reasons</div><div class="list">${c.reasons.map(r => `<div class="item compact"><span class="t">${U.esc(r)}</span></div>`).join('')}</div>` : ''}
       ${sv.money >= 1 || draft().plan ? `<div class="note-card" style="margin-top:12px">${sv.money >= 1 ? `You've saved ${U.money(sv.money)} on drinks so far. ` : ''}${draft().plan ? `Tonight's plan: ${U.esc(draft().plan.toLowerCase())}.` : ''}</div>` : ''}
       ${phone ? `<div class="grid2" style="margin-top:12px"><a class="btn secondary" href="tel:${phone}">${I.phone} Call ${U.esc(c.contactName || 'them')}</a><a class="btn secondary" href="sms:${phone}">Text ${U.esc(c.contactName || 'them')}</a></div>` : ''}

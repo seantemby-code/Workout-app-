@@ -9,7 +9,7 @@ const Player = (() => {
     rt.exercises.forEach((x, ei) => {
       const ex = EX[x.exId]; if (!ex) return;
       for (let s = 0; s < x.sets; s++) {
-        steps.push({ kind: 'work', ei, s, ex, target: x.target, sets: x.sets });
+        steps.push({ kind: 'work', ei, s, ex, target: x.target, sets: x.sets, phase: x.phase });
         steps.push({ kind: 'rest', secs: rt.rest || 30 });
       }
     });
@@ -18,6 +18,8 @@ const Player = (() => {
   }
   const stepSecs = st => st.kind === 'rest' ? st.secs : st.ex.type === 'time' ? st.target : st.target * 3 * (st.ex.side ? 2 : 1);
 
+  function keepAwake() { try { navigator.wakeLock && navigator.wakeLock.request('screen').then(w => wake = w).catch(() => { }); } catch (e) { } }
+  function run() { clearInterval(timer); timer = setInterval(tick, 200); keepAwake(); }
   function start(rt) {
     if (P && !P.finished && !confirm('A workout is already playing. Start this one instead?')) { open(); return; }
     stop();
@@ -25,12 +27,58 @@ const Player = (() => {
     if (!P.steps.length) { P = null; return; }
     enter(0);
     open();
-    timer = setInterval(tick, 200);
-    try { navigator.wakeLock && navigator.wakeLock.request('screen').then(w => wake = w).catch(() => { }); } catch (e) { }
+    run();
   }
   function stop() {
     clearInterval(timer); timer = null;
     try { wake && wake.release(); } catch (e) { } wake = null;
+    try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { }
+  }
+
+  /* ---- survive a reload: the workout in progress is saved after every step ---- */
+  const MAX_AGE = 12 * 3600e3;
+  function persist() {
+    if (!P || P.finished) return;
+    S().player = {
+      savedAt: Date.now(), elapsed: Date.now() - P.started, i: P.i, logged: P.logged,
+      rt: { id: P.rt.id, name: P.rt.name, cover: P.rt.cover, rest: P.rt.rest, exercises: P.rt.exercises },
+      steps: P.steps.map(st => st.kind === 'rest' ? { kind: 'rest', secs: st.secs } : { kind: 'work', ei: st.ei, s: st.s, exId: st.ex.id, target: st.target, sets: st.sets, phase: st.phase })
+    };
+    Store.save();
+  }
+  function forget() { if (S().player) { S().player = null; Store.save(); } }
+  function saved() {
+    const sv = S().player;
+    if (!sv || P) return null;
+    if (!sv.steps || !sv.rt || Date.now() - sv.savedAt > MAX_AGE || !sv.steps[sv.i]) return null;
+    const st = sv.steps[sv.i], next = st.kind === 'work' ? st : sv.steps.slice(sv.i).find(x => x.kind === 'work');
+    return { name: sv.rt.name, done: Object.keys(sv.logged || {}).length, next: next && EX[next.exId] ? EX[next.exId].name : '', ago: Math.round((Date.now() - sv.savedAt) / 60e3) };
+  }
+  function resume() {
+    const sv = S().player;
+    if (!saved()) return;
+    const steps = sv.steps.map(st => st.kind === 'rest' ? { ...st } : { ...st, ex: EX[st.exId] });
+    if (steps.some(st => st.kind === 'work' && !st.ex)) { forget(); return UI.toast('That workout can\'t be resumed'); }
+    P = { rt: sv.rt, steps, i: 0, logged: { ...sv.logged }, started: Date.now() - (sv.elapsed || 0), running: false, remain: 0, val: 0, finished: false, lastTick: 0 };
+    enter(Math.min(sv.i, steps.length - 1));
+    P.running = false; // come back paused, even mid-rest
+    open();
+    run();
+  }
+
+  /* ---- spoken cues (optional): say what's next so you needn't look at the screen ---- */
+  function say(text) {
+    try {
+      if (!S().settings.voice || !window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.rate = 1; u.lang = navigator.language || 'en-AU';
+      speechSynthesis.speak(u);
+    } catch (e) { /* speech is optional */ }
+  }
+  function announceStep(st) {
+    if (st.kind === 'rest') { const up = nextWork(P.i); return say(`Rest. ${st.secs} seconds.${up ? ` Next: ${up.ex.name}.` : ''}`); }
+    const amount = st.ex.type === 'time' ? `${st.target} seconds` : `${st.target} reps${st.ex.side ? ' each side' : ''}`;
+    say(`${st.ex.name}. Set ${st.s + 1} of ${st.sets}. ${amount}.`);
   }
 
   function enter(i) {
@@ -41,6 +89,8 @@ const Player = (() => {
     else { P.val = P.logged[i] ?? st.target; P.running = false; }
     P.lastTick = Date.now();
     render();
+    announceStep(st);
+    persist();
   }
 
   function tick() {
@@ -115,9 +165,9 @@ const Player = (() => {
     if (rest) main = `<div class="phase">Rest</div><h1>Breathe and recover</h1>
         <div class="np-big num" id="np-timer">${U.mmss(Math.ceil(P.remain))}</div>
         ${up ? `<div class="next-up">Next: <b>${up.ex.name}</b> · set ${up.s + 1} of ${up.sets}</div>` : ''}`;
-    else if (ex.type === 'time') main = `<div class="phase">Set ${st.s + 1} of ${st.sets}${ex.side ? ' · switch sides halfway' : ''}</div><h1>${ex.name}</h1>
+    else if (ex.type === 'time') main = `<div class="phase">${st.phase ? st.phase + ' · ' : ''}Set ${st.s + 1} of ${st.sets}${ex.side ? ' · switch sides halfway' : ''}</div><h1>${ex.name}</h1>
         <div class="np-big num" id="np-timer">${U.mmss(Math.ceil(P.remain))}</div><div class="np-unit">${P.running ? 'Keep going' : 'Tap start when you\'re ready'}</div>`;
-    else main = `<div class="phase">Set ${st.s + 1} of ${st.sets}</div><h1>${ex.name}</h1>
+    else main = `<div class="phase">${st.phase ? st.phase + ' · ' : ''}Set ${st.s + 1} of ${st.sets}</div><h1>${ex.name}</h1>
         <div class="np-reps"><button data-act="pRep" data-d="-1" aria-label="One fewer rep">−</button><div class="np-big num" id="np-reps">${P.val}</div><button data-act="pRep" data-d="1" aria-label="One more rep">+</button></div>
         <div class="np-unit">reps${ex.side ? ' each side' : ''} · target ${st.target}</div>`;
     root.innerHTML = `<div class="np">
@@ -134,7 +184,7 @@ const Player = (() => {
         <button class="btn block" data-act="${rest ? 'pNext' : 'pMain'}">${rest ? 'Skip rest' : mainLabel}</button>
         <div class="minor">
           <button class="link-btn" data-act="pPrev">Back</button>
-          ${rest ? `<button class="link-btn" data-act="pMain">${P.running ? 'Pause' : 'Resume'}</button>` : '<button class="link-btn" data-act="pNext">Skip</button>'}
+          ${rest ? `<button class="link-btn" data-act="pMain">${P.running ? 'Pause' : 'Resume'}</button>` : '<button class="link-btn" data-act="pSwap">Swap exercise</button><button class="link-btn" data-act="pNext">Skip</button>'}
         </div>
       </div>
     </div>`;
@@ -144,9 +194,14 @@ const Player = (() => {
   function finish() {
     P.finished = true; P.running = false;
     stop();
-    const ex = P.rt.exercises.map(x => ({ exId: x.exId, type: (EX[x.exId] || {}).type, done: [] }));
-    const vals = Object.entries(P.logged);
-    vals.forEach(([i, v]) => { const st = P.steps[i]; ex[st.ei].done.push(v); });
+    const vals = Object.entries(P.logged).sort((a, b) => a[0] - b[0]);
+    const ex = [];
+    vals.forEach(([i, v]) => {
+      const st = P.steps[i];
+      let e = ex.find(x => x.exId === st.ex.id);
+      if (!e) ex.push(e = { exId: st.ex.id, type: st.ex.type, done: [] });
+      e.done.push(v);
+    });
     const sets = vals.length;
     const reps = U.sum(ex.filter(e => e.type === 'reps').map(e => U.sum(e.done)));
     const duration = Math.round((Date.now() - P.started) / 1000);
@@ -157,8 +212,10 @@ const Player = (() => {
       S().workouts.push({ id: U.uid(), date: U.today(), ts: Date.now(), name: P.rt.name, routineId: P.rt.id, cover: P.rt.cover || P.rt.id, duration, sets, reps, exercises: ex.filter(e => e.done.length), xp });
       P.summary.xp = xp;
       Game.award(null, xp, 'Workout complete');
-      Store.save();
     }
+    S().player = null;
+    Store.save();
+    say(sets ? 'Workout complete. Well done.' : 'Workout ended.');
     render();
   }
   function renderFinish() {
@@ -180,8 +237,15 @@ const Player = (() => {
   function minimize() { el().hidden = true; document.body.style.overflow = ''; renderMini(); }
   function renderMini() {
     let m = document.getElementById('mini');
-    if (!P || P.finished || !el().hidden) { if (m) m.remove(); return; }
+    const sv = !P && saved();
+    if (!sv && (!P || P.finished || !el().hidden)) { if (m) m.remove(); return; }
     if (!m) { m = document.createElement('div'); m.id = 'mini'; document.body.appendChild(m); }
+    if (sv) { // a workout was interrupted (app closed or reloaded): offer to pick it up, on any screen
+      m.innerHTML = `<button class="grow" style="text-align:left;min-width:0;min-height:44px" data-act="pResume"><div style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Workout paused: ${U.esc(sv.name)}</div>
+        <div style="font-size:13px;opacity:.75">${sv.done} set${sv.done === 1 ? '' : 's'} done · tap to resume</div></button>
+        <button class="icon-btn" data-act="pDiscard" aria-label="Discard the paused workout">${I.close}</button>`;
+      return;
+    }
     const st = P.steps[P.i], rest = st.kind === 'rest';
     const timed = rest || st.ex.type === 'time';
     m.innerHTML = `<button class="grow" style="text-align:left;min-width:0;min-height:44px" data-act="pOpen"><div style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rest ? 'Rest' : st.ex.name}</div>
@@ -203,6 +267,29 @@ const Player = (() => {
   };
   App.act.pPrev = () => prev();
   App.act.pRep = el => { P.val = U.clamp(P.val + +el.dataset.d, 0, 999); const v = document.getElementById('np-reps'); if (v) v.textContent = P.val; };
+  /* swap the current exercise for another of the same kind, for the sets still to do */
+  App.act.pSwap = () => {
+    const st = P.steps[P.i];
+    if (st.kind !== 'work') return;
+    const L = LEVELS[S().settings.level] || LEVELS.beginner;
+    const inUse = new Set(P.steps.filter(x => x.kind === 'work').map(x => x.ex.id));
+    let pool = EXERCISES.filter(e => e.cat === st.ex.cat && !inUse.has(e.id));
+    const easy = pool.filter(e => e.diff <= Math.max(L.diff, st.ex.diff));
+    if (easy.length) pool = easy;
+    if (!pool.length) return UI.toast('No other exercise of this kind to swap to');
+    pool.sort((a, b) => Math.abs(a.diff - st.ex.diff) - Math.abs(b.diff - st.ex.diff));
+    const body = UI.sheet(`<h2>Swap ${st.ex.name}</h2><p class="muted">Pick another ${CATS[st.ex.cat].name.toLowerCase()} exercise for the rest of this workout.</p>
+      <div style="margin-top:14px">${pool.slice(0, 6).map(e => `<button class="opt" data-id="${e.id}"><span class="grow"><span class="t">${e.name}</span><span class="s">${['', 'Easy', 'Medium', 'Hard'][e.diff]} · ${e.cue}</span></span></button>`).join('')}</div>
+      <button class="link-btn" style="width:100%;margin-top:8px" data-act="closeSheet">Keep ${st.ex.name}</button>`);
+    body.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const ne = EX[b.dataset.id], target = Train.targetFor(ne, L);
+      P.steps.forEach((x, j) => { if (j >= P.i && x.kind === 'work' && x.ei === st.ei) { x.ex = ne; x.target = target; delete P.logged[j]; } });
+      UI.closeSheet();
+      enter(P.i);
+    });
+  };
+  App.act.pResume = () => resume();
+  App.act.pDiscard = () => { if (!confirm('Discard the paused workout? Sets you finished won\'t be saved.')) return; forget(); App.refresh(); };
   App.act.pMin = () => minimize();
   App.act.pOpen = () => open();
   App.act.pEnd = () => {
@@ -214,8 +301,16 @@ const Player = (() => {
   App.act.pDone = () => {
     el().hidden = true; el().innerHTML = ''; document.body.style.overflow = '';
     P = null; renderMini();
+    forget();
     App.commit();
   };
 
-  return { start, renderMini, get active() { return !!P; } };
+  // the screen lock is dropped whenever the app is hidden: take it again on return, and save on the way out
+  document.addEventListener('visibilitychange', () => {
+    if (!P || P.finished) return;
+    if (document.visibilityState === 'visible') keepAwake(); else persist();
+  });
+  window.addEventListener('pagehide', () => persist());
+
+  return { start, renderMini, saved, resume, get active() { return !!P; } };
 })();

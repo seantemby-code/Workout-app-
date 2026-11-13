@@ -1,7 +1,7 @@
 /* Offline cache — bump VERSION when you change files */
-const VERSION = 'hifi-v13';
+const VERSION = 'hifi-v14';
 const META = 'hifi-meta'; // reminder schedule mirrored by the page
-const ASSETS = ['./', 'index.html', 'css/styles.css', 'js/utils.js', 'js/data.js', 'js/art.js', 'js/store.js', 'js/ui.js', 'js/game.js', 'js/app.js', 'js/train.js', 'js/player.js', 'js/home.js', 'js/wellness.js', 'js/week.js', 'js/wayhome.js', 'js/reminders.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const ASSETS = ['./', 'index.html', 'css/styles.css', 'js/utils.js', 'js/data.js', 'js/art.js', 'js/store.js', 'js/ui.js', 'js/game.js', 'js/app.js', 'js/train.js', 'js/player.js', 'js/home.js', 'js/wellness.js', 'js/week.js', 'js/wayhome.js', 'js/purpose.js', 'js/reminders.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== META).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -12,8 +12,14 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(VERSION).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { c.put(e.request, r.clone()); return r; }).catch(() => hit))));
     return;
   }
-  // network-first for same-origin so updates land, cache fallback offline
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+  // cached copy first so the app opens instantly on a weak signal; refresh the cache in the background
+  // (a new version shows the next time the app is opened)
+  e.respondWith(caches.open(VERSION).then(async c => {
+    const hit = await c.match(e.request, { ignoreSearch: url.pathname.endsWith('/') || url.pathname.endsWith('index.html') });
+    const fresh = fetch(e.request).then(r => { if (r && r.ok) c.put(e.request, r.clone()); return r; });
+    if (hit) { e.waitUntil(fresh.catch(() => { })); return hit; }
+    return fresh.catch(() => c.match('index.html'));
+  }));
 });
 
 /* ---------- Reminders ---------- */

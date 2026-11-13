@@ -25,14 +25,18 @@ const Game = (() => {
     setTimeout(flushCelebrations, 1900);
   }
 
+  /* late logging: points for yesterday count towards yesterday; anything older counts today */
+  const creditDay = date => date && date === U.addDays(U.today(), -1) ? date : U.today();
+
   /* award XP once per key (key may be null for repeatable awards) */
-  function award(key, xp, label, color) {
+  /* date: the day the points belong to (today, or yesterday for late logging) */
+  function award(key, xp, label, color, date) {
     const st = S();
     if (key && st.awards[key]) return 0;
     if (key) st.awards[key] = Date.now();
     const before = level().level;
     st.profile.xp += xp;
-    const t = U.today();
+    const t = creditDay(date);
     st.xpLog[t] = (st.xpLog[t] || 0) + xp;
     announce(label, xp);
     const after = level();
@@ -52,12 +56,16 @@ const Game = (() => {
     mood: { done: 'Mood checked in', label: () => 'Mood', icon: 'heart', c: 'var(--rose)', xp: 10, p: d => [S().moods[d] ? 1 : 0, 1] }
   };
   const ORDER = ['move', 'sleep', 'veg', 'sip', 'mood'];
-  function questsFor(d = U.today()) {
+  const MIN_IDS = ['sip', 'mood']; // a minimum day asks for these two only
+  function questsAll(d = U.today()) {
+    const min = q.minDay(d);
     return ORDER.map(id => {
       const Q = QUESTS[id]; const [cur, goal] = Q.p(d);
-      return { id, label: Q.label(), doneLabel: Q.done, icon: Q.icon, c: Q.c, xp: Q.xp, cur, goal, done: cur >= goal };
+      return { id, label: Q.label(), doneLabel: Q.done, icon: Q.icon, c: Q.c, xp: Q.xp, cur, goal, done: cur >= goal, optional: min && !MIN_IDS.includes(id) };
     });
   }
+  /* the items that count today (all five, or two on a minimum day) */
+  function questsFor(d = U.today()) { return questsAll(d).filter(x => !x.optional); }
 
   /* ----- Achievements ----- */
   const T = () => q.totals();
@@ -91,10 +99,15 @@ const Game = (() => {
   ];
 
   function evaluate() {
-    const d = U.today();
-    questsFor(d).forEach(qq => { if (qq.done) award(`quest:${d}:${qq.id}`, qq.xp, qq.doneLabel); });
-    // all quests bonus
-    if (questsFor(d).every(qq => qq.done)) award(`quest:${d}:all`, 50, 'All done today');
+    const d = U.today(), y = U.addDays(d, -1);
+    // yesterday first, so things logged late still count for yesterday
+    const days = (S().profile.createdAt || 0) < U.parse(d).getTime() ? [y, d] : [d];
+    days.forEach(day => {
+      const late = day !== d ? ' (yesterday)' : '';
+      questsAll(day).forEach(qq => { if (qq.done) award(`quest:${day}:${qq.id}`, qq.xp, qq.doneLabel + late, null, day); });
+      // all-done bonus: 50 XP, or 25 on a minimum day (enough to keep the streak)
+      if (questsFor(day).every(qq => qq.done)) award(`quest:${day}:all`, q.minDay(day) ? 25 : 50, late ? 'All done yesterday' : 'All done today', null, day);
+    });
     const mw = q.moveWeek(d);
     if (mw.met) award(`moveweek:${U.weekStart(d)}`, 50, 'Active week: guideline met');
     let changed = true;
@@ -111,5 +124,5 @@ const Game = (() => {
     }
   }
 
-  return { level, award, questsFor, evaluate, ACH, flushCelebrations };
+  return { level, award, questsFor, questsAll, evaluate, ACH, flushCelebrations, MIN_IDS };
 })();
