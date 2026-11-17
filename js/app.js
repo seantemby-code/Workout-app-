@@ -20,11 +20,20 @@ const App = {
     document.querySelectorAll('#tabbar a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
     document.body.classList.toggle('no-motion', Store.state.settings.motion === false);
     App.applyTheme();
+    App.updateBadge();
     fn.mount && fn.mount(...args);
     if (scrollTop) window.scrollTo(0, 0);
     Player.renderMini();
   },
   refresh() { App.render(false); },
+  /* number on the Home Screen icon: how many of today's items are left */
+  updateBadge() {
+    if (!('setAppBadge' in navigator)) return;
+    try {
+      const left = Store.state.settings.iconBadge === false ? 0 : Game.questsFor().filter(x => !x.done).length;
+      (left ? navigator.setAppBadge(left) : navigator.clearAppBadge()).catch(() => {});
+    } catch (e) {}
+  },
   applyTheme() {
     const dark = !!Store.state.settings.dark;
     document.documentElement.classList.toggle('dark', dark);
@@ -49,6 +58,9 @@ App.act.go = el => App.go(el.dataset.to);
 App.act.back = () => history.length > 1 ? history.back() : App.go('home');
 document.addEventListener('keydown', e => { if (e.key === 'Escape') UI.closeSheet(); });
 window.addEventListener('hashchange', () => App.render());
+/* keep the icon number right after midnight and when coming back to the app */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') App.refresh(); else App.updateBadge(); });
+setInterval(() => App.updateBadge(), 60e3);
 
 function onboard() {
   const s = Store.state;

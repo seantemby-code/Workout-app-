@@ -66,6 +66,9 @@ For walking or public transport home, when the urge to stop at the bottle shop i
 - **Answer the permission thought (CBT):** pick the thought that is "allowing" the drink (e.g. "I've earned it") and write your answer once. The app shows it to you next time, and on the bottle-shop screen. Edit them in Alcohol → Your answers.
 - **The day after a hard day:** after a day over your daily max (or a planned alcohol-free day with drinks), Today offers a 1-minute plan: what happened, one thing to change, and today's plan. One day doesn't undo your progress.
 
+### Number on the app icon
+The Solstice icon shows how many of today's 5 are left, like a small widget. It updates whenever you open the app, and resets after midnight once the app has been opened. On iPhone it needs notifications allowed (turn on reminders). Switch it off in Profile → Settings.
+
 ### Rewards (turn points into real treats)
 - **Points to spend:** every point you earn can be spent on rewards you choose. Spending never lowers your level.
 - **Sizes that match real effort:** Small (150, about 1 good day), Medium (750, about a week), Big (3,000, about a month). Each reward shows how many days away it is at your recent pace.
