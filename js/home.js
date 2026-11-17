@@ -102,6 +102,8 @@
       <span>Level ${lv.level}</span>
     </div>
     ${setback ? `<p class="t-note">${setback}</p>` : ''}
+    ${App.coping ? App.coping.lapseCard() : ''}
+    ${App.coping && App.coping.todayChange() ? `<section class="sec"><div class="note-card"><b>Today's change</b>${U.esc(App.coping.todayChange())}</div></section>` : ''}
 
     <div class="stops" aria-label="Today's list">
       ${stop(1, '#/move', 'Move', App.moveSummary(mw), Q.move.done,
@@ -142,7 +144,7 @@
         ${wh && !(whDue && !whDone) ? `<a class="item compact" href="#/wayhome"><span class="grow"><span class="t" style="display:block">Way home</span><span class="s" style="display:block">${whDone ? 'Logged for today' : 'Your plan for the trip home from work'}</span></span>${whDone ? check() : chev()}</a>` : ''}
         ${h >= 16 ? `<div class="item compact"><span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">${resetDone ? 'Done today. Well done.' : '10 minutes to unwind instead of a drink'}</span></span>${resetDone ? check() : '<button class="btn sm secondary" data-act="reset">Start</button>'}</div>` : ''}
         <button class="item compact" data-act="overload"><span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${chev()}</button>
-        <button class="item compact" data-act="urge"><span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait 20 minutes</span></span>${chev()}</button>
+        <button class="item compact" data-act="urge"><span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Rate it, check your body, answer the thought</span></span>${chev()}</button>
       </div>
     </section>
 
@@ -224,6 +226,7 @@
         <button class="item compact" data-act="reminders"><span class="grow"><span class="t" style="display:block">Reminders</span><span class="s" style="display:block">${st.remindersOn ? `${Reminders.DEFS.filter(d => Reminders.cfg(d.id).on).length} on` : 'Off'}</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
         <div class="item compact"><span class="grow"><span class="t" style="display:block">Vibration</span><span class="s" style="display:block">Gentle buzz for timers and reminders</span></span><button class="switch ${st.vibrate !== false ? 'on' : ''}" data-act="toggleSetting" data-k="vibrate" role="switch" aria-checked="${st.vibrate !== false}" aria-label="Vibration"></button></div>
         <div class="item compact"><span class="grow"><span class="t" style="display:block">Sounds</span><span class="s" style="display:block">Beeps and chimes</span></span><button class="switch ${st.sound ? 'on' : ''}" data-act="toggleSetting" data-k="sound" role="switch" aria-checked="${!!st.sound}" aria-label="Sounds"></button></div>
+        <div class="item compact"><span class="grow"><span class="t" style="display:block">Dark theme</span><span class="s" style="display:block">${st.dark ? 'On: Darkroom, black with orange' : 'Off: Wayfinding, white with yellow'}</span></span><button class="switch ${st.dark ? 'on' : ''}" data-act="toggleSetting" data-k="dark" role="switch" aria-checked="${!!st.dark}" aria-label="Dark theme"></button></div>
         <div class="item compact"><span class="grow"><span class="t" style="display:block">Animations</span><span class="s" style="display:block">Popping ticks and small movements</span></span><button class="switch ${st.motion !== false ? 'on' : ''}" data-act="toggleSetting" data-k="motion" role="switch" aria-checked="${st.motion !== false}" aria-label="Animations"></button></div>
       </div>
     </section>
@@ -264,7 +267,7 @@
   App.act.toggleSound = () => { S().settings.sound = !S().settings.sound; Store.save(); App.refresh(); };
   App.act.toggleSetting = el => {
     const k = el.dataset.k, st = S().settings;
-    st[k] = k === 'sound' ? !st[k] : st[k] === false;
+    st[k] = k === 'sound' || k === 'dark' ? !st[k] : st[k] === false;
     Store.save(); App.refresh();
     if (k === 'vibrate' && st.vibrate) U.buzz(40);
   };

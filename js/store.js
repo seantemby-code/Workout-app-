@@ -4,13 +4,16 @@ const Store = (() => {
   const defaults = () => ({
     version: 1,
     profile: { name: '', xp: 0, createdAt: Date.now(), onboarded: false },
-    settings: { sleepGoal: 8, waterGoal: 8, vegGoal: 5, drinkLimit: 7, dayLimit: 4, afDays: [], moveGoal: 150, strengthGoal: 2, wakeTarget: '07:00', wakeWindow: 30, showWater: false, baselineDrinks: 12, drinkPrice: 8, currency: 'USD', level: 'beginner', sound: false, vibrate: true, motion: true, prefsV2: true },
+    settings: { sleepGoal: 8, waterGoal: 8, vegGoal: 5, drinkLimit: 7, dayLimit: 4, afDays: [], moveGoal: 150, strengthGoal: 2, wakeTarget: '07:00', wakeWindow: 30, showWater: false, baselineDrinks: 12, drinkPrice: 8, currency: 'USD', level: 'beginner', sound: false, vibrate: true, motion: true, dark: false, prefsV2: true },
     workouts: [],   // {id, date, ts, name, routineId, cover, duration, sets, reps, exercises:[{exId, type, done:[n...]}], xp}
     routines: [],   // {id, name, exercises:[{exId, sets, target}], rest, createdAt, focus}
     sleep: [],      // {id, date(wake day), bed, wake, hours, quality}
     fuel: {},       // date -> {water, veg, meals:[{id, name, type, rating, ts}]}
     drinks: {},     // date -> number (0 = confirmed alcohol-free)
-    urges: [],      // {ts, date, need}
+    urges: [],      // {ts, date, need, before, after (1-10), halt[], thought, mins, source}
+    thoughts: {},   // permission thoughts: id -> {text?, reply, count, last}
+    lapses: [],     // day-after plans: {day, date, why[], thought, change, plan} or {day, skipped}
+    dryPlanDates: [], // one-off planned alcohol-free dates
     plans: [],      // if-then plans {id, when, then}
     drinkWhy: {},   // date -> [trigger ids]
     delayUntil: 0,  // ts: "wait 20 minutes" craving timer
@@ -71,7 +74,7 @@ const Store = (() => {
       }
       return best;
     },
-    plannedDry(date = U.today()) { return (state.settings.afDays || []).includes(U.parse(date).getDay()); },
+    plannedDry(date = U.today()) { return (state.settings.afDays || []).includes(U.parse(date).getDay()) || (state.dryPlanDates || []).includes(date); },
     plansKept() { return Object.keys(state.awards).filter(k => k.startsWith('afplan:')).length; },
     triggers(n = 30) {
       const counts = {};

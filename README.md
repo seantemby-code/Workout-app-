@@ -4,9 +4,9 @@
 
 A simple, gamified daily checklist for four goals: **move more, sleep better, eat well and drink less.**
 
-**Design principles:** one main action per screen, plain language, big tap targets, automatic light/dark mode, and colour used only to tell the four goals apart. Logging happens in quick bottom sheets so you never lose your place. Points and badges show up as small, non-blocking messages.
+**Design principles:** one main action per screen, plain language, big tap targets, and colour used only to tell the four goals apart. Logging happens in quick bottom sheets so you never lose your place. Points and badges show up as small, non-blocking messages.
 
-**Two themes, picked by your phone's light/dark setting.** Both avoid gradients, rounded cards, pastel icon tiles and mascots: flat colour, square corners, type doing the work.
+**Two themes.** Wayfinding is always on; switch to Darkroom in Profile → Settings → Dark theme. The phone's own light/dark setting doesn't change it. Both avoid gradients, rounded cards, pastel icon tiles and mascots: flat colour, square corners, type doing the work.
 - **Wayfinding (light):** transit-signage look. White, black and signal yellow, Overpass type. Today is a line with five stops; each stop fills in when it is done. Way home is a blue sign with your finish time.
 - **Darkroom (dark):** near-black with one orange-red accent, Sofia Sans Condensed capitals. A large number shows how many things are left today; streak days are small squares.
 - finished stops **pop in** with a brief highlight on the row
@@ -60,6 +60,12 @@ For walking or public transport home, when the urge to stop at the bottle shop i
 - **When you're home:** "I'm home. I didn't stop" (+30 XP), or an honest "I stopped", with no judgement. After a few stops it shows your riskiest day and most common reason.
 - A weekday reminder at your leaving time, and a Way home row on Today around then.
 
+### Craving and hard-day tools (CBT and relapse prevention)
+- **Rate the urge (urge surfing):** rate a craving from 1 to 10 at the start and again at the end. The Alcohol page shows your own average drop, e.g. "from 7 to 2.5 in about 12 minutes".
+- **Body check (HALT):** hungry, angry, anxious, lonely or tired? Each comes with a matching fix. It's step 2 of a craving and the first step of Way home, and the Alcohol page shows which one comes up most.
+- **Answer the permission thought (CBT):** pick the thought that is "allowing" the drink (e.g. "I've earned it") and write your answer once. The app shows it to you next time, and on the bottle-shop screen. Edit them in Alcohol → Your answers.
+- **The day after a hard day:** after a day over your daily max (or a planned alcohol-free day with drinks), Today offers a 1-minute plan: what happened, one thing to change, and today's plan. One day doesn't undo your progress.
+
 ### Made to fit you (sensory, routine and body-signal settings)
 - **Separate switches** in Profile for vibration, sounds and animations (defaults: vibration on, sounds off, animations on).
 - **Friendly but clear wording:** greetings say what's left today, streak messages are plain facts, and there are no idioms or sayings.
@@ -95,6 +101,8 @@ js/player.js        workout player
 js/home.js          Today checklist + Profile
 js/wellness.js      Progress + Sleep, Eating, Alcohol pages and quick-log sheets
 js/week.js          Movement, Mood and Weekly review pages
+js/wayhome.js       Way home: the trip from work
+js/coping.js        craving tools: urge rating, body check, thought answers, day-after plan
 js/reminders.js     reminder scheduler, notifications, .ics export
 sw.js               offline cache
 ```
