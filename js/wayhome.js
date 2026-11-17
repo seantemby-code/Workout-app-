@@ -21,7 +21,7 @@
   /* this trip's progress lives in memory + saved, so leaving the page keeps it */
   const draft = () => {
     const s = S(), t = today();
-    if (!s.wayDraft || s.wayDraft.date !== t) s.wayDraft = { date: t, ate: false, route: false, listened: false, plan: '', win: '' };
+    if (!s.wayDraft || s.wayDraft.date !== t) s.wayDraft = { date: t, ate: false, route: false, listened: false, plan: '', win: '', halt: [] };
     return s.wayDraft;
   };
   const chev = () => I.right.replace('<svg', '<svg class="chev"');
@@ -63,12 +63,14 @@
 
     ${t ? `<div class="card" style="margin-bottom:16px"><div class="row"><span class="check-done">${Art.sunCheck()}</span><span class="grow"><b>${t.ok ? 'You got home without stopping today.' : 'Today is logged.'}</b><span class="small muted" style="display:block">${t.ok ? 'Well done. That counts.' : 'Thanks for being honest. Tomorrow\'s plan is below.'}</span></span></div></div>` : ''}
 
+    ${App.coping && App.coping.todayChange() ? `<div class="note-card" style="margin-bottom:12px"><b>Today's change</b>${U.esc(App.coping.todayChange())}</div>` : ''}
     <button class="btn block" style="background:var(--hot);border-color:var(--hot);color:var(--on-hot);min-height:58px;font-size:18px" data-act="waySos">I'm near the bottle shop</button>
     <p class="fine center" style="margin-top:6px">Tap this the moment the urge starts. It helps you walk past.</p>
 
     <section class="sec">
       <h2 style="margin-bottom:10px">Before you leave work</h2>
       <div class="list">
+        ${App.coping ? step(!!d.bodyChecked, 'Check your body', 'Tap any that are true right now. Each one comes with a fix.', App.coping.haltChips('way-halt', d.halt || (d.halt = []))) : ''}
         ${step(d.ate, 'Eat something', 'Being hungry makes cravings much stronger. A piece of fruit, a muesli bar or some nuts is enough.', tick('ate', 'I ate something'))}
         ${step(!!d.plan, 'Pick tonight\'s plan', d.plan ? `When I get home, I'll: <b>${U.esc(d.plan)}</b>` : 'Decide what you\'ll do as soon as you walk in the door.', `<span class="chips">${HOME_PLANS.map(p => `<button class="chip wrapchip ${d.plan === p ? 'on' : ''}" data-act="wayPlan" data-v="${U.esc(p)}">${p}</button>`).join('')}</span>`)}
       </div>
@@ -95,6 +97,8 @@
     </section>`;
   };
   App.views.wayhome.mount = () => {
+    const d = draft();
+    if (App.coping) App.coping.bindHalt(document, 'way-halt', d.halt || (d.halt = []), sel => { d.bodyChecked = sel.length > 0; Store.save(); });
     const w = document.getElementById('way-win');
     if (w) w.onchange = () => { draft().win = w.value.trim(); Store.save(); App.refresh(); };
   };
@@ -183,6 +187,8 @@
       <p class="muted">The urge will peak and then fade. Keep walking while you breathe.</p>
       <div class="breath" style="width:150px;height:150px"><div><div id="sos-t" class="num" style="font-size:30px;font-weight:800">1:30</div><div class="small muted" id="sos-b">Breathe in</div></div></div>
       </div>
+      ${App.coping ? `<div class="label">How strong is the urge? (optional)</div>${App.coping.scale('sos-before', 0)}` : ''}
+      ${App.coping ? App.coping.sosAnswers() : ''}
       ${c.reasons.length ? `<div class="label">Your reasons</div><div class="list">${c.reasons.map(r => `<div class="item compact"><span class="t">${U.esc(r)}</span></div>`).join('')}</div>` : ''}
       ${sv.money >= 1 || draft().plan ? `<div class="note-card" style="margin-top:12px">${sv.money >= 1 ? `You've saved ${U.money(sv.money)} on drinks so far. ` : ''}${draft().plan ? `Tonight's plan: ${U.esc(draft().plan.toLowerCase())}.` : ''}</div>` : ''}
       ${phone ? `<div class="grid2" style="margin-top:12px"><a class="btn secondary" href="tel:${phone}">${I.phone} Call ${U.esc(c.contactName || 'them')}</a><a class="btn secondary" href="sms:${phone}">Text ${U.esc(c.contactName || 'them')}</a></div>` : ''}
@@ -190,6 +196,8 @@
       <p class="fine center" style="margin-top:10px">Need to talk to someone now? National Alcohol and Other Drug Hotline: <a href="tel:1800250015" style="color:var(--water)">1800 250 015</a> (24/7, Australia).</p>
     `, { onClose: () => { clearInterval(sosTimer); sosTimer = null; } });
     U.buzz(40);
+    let before = 0;
+    if (App.coping) App.coping.bindScale(body, 'sos-before', v => { before = v; });
     clearInterval(sosTimer);
     sosTimer = setInterval(() => {
       const el = (Date.now() - started) / 1000, rem = Math.max(0, total - el);
@@ -205,6 +213,8 @@
       UI.closeSheet();
       Game.award(`sos:${today()}`, 25, 'Walked past the shop');
       App.commit();
+      const d = draft();
+      if (App.coping && before) App.coping.askAfter({ ts: Date.now(), date: today(), before, halt: d.halt || [], mins: Math.max(1, Math.round((Date.now() - started) / 60e3)), source: 'wayhome' }, 'You walked past');
     };
   };
 })();

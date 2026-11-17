@@ -256,6 +256,10 @@ html.dark .list { border-left: 0; border-right: 0; border-color: var(--line); } 
 .input, select.input { min-height: 48px; background: var(--surface); border: var(--bw) solid var(--bc); padding: 0 12px; outline: none; width: 100%; font-size: 16px; }
 .input:focus { border-color: var(--link); }
 .rating { display: flex; gap: 6px; }
+.scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.scale button { min-height: 48px; border: var(--bw) solid var(--bc); font-family: var(--round); font-size: 20px; font-weight: var(--head-weight); color: var(--text); }
+.scale button.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.scale-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 6px; }
 .rating button { flex: 1; min-height: 44px; border: var(--bw) solid var(--bc); font-size: 15px; font-weight: 600; color: var(--text); }
 .rating button.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; }
 

@@ -102,6 +102,8 @@
       <span>Level ${lv.level}</span>
     </div>
     ${setback ? `<p class="t-note">${setback}</p>` : ''}
+    ${App.coping ? App.coping.lapseCard() : ''}
+    ${App.coping && App.coping.todayChange() ? `<section class="sec"><div class="note-card"><b>Today's change</b>${U.esc(App.coping.todayChange())}</div></section>` : ''}
 
     <div class="stops" aria-label="Today's list">
       ${stop(1, '#/move', 'Move', App.moveSummary(mw), Q.move.done,
@@ -142,7 +144,7 @@
         ${wh && !(whDue && !whDone) ? `<a class="item compact" href="#/wayhome"><span class="grow"><span class="t" style="display:block">Way home</span><span class="s" style="display:block">${whDone ? 'Logged for today' : 'Your plan for the trip home from work'}</span></span>${whDone ? check() : chev()}</a>` : ''}
         ${h >= 16 ? `<div class="item compact"><span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">${resetDone ? 'Done today. Well done.' : '10 minutes to unwind instead of a drink'}</span></span>${resetDone ? check() : '<button class="btn sm secondary" data-act="reset">Start</button>'}</div>` : ''}
         <button class="item compact" data-act="overload"><span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${chev()}</button>
-        <button class="item compact" data-act="urge"><span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait 20 minutes</span></span>${chev()}</button>
+        <button class="item compact" data-act="urge"><span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Rate it, check your body, answer the thought</span></span>${chev()}</button>
       </div>
     </section>
 

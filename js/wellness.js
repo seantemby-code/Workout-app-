@@ -240,7 +240,7 @@
       <div class="row" style="gap:12px">${Art.badge(I.clock, 'var(--water)')}
         <div class="grow"><div style="font-weight:600">${left > 0 ? `Waiting out a craving · ${plural(left, 'min')} left` : '20 minutes are up. How\'s the craving?'}</div>
         <div class="small muted">${left > 0 ? 'Most cravings fade on their own. Do something else for now.' : 'If it has passed, that\'s a win.'}</div></div></div>
-      <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm" data-act="urgeDone">It's passed</button>${left > 0 ? '' : '<button class="btn sm secondary" data-act="urge">Still there</button>'}</div>
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm" data-act="urgeDone">It's passed</button>${left > 0 ? '' : '<button class="btn sm secondary" data-act="urge" data-keep="1">Still there</button>'}</div>
     </div></section>`;
   };
   let delayToasted = 0;
@@ -309,9 +309,10 @@
       <div class="list">
         <button class="item compact" data-act="reset">${Art.badge(I.moonFill, 'var(--sleep)')}<span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">10 minutes to unwind instead of a drink</span></span>${chev()}</button>
         <button class="item compact" data-act="overload">${Art.badge(I.sun, 'var(--warn)')}<span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${chev()}</button>
-        <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Find a swap, breathe, or wait 20 minutes</span></span>${chev()}</button>
+        <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Rate it, check your body, answer the thought</span></span>${chev()}</button>
       </div>
     </section>
+    ${App.coping ? App.coping.section() : ''}
 
     <section class="sec">
       <h2 style="margin-bottom:10px">Your plan</h2>
@@ -464,34 +465,7 @@
 
   /* ---- craving help: name the need → swaps → breathe or wait it out ---- */
   let urgeTimer = null, curNeed = null;
-  App.act.urge = () => {
-    curNeed = null;
-    S().delayUntil = 0; Store.save();
-    const plans = S().plans;
-    const body = UI.sheet(`<h2>Having a craving?</h2>
-      <p class="muted">What would the drink do for you right now?</p>
-      <div class="chips" id="need-chips" style="margin-top:14px">${NEEDS.map(n => `<button class="chip" data-n="${n.id}" aria-pressed="false">${n.name}</button>`).join('')}</div>
-      <div id="need-out" aria-live="polite"></div>
-      ${plans.length ? `<div class="label">Your plans</div><div class="note-card small">${plans.map(planLine).join('<br>')}</div>` : ''}
-      <button class="btn block" style="margin-top:20px" data-act="urgeBreathe">Breathe through it · 3 min</button>
-      <button class="btn block secondary" style="margin-top:8px" data-act="urgeDelay">Wait 20 minutes</button>
-      <button class="link-btn" style="width:100%;margin-top:4px" data-act="closeSheet">Close</button>`);
-    body.querySelector('#need-chips').onclick = e => {
-      const b = e.target.closest('[data-n]'); if (!b) return;
-      curNeed = b.dataset.n;
-      body.querySelectorAll('#need-chips .chip').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-      const n = needById(curNeed);
-      body.querySelector('#need-out').innerHTML = `<div class="label">Try one of these instead</div><div class="list">${n.swaps.map(w => `<div class="item compact"><span class="grow small" style="white-space:normal">${w}</span></div>`).join('')}</div>`;
-    };
-  };
-  App.act.urgeDelay = () => {
-    const s = S();
-    s.delayUntil = Date.now() + 20 * 60e3;
-    s.urgeNeed = curNeed;
-    Store.save(); UI.closeSheet();
-    UI.toast('Timer set. Do something else for 20 minutes.');
-    App.refresh();
-  };
+  /* App.act.urge, urgeDelay and urgeDone live in coping.js */
   App.act.urgeBreathe = () => {
     const started = Date.now();
     let promptIdx = 0;
@@ -516,16 +490,6 @@
       const pi = Math.floor(t / 14) % URGE_PROMPTS.length;
       if (pi !== promptIdx) { promptIdx = pi; document.getElementById('urge-p').textContent = URGE_PROMPTS[pi]; }
     }, 250);
-  };
-  App.act.urgeDone = () => {
-    const s = S(), today = U.today();
-    const n = s.urges.filter(u => u.date === today).length;
-    s.urges.push({ ts: Date.now(), date: today, need: curNeed || s.urgeNeed || null });
-    s.delayUntil = 0; s.urgeNeed = null; curNeed = null;
-    UI.closeSheet();
-    if (n < 3) Game.award(`urge:${today}:${n}`, 20, 'Craving beaten');
-    else UI.toast('Well done. That takes strength.');
-    App.commit();
   };
 
   /* ================= EVENING RESET & OVERLOAD ================= */

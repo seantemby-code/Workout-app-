@@ -10,7 +10,10 @@ const Store = (() => {
     sleep: [],      // {id, date(wake day), bed, wake, hours, quality}
     fuel: {},       // date -> {water, veg, meals:[{id, name, type, rating, ts}]}
     drinks: {},     // date -> number (0 = confirmed alcohol-free)
-    urges: [],      // {ts, date, need}
+    urges: [],      // {ts, date, need, before, after (1-10), halt[], thought, mins, source}
+    thoughts: {},   // permission thoughts: id -> {text?, reply, count, last}
+    lapses: [],     // day-after plans: {day, date, why[], thought, change, plan} or {day, skipped}
+    dryPlanDates: [], // one-off planned alcohol-free dates
     plans: [],      // if-then plans {id, when, then}
     drinkWhy: {},   // date -> [trigger ids]
     delayUntil: 0,  // ts: "wait 20 minutes" craving timer
@@ -71,7 +74,7 @@ const Store = (() => {
       }
       return best;
     },
-    plannedDry(date = U.today()) { return (state.settings.afDays || []).includes(U.parse(date).getDay()); },
+    plannedDry(date = U.today()) { return (state.settings.afDays || []).includes(U.parse(date).getDay()) || (state.dryPlanDates || []).includes(date); },
     plansKept() { return Object.keys(state.awards).filter(k => k.startsWith('afplan:')).length; },
     triggers(n = 30) {
       const counts = {};
