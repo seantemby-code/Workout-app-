@@ -4,7 +4,7 @@ const Store = (() => {
   const defaults = () => ({
     version: 1,
     profile: { name: '', xp: 0, createdAt: Date.now(), onboarded: false },
-    settings: { sleepGoal: 8, waterGoal: 8, vegGoal: 5, drinkLimit: 7, dayLimit: 4, afDays: [], moveGoal: 150, strengthGoal: 2, wakeTarget: '07:00', wakeWindow: 30, showWater: false, baselineDrinks: 12, drinkPrice: 8, currency: 'USD', level: 'beginner', sound: false, vibrate: true, motion: true, prefsV2: true },
+    settings: { sleepGoal: 8, waterGoal: 8, vegGoal: 5, drinkLimit: 7, dayLimit: 4, afDays: [], moveGoal: 150, strengthGoal: 2, wakeTarget: '07:00', wakeWindow: 30, showWater: false, baselineDrinks: 12, drinkPrice: 8, currency: 'USD', level: 'beginner', sound: false, vibrate: true, motion: true, dark: false, prefsV2: true },
     workouts: [],   // {id, date, ts, name, routineId, cover, duration, sets, reps, exercises:[{exId, type, done:[n...]}], xp}
     routines: [],   // {id, name, exercises:[{exId, sets, target}], rest, createdAt, focus}
     sleep: [],      // {id, date(wake day), bed, wake, hours, quality}

@@ -224,6 +224,7 @@
         <button class="item compact" data-act="reminders"><span class="grow"><span class="t" style="display:block">Reminders</span><span class="s" style="display:block">${st.remindersOn ? `${Reminders.DEFS.filter(d => Reminders.cfg(d.id).on).length} on` : 'Off'}</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
         <div class="item compact"><span class="grow"><span class="t" style="display:block">Vibration</span><span class="s" style="display:block">Gentle buzz for timers and reminders</span></span><button class="switch ${st.vibrate !== false ? 'on' : ''}" data-act="toggleSetting" data-k="vibrate" role="switch" aria-checked="${st.vibrate !== false}" aria-label="Vibration"></button></div>
         <div class="item compact"><span class="grow"><span class="t" style="display:block">Sounds</span><span class="s" style="display:block">Beeps and chimes</span></span><button class="switch ${st.sound ? 'on' : ''}" data-act="toggleSetting" data-k="sound" role="switch" aria-checked="${!!st.sound}" aria-label="Sounds"></button></div>
+        <div class="item compact"><span class="grow"><span class="t" style="display:block">Dark theme</span><span class="s" style="display:block">${st.dark ? 'On: Darkroom, black with orange' : 'Off: Wayfinding, white with yellow'}</span></span><button class="switch ${st.dark ? 'on' : ''}" data-act="toggleSetting" data-k="dark" role="switch" aria-checked="${!!st.dark}" aria-label="Dark theme"></button></div>
         <div class="item compact"><span class="grow"><span class="t" style="display:block">Animations</span><span class="s" style="display:block">Popping ticks and small movements</span></span><button class="switch ${st.motion !== false ? 'on' : ''}" data-act="toggleSetting" data-k="motion" role="switch" aria-checked="${st.motion !== false}" aria-label="Animations"></button></div>
       </div>
     </section>
@@ -264,7 +265,7 @@
   App.act.toggleSound = () => { S().settings.sound = !S().settings.sound; Store.save(); App.refresh(); };
   App.act.toggleSetting = el => {
     const k = el.dataset.k, st = S().settings;
-    st[k] = k === 'sound' ? !st[k] : st[k] === false;
+    st[k] = k === 'sound' || k === 'dark' ? !st[k] : st[k] === false;
     Store.save(); App.refresh();
     if (k === 'vibrate' && st.vibrate) U.buzz(40);
   };

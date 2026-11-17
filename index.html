@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffd400" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffd400" id="theme-color">
+  <script>/* pick the theme before first paint: Wayfinding unless Darkroom is switched on in Profile */
+    try { if ((JSON.parse(localStorage.getItem('hifi.v1')) || {}).settings.dark) { document.documentElement.classList.add('dark'); document.getElementById('theme-color').content = '#0b0b0b'; } } catch (e) {}</script>
   <meta name="description" content="Solstice — move, nourish, sleep and drink less, in rhythm with your day.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">

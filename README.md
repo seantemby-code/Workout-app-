@@ -4,9 +4,9 @@
 
 A simple, gamified daily checklist for four goals: **move more, sleep better, eat well and drink less.**
 
-**Design principles:** one main action per screen, plain language, big tap targets, automatic light/dark mode, and colour used only to tell the four goals apart. Logging happens in quick bottom sheets so you never lose your place. Points and badges show up as small, non-blocking messages.
+**Design principles:** one main action per screen, plain language, big tap targets, and colour used only to tell the four goals apart. Logging happens in quick bottom sheets so you never lose your place. Points and badges show up as small, non-blocking messages.
 
-**Two themes, picked by your phone's light/dark setting.** Both avoid gradients, rounded cards, pastel icon tiles and mascots: flat colour, square corners, type doing the work.
+**Two themes.** Wayfinding is always on; switch to Darkroom in Profile → Settings → Dark theme. The phone's own light/dark setting doesn't change it. Both avoid gradients, rounded cards, pastel icon tiles and mascots: flat colour, square corners, type doing the work.
 - **Wayfinding (light):** transit-signage look. White, black and signal yellow, Overpass type. Today is a line with five stops; each stop fills in when it is done. Way home is a blue sign with your finish time.
 - **Darkroom (dark):** near-black with one orange-red accent, Sofia Sans Condensed capitals. A large number shows how many things are left today; streak days are small squares.
 - finished stops **pop in** with a brief highlight on the row

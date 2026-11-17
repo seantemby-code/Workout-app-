@@ -19,11 +19,17 @@ const App = {
     const tab = { routine: 'train', library: 'train', me: 'home', sleep: 'progress', fuel: 'progress', sip: 'progress', move: 'progress', mood: 'progress', review: 'home', wayhome: 'home' }[view] || view;
     document.querySelectorAll('#tabbar a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
     document.body.classList.toggle('no-motion', Store.state.settings.motion === false);
+    App.applyTheme();
     fn.mount && fn.mount(...args);
     if (scrollTop) window.scrollTo(0, 0);
     Player.renderMini();
   },
   refresh() { App.render(false); },
+  applyTheme() {
+    const dark = !!Store.state.settings.dark;
+    document.documentElement.classList.toggle('dark', dark);
+    const m = document.getElementById('theme-color'); if (m) m.content = dark ? '#0b0b0b' : '#ffd400';
+  },
   commit() { Game.evaluate(); Store.save(); App.refresh(); },
   go(path) { if (location.hash === '#/' + path) App.render(); else location.hash = '#/' + path; },
   findRoutine(id) {

@@ -1,5 +1,5 @@
 /* Offline cache — bump VERSION when you change files */
-const VERSION = 'hifi-v13';
+const VERSION = 'hifi-v14';
 const META = 'hifi-meta'; // reminder schedule mirrored by the page
 const ASSETS = ['./', 'index.html', 'css/styles.css', 'js/utils.js', 'js/data.js', 'js/art.js', 'js/store.js', 'js/ui.js', 'js/game.js', 'js/app.js', 'js/train.js', 'js/player.js', 'js/home.js', 'js/wellness.js', 'js/week.js', 'js/wayhome.js', 'js/reminders.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
