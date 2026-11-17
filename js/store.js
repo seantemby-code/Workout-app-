@@ -14,6 +14,7 @@ const Store = (() => {
     thoughts: {},   // permission thoughts: id -> {text?, reply, count, last}
     lapses: [],     // day-after plans: {day, date, why[], thought, change, plan} or {day, skipped}
     dryPlanDates: [], // one-off planned alcohol-free dates
+    rewards: { items: [], claims: [], spent: 0 }, // items {id, name, cost, price, goal}; points to spend = profile.xp - spent
     plans: [],      // if-then plans {id, when, then}
     drinkWhy: {},   // date -> [trigger ids]
     delayUntil: 0,  // ts: "wait 20 minutes" craving timer

@@ -87,6 +87,8 @@ const Game = (() => {
     { id: 'answers3', name: 'Talked back ×3', desc: 'Write answers to 3 craving thoughts', c: 'var(--drink)', icon: 'edit', test: () => Object.values(Store.state.thoughts || {}).filter(t => t.reply).length >= 3 },
     { id: 'fade5', name: 'Watched it fade', desc: 'Rate 5 cravings getting weaker', c: 'var(--water)', icon: 'wave', test: () => (Store.state.urges || []).filter(u => u.before && u.after && u.after < u.before).length >= 5 },
     { id: 'bounce', name: 'Bounced back', desc: 'Make a plan the day after a hard day', c: 'var(--good)', icon: 'check', test: () => (Store.state.lapses || []).some(l => l.change) },
+    { id: 'treat1', name: 'First treat', desc: 'Claim your first reward', c: 'var(--warn)', icon: 'star', test: () => ((Store.state.rewards || {}).claims || []).length >= 1 },
+    { id: 'treatbig', name: 'Big treat', desc: 'Claim a reward of 1,000+ points', c: 'var(--warn)', icon: 'trophy', test: () => ((Store.state.rewards || {}).claims || []).some(c => c.cost >= 1000) },
     { id: 'home1', name: 'Home without stopping', desc: 'Your first trip home without stopping', c: 'var(--move)', icon: 'train', test: () => (S().trips || []).some(t => t.ok) },
     { id: 'home10', name: 'Way home ×10', desc: '10 trips home without stopping', c: 'var(--move)', icon: 'trophy', test: () => (S().trips || []).filter(t => t.ok).length >= 10 },
     { id: 'lvl5', name: 'Level 5', desc: 'Reach level 5', c: 'var(--warn)', icon: 'star', test: () => level().level >= 5 },

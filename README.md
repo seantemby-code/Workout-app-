@@ -66,6 +66,13 @@ For walking or public transport home, when the urge to stop at the bottle shop i
 - **Answer the permission thought (CBT):** pick the thought that is "allowing" the drink (e.g. "I've earned it") and write your answer once. The app shows it to you next time, and on the bottle-shop screen. Edit them in Alcohol → Your answers.
 - **The day after a hard day:** after a day over your daily max (or a planned alcohol-free day with drinks), Today offers a 1-minute plan: what happened, one thing to change, and today's plan. One day doesn't undo your progress.
 
+### Rewards (turn points into real treats)
+- **Points to spend:** every point you earn can be spent on rewards you choose. Spending never lowers your level.
+- **Sizes that match real effort:** Small (150, about 1 good day), Medium (750, about a week), Big (3,000, about a month). Each reward shows how many days away it is at your recent pace.
+- **Saving for:** pin one reward and it shows on Today with a progress bar, then "You can claim" when you have enough.
+- **Optional price:** add what a reward costs, and it tells you when your money saved on drinks would cover it.
+- Claimed rewards are kept as a list of treats you've had. Rewards that look like alcohol get a gentle check first.
+
 ### Made to fit you (sensory, routine and body-signal settings)
 - **Separate switches** in Profile for vibration, sounds and animations (defaults: vibration on, sounds off, animations on).
 - **Friendly but clear wording:** greetings say what's left today, streak messages are plain facts, and there are no idioms or sayings.
@@ -102,6 +109,7 @@ js/home.js          Today checklist + Profile
 js/wellness.js      Progress + Sleep, Eating, Alcohol pages and quick-log sheets
 js/week.js          Movement, Mood and Weekly review pages
 js/wayhome.js       Way home: the trip from work
+js/rewards.js       rewards: spend points on real treats
 js/coping.js        craving tools: urge rating, body check, thought answers, day-after plan
 js/reminders.js     reminder scheduler, notifications, .ics export
 sw.js               offline cache
