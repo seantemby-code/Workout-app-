@@ -432,3 +432,15 @@ html.dark #tabbar a.on::before { content: ''; width: 8px; height: 8px; backgroun
 .opt .t { font-weight: 700; font-size: 16px; display: block; }
 .opt .s { font-size: 14px; color: var(--muted); display: block; margin-top: 1px; }
 .opt .mins { font-size: 13px; color: var(--muted); white-space: nowrap; font-weight: 700; }
+
+/* ---------- Rewards ---------- */
+.reward-line { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border: var(--bw) solid var(--bc); }
+.reward-line b { display: block; font-family: var(--round); font-weight: var(--head-weight); text-transform: var(--head-case); font-size: 16px; }
+.reward-line span span, .reward-line .grow > span { display: block; font-size: 14px; color: var(--muted); }
+.reward-line.ready { background: var(--signal); color: var(--on-signal); border-color: var(--signal); }
+.reward-line.ready .grow > span { color: inherit; }
+.rbar { display: block; height: 8px; margin-top: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+.rbar > i { display: block; height: 100%; background: var(--text); }
+.rbar.big { height: 12px; margin-top: 12px; }
+.pin { flex: none; min-width: 74px; min-height: 36px; padding: 0 8px; border: var(--bw) solid var(--bc); font-size: 13px; font-weight: 700; color: var(--text); }
+.pin.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
