@@ -6,10 +6,9 @@ A simple, gamified daily checklist for four goals: **move more, sleep better, ea
 
 **Design principles:** one main action per screen, plain language, big tap targets, and colour used only to tell the four goals apart. Logging happens in quick bottom sheets so you never lose your place. Points and badges show up as small, non-blocking messages.
 
-**Two themes.** Wayfinding is always on; switch to Darkroom in Profile → Settings → Dark theme. The phone's own light/dark setting doesn't change it. Both avoid gradients, rounded cards, pastel icon tiles and mascots: flat colour, square corners, type doing the work.
-- **Wayfinding (light):** transit-signage look. White, black and signal yellow, Overpass type. Today is a line with five stops; each stop fills in when it is done. Way home is a blue sign with your finish time.
-- **Darkroom (dark):** near-black with one orange-red accent, Sofia Sans Condensed capitals. A large number shows how many things are left today; streak days are small squares.
-- finished stops **pop in** with a brief highlight on the row
+**Lamplight.** One dark theme: cool charcoal, off-white text and one soft blue accent, set in Albert Sans (bundled in `fonts/`, SIL Open Font License).
+- a **slow blue glow** sits behind the top of every screen. On Today it gets brighter with each thing you finish. It pauses when out of sight, and holds still if the phone is set to reduce motion or Animations is off in Profile
+- finished items **light up** with a brief highlight on the row
 - a once-a-day **"Perfect day"** moment when all five are done
 - **greetings** that change through the day, and **kind streak messages** ("Streaks bend, they don't break")
 
@@ -136,6 +135,7 @@ js/week.js          Movement, Mood and Weekly review pages
 js/wayhome.js       Way home: the trip from work
 js/evenings.js      Evening cards, your people, safety check, evidence page
 js/ready.js         Getting ready, step-down plan, summary for a doctor
+js/glow.js          the moving glow behind each screen
 js/photos.js        one nice thing a day (images in IndexedDB)
 js/mornings.js      weekend mornings
 js/tonight.js       tonight's number and the evening hello

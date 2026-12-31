@@ -46,7 +46,7 @@
     const week = U.weekDays(), wk = trips().filter(x => week.includes(x.date));
     const sv = q.savings();
     const step = (done, title, body, control) => `<div class="item" style="align-items:flex-start">
-        <span class="check-done" style="opacity:${done ? 1 : .25};margin-top:4px" aria-hidden="true">${Art.sunCheck()}</span>
+        <span class="check-done" style="margin-top:4px" aria-hidden="true">${Art.sunCheck(!!done)}</span>
         <span class="grow"><span class="t" style="display:block">${title}</span><span class="s" style="display:block;white-space:normal">${body}</span>${control ? `<span style="display:block;margin-top:8px">${control}</span>` : ''}</span></div>`;
     const tick = (k, label) => `<button class="btn sm ${d[k] ? 'secondary' : ''}" data-act="wayTick" data-k="${k}" aria-pressed="${!!d[k]}">${d[k] ? 'Done' : label}</button>`;
     if (!c.setup) return `

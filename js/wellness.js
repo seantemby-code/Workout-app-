@@ -54,10 +54,10 @@
     </a>
 
     <a class="card pcard" href="#/mood">
-      ${head(I.heart, 'var(--rose)', 'Mood')}
+      ${head(I.heart, 'var(--move)', 'Mood')}
       <div class="big">${moods.length ? U.avg(moods).toFixed(1) : '–'}<small>average out of 5</small></div>
       <div class="note">${moods.length ? `${plural(moods.length, 'check-in')} this week` : 'Check in to see how mood links to sleep, movement and drinks'}</div>
-      ${UI.chart(days.map(d => ({ key: d, v: (s.moods[d] || {}).mood || 0 })), { color: 'var(--rose)', height: 80, max: 5 })}
+      ${UI.chart(days.map(d => ({ key: d, v: (s.moods[d] || {}).mood || 0 })), { color: 'var(--move)', height: 80, max: 5 })}
     </a>
 
     ${hist.length ? `<section class="sec"><h2 style="margin-bottom:10px">Recent workouts</h2><div class="list">

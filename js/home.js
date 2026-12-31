@@ -82,22 +82,21 @@
     const todo = quests.filter(x => !x.done);
     const resetDone = (s.resets || []).some(x => x.date === t && x.kind.indexOf('overload') !== 0);
     const focus = App.weekFocus();
-    const best = q.bestXpStreak(), sqN = Math.min(10, Math.max(best, st.count, 1));
+    const best = q.bestXpStreak();
     const setback = setbackLine(st, quests);
     const wh = App.wayHome, whDone = wh && wh.doneToday(), whDue = wh && wh.due();
     prevDone = new Set(quests.filter(x => x.done).map(x => x.id));
 
     return `
     <header class="t-head">
-      <div class="t-top"><span class="brand">SOLSTICE</span><a class="avatar" href="#/me" aria-label="Profile and settings">${initial()}</a></div>
+      <div class="t-top"><span class="brand">Solstice</span><a class="avatar" href="#/me" aria-label="Profile and settings">${initial()}</a></div>
       <div class="t-date">${U.esc(dateStr)}</div>
       ${perfect
-        ? `<div class="t-count"><h1 style="max-width:none">All ${total} done</h1></div>`
-        : `<div class="t-count"><span class="n" aria-hidden="true">${left}</span><h1><span class="sr">${left} </span><span class="only-light">${left === 1 ? 'stop' : 'stops'} left</span><span class="only-dark">Left today</span></h1></div>`}
+        ? `<div class="t-count"><h1>All done</h1></div>`
+        : `<div class="t-count"><span class="n" aria-hidden="true">${left}</span><h1><span class="sr">${left} </span>left today</h1></div>`}
       <div class="t-sub">${greeting(h)}. ${perfect ? 'Everything on today\'s list is done. Well done!' : left === total ? 'Start with any one.' : `Left: ${joinList(todo.map(x => SHORT[x.id] || x.label.toLowerCase()))}.`}</div>
     </header>
     <div class="t-strip">
-      <span class="sq" role="img" aria-label="${st.count}-day streak, best ${best}">${Array.from({ length: sqN }, (_, i) => `<i class="${i < Math.min(st.count, sqN) ? 'on' : ''}"></i>`).join('')}</span>
       <span>${streakLine(st)}</span>
       <span>Level ${lv.level}</span>
     </div>
@@ -234,8 +233,7 @@
         <button class="item compact" data-act="reminders"><span class="grow"><span class="t" style="display:block">Reminders</span><span class="s" style="display:block">${st.remindersOn ? `${Reminders.DEFS.filter(d => Reminders.cfg(d.id).on).length} on` : 'Off'}</span></span>${I.right.replace('<svg', '<svg class="chev"')}</button>
         <div class="item compact"><span class="grow"><span class="t" style="display:block">Vibration</span><span class="s" style="display:block">Gentle buzz for timers and reminders</span></span><button class="switch ${st.vibrate !== false ? 'on' : ''}" data-act="toggleSetting" data-k="vibrate" role="switch" aria-checked="${st.vibrate !== false}" aria-label="Vibration"></button></div>
         <div class="item compact"><span class="grow"><span class="t" style="display:block">Sounds</span><span class="s" style="display:block">Beeps and chimes</span></span><button class="switch ${st.sound ? 'on' : ''}" data-act="toggleSetting" data-k="sound" role="switch" aria-checked="${!!st.sound}" aria-label="Sounds"></button></div>
-        <div class="item compact"><span class="grow"><span class="t" style="display:block">Dark theme</span><span class="s" style="display:block">${st.dark ? 'On: Darkroom, black with orange' : 'Off: Wayfinding, white with yellow'}</span></span><button class="switch ${st.dark ? 'on' : ''}" data-act="toggleSetting" data-k="dark" role="switch" aria-checked="${!!st.dark}" aria-label="Dark theme"></button></div>
-        <div class="item compact"><span class="grow"><span class="t" style="display:block">Animations</span><span class="s" style="display:block">Popping ticks and small movements</span></span><button class="switch ${st.motion !== false ? 'on' : ''}" data-act="toggleSetting" data-k="motion" role="switch" aria-checked="${st.motion !== false}" aria-label="Animations"></button></div>
+        <div class="item compact"><span class="grow"><span class="t" style="display:block">Animations</span><span class="s" style="display:block">The moving glow, popping ticks and small movements</span></span><button class="switch ${st.motion !== false ? 'on' : ''}" data-act="toggleSetting" data-k="motion" role="switch" aria-checked="${st.motion !== false}" aria-label="Animations"></button></div>
       </div>
     </section>
 
@@ -279,7 +277,7 @@
   App.act.toggleSound = () => { S().settings.sound = !S().settings.sound; Store.save(); App.refresh(); };
   App.act.toggleSetting = el => {
     const k = el.dataset.k, st = S().settings;
-    st[k] = k === 'sound' || k === 'dark' ? !st[k] : st[k] === false;
+    st[k] = k === 'sound' ? !st[k] : st[k] === false;
     Store.save(); App.refresh();
     if (k === 'vibrate' && st.vibrate) U.buzz(40);
   };

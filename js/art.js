@@ -66,9 +66,10 @@ const Art = (() => {
   }
   function glyph(cat, sm = false) { return badge(I.cat[cat] || I.cat.core, 'var(--move)', false, sm); }
   function medal(color, glyph) { return `<div class="medal" style="--c:${color}">${glyph}</div>`; }
-  /* finished-item tick: flat, in the theme's ink colour */
-  function sunCheck() {
-    return `<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" style="fill:var(--text)"/><path d="m10.5 17.5 4.5 4.5 8.5-9" fill="none" style="stroke:var(--bg)" stroke-width="3.4"/></svg>`;
+  /* finished-item tick: flat, in the accent colour. Not done = an empty ring */
+  function sunCheck(done = true) {
+    if (!done) return '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" style="stroke:var(--muted)" stroke-width="1.8"/></svg>';
+    return `<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" style="fill:var(--primary)"/><path d="m10.5 17.5 4.5 4.5 8.5-9" fill="none" style="stroke:var(--on-primary)" stroke-width="3"/></svg>`;
   }
   /* the sun companion: sleepy, calm, happy, beaming, cool */
   function buddy(mood) {

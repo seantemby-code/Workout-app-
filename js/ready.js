@@ -61,12 +61,12 @@
   App.views.ready = () => {
     if (S().mode === 'plan') return planPage();
     if (S().mode !== 'ready') return `<a class="back" href="#/sip">${I.back} Alcohol</a><h1 style="margin:4px 0 8px">Getting ready</h1>
-      <p class="muted">For seeing a doctor before you cut down. It pauses your drink limits and alcohol-free goals, and gives points for logging and trying evening cards. When you have a plan, you enter it and your weekly max steps down.</p>
+      <p class="muted">A gentle start before you cut down. It pauses your drink limits and alcohol-free goals, and gives points for logging and trying evening cards. Then you set a plan at your own pace, and your weekly max steps down.</p>
       <button class="btn block" style="margin-top:18px" data-act="rdStart">Turn on Getting ready</button>`;
     return `<a class="back" href="#/sip">${I.back} Alcohol</a>
     <h1 style="margin:4px 0 4px">Getting ready</h1>
     <p class="muted">No limits yet. Log what's normal, then step down slowly when you're ready.</p>
-    <section class="sec"><div class="list">${steps().map(x => `<button class="item" data-act="${x.act}"${x.to ? ` data-to="${x.to}"` : ''}><span class="check-done" style="opacity:${x.done ? 1 : .25}" role="img" aria-label="${x.done ? 'Done' : 'To do'}">${Art.sunCheck()}</span><span class="grow"><span class="t" style="display:block">${x.t}</span><span class="s" style="display:block">${x.s}</span></span>${chev()}</button>`).join('')}</div></section>
+    <section class="sec"><div class="list">${steps().map(x => `<button class="item" data-act="${x.act}"${x.to ? ` data-to="${x.to}"` : ''}><span class="check-done" role="img" aria-label="${x.done ? 'Done' : 'To do'}">${Art.sunCheck(!!x.done)}</span><span class="grow"><span class="t" style="display:block">${x.t}</span><span class="s" style="display:block">${x.s}</span></span>${chev()}</button>`).join('')}</div></section>
     <section class="sec"><button class="btn block" data-act="rdSelf">Plan my step-down</button></section>
     <section class="sec"><h2 style="margin-bottom:10px">Until then</h2>
       <div class="note-card">Don't stop suddenly. If you get shaky, sweaty or sick after drinking less, get medical advice that day.</div>${App.evenings.helpLinks()}</section>
