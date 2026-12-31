@@ -58,7 +58,7 @@
     <h1 style="margin:4px 0 4px">Food and supplements</h1>
     <p class="muted">Food helps more than pills here. Nothing on this page makes it safe to stop suddenly.</p>
     <section class="sec"><div class="sec-head"><h2>Tonight's plate</h2><span class="small muted">+5 XP each</span></div>
-      <div class="list">${PLATE.map(x => `<button class="item" data-act="plate" data-k="${x.id}" aria-pressed="${!!p[x.id]}"><span class="check-done" style="opacity:${p[x.id] ? 1 : .25}" aria-hidden="true">${Art.sunCheck()}</span><span class="grow"><span class="t" style="display:block">${x.t}</span><span class="s" style="display:block">${x.s}</span></span></button>`).join('')}</div>
+      <div class="list">${PLATE.map(x => `<button class="item" data-act="plate" data-k="${x.id}" aria-pressed="${!!p[x.id]}"><span class="check-done" aria-hidden="true">${Art.sunCheck(!!p[x.id])}</span><span class="grow"><span class="t" style="display:block">${x.t}</span><span class="s" style="display:block">${x.s}</span></span></button>`).join('')}</div>
       <div class="note-card" style="margin-top:10px">${c ? `Dinner first: ${f1(U.avg(c.yes))} drinks on average. Other nights: ${f1(U.avg(c.no))}. That's a pattern, not proof.` : 'Tick these and log your drinks. After a few of each, you\'ll see whether dinner first changes your evenings.'}</div></section>
     <section class="sec"><h2 style="margin-bottom:10px">Food that helps</h2><div class="card">${FOOD.map(([t, d]) => row('', t, d)).join('')}</div>
       <p class="fine" style="margin-top:8px">The dinner advice is backed by studies of blood alcohol. The rest is practical, not proven to cut drinking.</p></section>

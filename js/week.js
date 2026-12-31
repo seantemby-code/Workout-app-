@@ -85,7 +85,7 @@
     let mood = cur.mood || 0, stress = cur.stress || 0;
     const body = UI.sheet(`<h2>How are you feeling?</h2><p class="muted">Two taps, plus a note if you want one. Over time you'll see what lifts your mood, and what leads to a drink.</p>
       <div class="label">Mood</div>
-      <div class="rating" id="md-mood" style="--c:var(--rose)">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}" class="${i === mood ? 'on' : ''}" aria-pressed="${i === mood}">${MOODS[i]}</button>`).join('')}</div>
+      <div class="rating" id="md-mood" style="--c:var(--move)">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}" class="${i === mood ? 'on' : ''}" aria-pressed="${i === mood}">${MOODS[i]}</button>`).join('')}</div>
       <div class="label">Stress</div>
       <div class="rating" id="md-stress" style="--c:var(--sleep)">${[1, 2, 3, 4].map(i => `<button data-v="${i}" class="${i === stress ? 'on' : ''}" aria-pressed="${i === stress}">${STRESS[i]}</button>`).join('')}</div>
       <label class="field" style="margin-top:16px"><span>Note (optional)</span><textarea class="input" id="md-note" rows="3" maxlength="280" placeholder="Anything behind today's mood or stress? For example: deadline at work, slept badly." style="padding:10px 12px;min-height:84px;resize:vertical">${U.esc(cur.note || '')}</textarea></label>
@@ -131,7 +131,7 @@
     <section class="sec">
       <h2 style="margin-bottom:10px">Last 7 days</h2>
       <div class="card">
-        ${UI.chart(days.map(d => ({ key: d, v: m(d) || 0, text: m(d) ? MOODS[m(d)][0] : undefined })), { color: 'var(--rose)', max: 5, height: 90 })}
+        ${UI.chart(days.map(d => ({ key: d, v: m(d) || 0, text: m(d) ? MOODS[m(d)][0] : undefined })), { color: 'var(--move)', max: 5, height: 90 })}
         <div class="divider"></div>
         <div class="inline-stats"><div><b>${avg1(recent)}</b><span>Mood /5</span></div><div><b>${avg1(recentS)}</b><span>Stress /4</span></div></div>
       </div>
