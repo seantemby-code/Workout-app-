@@ -31,7 +31,7 @@ python3 -m http.server 8000
 | **Workout player** | One exercise at a time: a big rep count or timer, one main button, and small Back/Skip links. Rest periods count down automatically, and targets go up a little as you improve |
 | **Progress** | One card per goal with a 7-day chart. Each card opens a detail page: **Movement** (weekly active minutes and strength days, activity log), **Sleep** (wake-time schedule, chart, history), **Eating** (fruit & veg, meals), **Alcohol** (see below) and **Mood** (chart, links between mood, movement, stress and drinks) |
 | **Profile** (tap your initial) | Stats, badges, goals, reminders, sounds, backup/restore |
-| **Reminders** | 10 optional reminders, each with its own time and days. They skip anything you've already done |
+| **Reminders** | 12 optional reminders, each with its own time and days. They skip anything you've already done |
 
 ### Alcohol tools
 Built on approaches with good evidence for cutting back on habitual drinking:
@@ -61,7 +61,7 @@ For walking or public transport home, when the urge to stop at the bottle shop i
 - A weekday reminder at your leaving time, and a Way home row on Today around then.
 
 ### Evening cards (for drinking alone when lonely, bored or out of habit)
-- **Deal me three:** say what's pulling you (lonely, habit, bored), get three small things to try, and pick one. 24 cards to collect.
+- **Deal me three:** say what's pulling you (lonely, habit, bored), get three small things to try, and pick one. 34 cards, plus 6 bonus cards unlocked by weekly challenges.
 - **Guess, then rate:** guess how good it will be from 1 to 10, then score how it really went. The page compares the two and shows what works for you. Cards averaging 7+ come up more.
 - **Your people:** save a few people to text or call in one tap, with a friendly opener ready.
 - **Points for trying,** whether or not you also drank.
@@ -78,6 +78,12 @@ For walking or public transport home, when the urge to stop at the bottle shop i
 ### Food and supplements
 - **Tonight's plate:** three small food habits, and a comparison of your drinks on dinner-first nights and other nights.
 - **Supplements, honestly:** what has support (vitamin B1), what isn't proven, and what is risky with alcohol.
+
+### Nice things, weekend mornings and evenings home
+- **One nice thing a day:** a photo and a short caption, with a gallery and "Show me a good one". Photos are resized, lose their location data, stay on the phone and are included in backups.
+- **Weekend mornings:** pick something worth getting up for the night before, then four tiny steps from bed. No penalty for a slow morning.
+- **Hello:** an evening check-in that leads to a card, a photo, a person or, on a very dark day, crisis support.
+- **Tonight's number:** in Getting ready or a step-down plan, Way home rewards buying what you planned instead of not stopping at all.
 
 ### Craving and hard-day tools (CBT and relapse prevention)
 - **Rate the urge (urge surfing):** rate a craving from 1 to 10 at the start and again at the end. The Alcohol page shows your own average drop, e.g. "from 7 to 2.5 in about 12 minutes".
@@ -130,6 +136,9 @@ js/week.js          Movement, Mood and Weekly review pages
 js/wayhome.js       Way home: the trip from work
 js/evenings.js      Evening cards, your people, safety check, evidence page
 js/ready.js         Getting ready, step-down plan, summary for a doctor
+js/photos.js        one nice thing a day (images in IndexedDB)
+js/mornings.js      weekend mornings
+js/tonight.js       tonight's number and the evening hello
 js/nourish.js       food habits and supplement facts
 js/rewards.js       rewards: spend points on real treats
 js/coping.js        craving tools: urge rating, body check, thought answers, day-after plan

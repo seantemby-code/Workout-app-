@@ -19,6 +19,10 @@ const Store = (() => {
     mode: 'normal', // normal | ready | plan, see js/ready.js
     ready: {},      // {perDay, days, last, felt, booked}
     gpPlan: null,   // {start, from, to, step, every, dayMax, dry, holds: [weekStart]}; self-paced plans have pct instead of step
+    nice: {},       // date -> {c: caption, img, ts}; images are in IndexedDB (js/photos.js)
+    mornings: {},   // date -> {pick, by, steps: {feet, light, water, out}, up}
+    tonight: {},    // date -> number of drinks decided before the shop
+    hello: {},      // date -> good | okay | flat | rough | dark
     plate: {},      // date -> {snack, dinner, water}: food habits
     dryFelt: {},    // date -> fine | bad | unsure: how the body felt on a day without a drink
     safety: null,   // {date, risk, cleared, answers} from the "is it safe to cut down?" check

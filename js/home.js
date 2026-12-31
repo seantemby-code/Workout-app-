@@ -105,6 +105,7 @@
     ${App.coping ? App.coping.lapseCard() : ''}
     ${App.coping && App.coping.todayChange() ? `<section class="sec"><div class="note-card"><b>Today's change</b>${U.esc(App.coping.todayChange())}</div></section>` : ''}
 
+    ${App.mornings.card()}
     <div class="stops" aria-label="Today's list">
       ${stop(1, '#/move', 'Move', App.moveSummary(mw), Q.move.done,
         Q.move.done ? doneTag : '<button class="btn sm" data-act="logMove">Log</button>', just('move'))}
@@ -126,7 +127,8 @@
     ${App.rewards ? App.rewards.todayLine() : ''}
 
     ${App.ready.card()}
-    ${App.evenings.today()}
+    ${App.hello.due() ? App.hello.card() : App.evenings.today()}
+    ${App.nice.today()}
     ${App.reviewDue() ? `<section class="sec"><a class="card row" href="#/review" style="gap:12px"><span class="grow"><span style="display:block;font-weight:700">Your week in review</span><span class="small muted" style="display:block">2 minutes: see your wins and plan next week. +30 XP</span></span>${chev()}</a></section>` : ''}
     ${focus ? `<section class="sec"><div class="note-card"><b>This week's focus</b>${U.esc(focus)}</div></section>` : ''}
 
@@ -147,6 +149,7 @@
         ${wh && !(whDue && !whDone) ? `<a class="item compact" href="#/wayhome"><span class="grow"><span class="t" style="display:block">Way home</span><span class="s" style="display:block">${whDone ? 'Logged for today' : 'Your plan for the trip home from work'}</span></span>${whDone ? check() : chev()}</a>` : ''}
         ${h >= 16 ? `<div class="item compact"><span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">${resetDone ? 'Done today. Well done.' : '10 minutes to unwind instead of a drink'}</span></span>${resetDone ? check() : '<button class="btn sm secondary" data-act="reset">Start</button>'}</div>` : ''}
         ${App.nourish.link()}
+        ${App.mornings.row()}
         <button class="item compact" data-act="overload"><span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${chev()}</button>
         <button class="item compact" data-act="urge"><span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Rate it, check your body, answer the thought</span></span>${chev()}</button>
       </div>
@@ -264,7 +267,11 @@
         const data = JSON.parse(await f.files[0].text());
         if (!data || typeof data !== 'object' || !data.profile) throw new Error('bad');
         if (!confirm('Replace all current data with this backup?')) return;
-        Store.replace(data); UI.toast('Backup restored'); App.refresh();
+        const pics = data.photoData; delete data.photoData;
+        Store.replace(data);
+        let ok = true;
+        if (Array.isArray(pics)) { try { await Photos.restore(pics); } catch (e) { ok = false; } }
+        UI.toast(ok ? 'Backup restored' : 'Backup restored, but not the photos'); App.refresh();
       } catch (e) { alert('That file doesn\'t look like a Solstice backup.'); }
     };
   };
@@ -276,14 +283,17 @@
     Store.save(); App.refresh();
     if (k === 'vibrate' && st.vibrate) U.buzz(40);
   };
-  App.act.export = () => {
-    const blob = new Blob([JSON.stringify(S(), null, 2)], { type: 'application/json' });
+  App.act.export = async () => {
+    let photoData = [];
+    try { photoData = await Photos.all(); } catch (e) { if (Object.values(S().nice || {}).some(n => n.img)) UI.toast('Photos couldn\'t be included'); }
+    const blob = new Blob([JSON.stringify({ ...S(), photoData })], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `solstice-backup-${U.today()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  App.act.resetAll = () => {
-    if (!confirm('Erase all workouts, logs, points and badges? This can\'t be undone.')) return;
+  App.act.resetAll = async () => {
+    if (!confirm('Erase all workouts, logs, photos, points and badges? This can\'t be undone.')) return;
+    try { await Photos.clear(); } catch (e) { return UI.toast('Couldn\'t erase the photos. Nothing was erased, try again.'); }
     Store.reset(); location.hash = '#/home'; location.reload();
   };
 })();

@@ -41,7 +41,7 @@
 
   /* ---------- the page ---------- */
   App.views.wayhome = () => {
-    const c = cfg(), d = draft(), t = todayTrip();
+    const c = cfg(), d = draft(), t = todayTrip(), pace = App.tonight.on();
     const safe = trips().filter(x => x.ok).length;
     const week = U.weekDays(), wk = trips().filter(x => week.includes(x.date));
     const sv = q.savings();
@@ -52,20 +52,20 @@
     if (!c.setup) return `
       <a class="back" href="#/home">${I.back} Today</a>
       <h1 style="margin:4px 0 8px">Way home</h1>
-      <p class="muted">A plan for the trip from work, when the urge to stop at the bottle shop is strongest. It takes 2 minutes to set up.</p>
+      <p class="muted">${pace ? 'A plan for the trip from work: decide tonight\'s number before the shop, and buy only that.' : 'A plan for the trip from work, when the urge to stop at the bottle shop is strongest.'} It takes 2 minutes to set up.</p>
       <button class="btn block" style="margin-top:18px" data-act="waySetup">Set up Way home</button>`;
     return `
     <a class="back" href="#/home">${I.back} Today</a>
     <header class="page-head" style="margin-top:0">
-      <div><h1>Way home</h1><div class="muted" style="margin-top:2px">${safe} trip${safe === 1 ? '' : 's'} home without stopping · ${wk.filter(x => x.ok).length} this week</div></div>
+      <div><h1>Way home</h1><div class="muted" style="margin-top:2px">${safe} trip${safe === 1 ? '' : 's'} ${pace ? 'to plan' : 'home without stopping'} · ${wk.filter(x => x.ok).length} this week</div></div>
       <button class="icon-btn" data-act="waySetup" aria-label="Edit Way home settings">${I.edit}</button>
     </header>
 
-    ${t ? `<div class="card" style="margin-bottom:16px"><div class="row"><span class="check-done">${Art.sunCheck()}</span><span class="grow"><b>${t.ok ? 'You got home without stopping today.' : 'Today is logged.'}</b><span class="small muted" style="display:block">${t.ok ? 'Well done. That counts.' : 'Thanks for being honest. Tomorrow\'s plan is below.'}</span></span></div></div>` : ''}
+    ${t ? `<div class="card" style="margin-bottom:16px"><div class="row"><span class="check-done">${Art.sunCheck()}</span><span class="grow"><b>${t.ok ? (t.pace ? 'You stuck to tonight\'s number.' : 'You got home without stopping today.') : 'Today is logged.'}</b><span class="small muted" style="display:block">${t.ok ? 'Well done. That counts.' : 'Thanks for being honest. Tomorrow\'s plan is below.'}</span></span></div></div>` : ''}
 
     ${App.coping && App.coping.todayChange() ? `<div class="note-card" style="margin-bottom:12px"><b>Today's change</b>${U.esc(App.coping.todayChange())}</div>` : ''}
-    <button class="btn block" style="background:var(--hot);border-color:var(--hot);color:var(--on-hot);min-height:58px;font-size:18px" data-act="waySos">I'm near the bottle shop</button>
-    <p class="fine center" style="margin-top:6px">Tap this the moment the urge starts. It helps you walk past.</p>
+    ${pace ? `${t ? '' : App.tonight.block()}<button class="btn block" style="background:var(--hot);border-color:var(--hot);color:var(--on-hot);min-height:58px;font-size:18px" data-act="tnShop">I'm at the shop</button>` : `<button class="btn block" style="background:var(--hot);border-color:var(--hot);color:var(--on-hot);min-height:58px;font-size:18px" data-act="waySos">I'm near the bottle shop</button>
+    <p class="fine center" style="margin-top:6px">Tap this the moment the urge starts. It helps you walk past.</p>`}
 
     <section class="sec">
       <h2 style="margin-bottom:10px">Before you leave work</h2>
@@ -79,7 +79,7 @@
     <section class="sec">
       <h2 style="margin-bottom:10px">On the way</h2>
       <div class="list">
-        ${step(d.route, 'Take your route', c.route ? U.esc(c.route) : 'Choose a route that doesn\'t go past the shop.', tick('route', 'I\'m on my way'))}
+        ${pace ? '' : step(d.route, 'Take your route', c.route ? U.esc(c.route) : 'Choose a route that doesn\'t go past the shop.', tick('route', 'I\'m on my way'))}
         ${step(d.listened, 'Switch off from work', c.listen ? `Put on ${U.esc(c.listen)}. That's your signal that work is over.` : 'Put on music or a podcast. That\'s your signal that work is over.', `${tick('listened', 'It\'s on')} <button class="btn sm secondary" data-act="urgeBreathe">Breathe for 3 minutes</button>`)}
         ${step(!!d.win, 'One good thing from today', 'Optional. Something that went well, however small.', `<input class="input" id="way-win" maxlength="80" placeholder="e.g. Finished the report" value="${U.esc(d.win)}" aria-label="One good thing from today">`)}
       </div>
@@ -87,13 +87,13 @@
 
     <section class="sec">
       <h2 style="margin-bottom:10px">When you get home</h2>
-      ${t ? '' : `<button class="btn block" data-act="wayHome">I'm home. I didn't stop</button>
+      ${t ? '' : pace ? App.tonight.buttons() : `<button class="btn block" data-act="wayHome">I'm home. I didn't stop</button>
       <button class="link-btn" style="width:100%;margin-top:4px" data-act="wayStopped">I stopped at the shop</button>`}
       ${insight()}
     </section>
 
     <section class="sec">
-      <div class="note-card"><b>Why this works</b>Avoiding the shop takes away the cue. Eating first and having a plan for when you walk in the door make the craving weaker. Most cravings fade within 15 to 20 minutes, which is usually enough to get you home.${sv.money >= 1 ? ` So far you've saved ${U.money(sv.money)} on drinks.` : ''}</div>
+      <div class="note-card"><b>Why this works</b>${pace ? 'It\'s easier to choose an amount before the shop than after a drink or two, and you can\'t top up from a bottle you didn\'t buy. Eating first takes the edge off too.' : 'Avoiding the shop takes away the cue. Eating first and having a plan for when you walk in the door make the craving weaker. Most cravings fade within 15 to 20 minutes, which is usually enough to get you home.'}${sv.money >= 1 ? ` So far you've saved ${U.money(sv.money)} on drinks.` : ''}</div>
     </section>`;
   };
   App.views.wayhome.mount = () => {
@@ -111,7 +111,7 @@
     stops.forEach(t => { const d = DAYNAME[U.parse(t.date).getDay()]; byDay[d] = (byDay[d] || 0) + 1; (t.why || []).forEach(w => { byWhy[w] = (byWhy[w] || 0) + 1; }); });
     const day = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
     const why = Object.entries(byWhy).sort((a, b) => b[1] - a[1])[0];
-    return `<div class="note-card" style="margin-top:14px"><b>Your pattern</b>You've stopped ${stops.length} times. ${day[1] > 1 ? `It happens most on ${day[0]}s. ${q.dryOk() ? 'Consider planning that day as alcohol-free and taking' : 'Take'} extra care on the way home.` : ''} ${why ? `The most common reason was <strong>${why[0].toLowerCase()}</strong>.` : ''}</div>`;
+    return `<div class="note-card" style="margin-top:14px"><b>Your pattern</b>${stops.length} trips didn't go to plan. ${day[1] > 1 ? `It happens most on ${day[0]}s. ${q.dryOk() ? 'Consider planning that day as alcohol-free and taking' : 'Take'} extra care on the way home.` : ''} ${why ? `The most common reason was <strong>${why[0].toLowerCase()}</strong>.` : ''}</div>`;
   }
 
   /* ---------- setup ---------- */
@@ -120,9 +120,9 @@
     const body = UI.sheet(`<h2>Set up Way home</h2><p class="muted">You can change any of this later.</p>
       <div class="stack" style="margin-top:16px">
         <label class="field"><span>What time do you usually leave work?</span><input class="input" type="time" id="wh-finish" value="${c.finish}"></label>
-        <label class="field"><span>Your route that avoids the bottle shop</span><input class="input" id="wh-route" maxlength="100" value="${U.esc(c.route)}" placeholder="e.g. Use the north exit at Central, walk down King St"></label>
+        <label class="field"><span>A route that avoids the bottle shop (optional)</span><input class="input" id="wh-route" maxlength="100" value="${U.esc(c.route)}" placeholder="e.g. Use the north exit at Central, walk down King St"></label>
         <div class="chips">${ROUTE_IDEAS.map(r => `<button class="chip wrapchip" data-route="${U.esc(r)}">${r}</button>`).join('')}</div>
-        <label class="field"><span>Your reasons for not stopping (up to 3)</span>
+        <label class="field"><span>Your reasons (up to 3)</span>
           <input class="input" id="wh-r1" maxlength="80" value="${U.esc(c.reasons[0] || '')}" placeholder="e.g. Wake up with a clear head">
           <input class="input" id="wh-r2" maxlength="80" value="${U.esc(c.reasons[1] || '')}" placeholder="e.g. Sleep better">
           <input class="input" id="wh-r3" maxlength="80" value="${U.esc(c.reasons[2] || '')}" placeholder="e.g. Save money for a trip"></label>

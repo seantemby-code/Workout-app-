@@ -25,6 +25,7 @@
     ['Foods with vitamin B1', 'Heavy drinking runs B1 low. Find it in wholegrain bread, fortified cereal, Vegemite, pork, lentils, beans, nuts and seeds.'],
     ['Have the sweet thing', 'Sugar cravings are common when people drink less. Fruit, yoghurt, a hot chocolate or an ice block is a fine swap for now.'],
     ['Keep the glass, change what\'s in it', 'Soda water with citrus, kombucha, alcohol-free beer or iced tea. Check the label if you want zero: some kombucha has a little alcohol.'],
+    ['Milk kefir as a snack', 'Filling, with some protein. It isn\'t proven to cut drinking. Choose milk kefir: water kefir and home brews can contain more alcohol.'],
     ['Go easy on late coffee', 'Caffeine after lunch can make you jittery and wreck sleep, and both make a drink more tempting.']
   ];
   const SUPPS = [
@@ -42,6 +43,13 @@
     ['Phenibut, GHB or anything sold as "legal alcohol"', 'High risk of overdose and dependence.'],
     ['Extra paracetamol', 'Heavy drinking makes your liver more sensitive to it. Ask a pharmacist what\'s safe for you.']
   ];
+  const ANTIDEP = [
+    ['St John\'s wort, 5-HTP, tryptophan, SAMe', 'Often sold for mood. With many antidepressants they can cause a dangerous build-up of serotonin. Don\'t combine them.'],
+    ['Ibuprofen, aspirin, naproxen', 'With common antidepressants (SSRIs) they raise the risk of bleeding, and alcohol adds to it. Ask a pharmacist first.'],
+    ['Cough syrup with dextromethorphan', 'Can also clash. Ask before buying cold and flu medicines.'],
+    ['Grapefruit', 'Affects some medicines, including sertraline. Use orange or lime in drinks.'],
+    ['Your prescription itself', 'Keep taking it as prescribed. Don\'t skip doses to drink, or stop suddenly.']
+  ];
   const row = (tag, t, d, s, u) => `<div class="gp-sec"><div class="row between"><b>${t}</b>${tag ? `<span class="egrade">${tag}</span>` : ''}</div><p class="small">${d}</p>${u ? `<a class="small" style="color:var(--link);text-decoration:underline" href="${u}" target="_blank" rel="noopener">${s}</a>` : ''}</div>`;
 
   App.views.nourish = () => {
@@ -55,6 +63,7 @@
     <section class="sec"><h2 style="margin-bottom:10px">Food that helps</h2><div class="card">${FOOD.map(([t, d]) => row('', t, d)).join('')}</div>
       <p class="fine" style="margin-top:8px">The dinner advice is backed by studies of blood alcohol. The rest is practical, not proven to cut drinking.</p></section>
     <section class="sec"><h2 style="margin-bottom:10px">Supplements, honestly</h2><div class="card">${SUPPS.map(x => row(...x)).join('')}</div></section>
+    <section class="sec"><h2 style="margin-bottom:10px">If you take an antidepressant</h2><div class="card">${ANTIDEP.map(([t, d]) => row('', t, d)).join('')}</div></section>
     <section class="sec"><h2 style="margin-bottom:10px">Don't mix with alcohol</h2><div class="card">${AVOID.map(([t, d]) => row('', t, d)).join('')}</div>
       <p class="fine" style="margin-top:8px">Take other medicines, or pregnant? A pharmacist can check for clashes for free, no appointment.</p></section>`;
   };
