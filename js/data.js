@@ -94,7 +94,7 @@ const FUEL_TIPS = [
   'Cook a double batch at dinner, so tomorrow\'s lunch is ready.'
 ];
 const MOCKTAILS = [
-  { name: 'Palm Springs Spritz', how: 'Soda water, a splash of grapefruit, rosemary sprig, lots of ice.', a: '#f2c38a', b: '#e39aa8' },
+  { name: 'Palm Springs Spritz', how: 'Soda water, a splash of orange, rosemary sprig, lots of ice.', a: '#f2c38a', b: '#e39aa8' },
   { name: 'Teak Old Fashioned', how: 'Cold-brew black tea, a little maple syrup, orange peel, one big ice cube.', a: '#7a4d2e', b: '#f29c8a' },
   { name: 'Mint Condition', how: 'Muddled mint and lime, ginger beer, crushed ice.', a: '#a9c79a', b: '#8fc9c0' },
   { name: 'Sputnik Sour', how: 'Lemon, a little honey, aquafaba foam, soda top.', a: '#edeef2', b: '#f2c38a' },

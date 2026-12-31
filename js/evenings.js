@@ -13,36 +13,63 @@
   };
   /* ids are saved in people's data: don't rename them. people: true = offers your saved people */
   const CARDS = [
-    { id: 'l1', why: 'lonely', name: 'Two-line text', how: 'Text someone you haven\'t spoken to in a while. Two lines is plenty.', mins: 5, people: true },
-    { id: 'l2', why: 'lonely', name: 'Ten-minute call', how: 'Ring someone while you cook or tidy. Say up front you\'ve only got ten minutes.', mins: 10, people: true },
-    { id: 'l3', why: 'lonely', name: 'Be around people', how: 'Take a book to a café, library or food court. You don\'t have to talk to anyone.', mins: 45 },
-    { id: 'l4', why: 'lonely', name: 'Book a thing', how: 'Find one class, club, trivia night or volunteer shift this week and sign up now.', mins: 15 },
-    { id: 'l5', why: 'lonely', name: 'Same show, two couches', how: 'Ask someone to watch the same episode tonight, and message each other through it.', mins: 45, people: true },
-    { id: 'l6', why: 'lonely', name: 'Voice memo', how: 'Send someone a one-minute voice message about the best or silliest part of your day.', mins: 5, people: true },
-    { id: 'l7', why: 'lonely', name: 'Say hi to a dog', how: 'Walk where the dog walkers go. Say hello to at least one dog, and its human.', mins: 25 },
-    { id: 'l8', why: 'lonely', name: 'Find your lot', how: 'Join one online group for something you like, or Daybreak for others cutting down. Post one hello.', mins: 15 },
-    { id: 'h1', why: 'habit', name: 'Same glass, new drink', how: 'Keep the ritual: your best glass, ice, something fizzy, a slice of citrus. Sit where you usually sit.', mins: 10 },
-    { id: 'h2', why: 'habit', name: 'Swap seats', how: 'Spend the evening in a different spot. Move the lamp, the blanket and your phone charger there too.', mins: 10 },
-    { id: 'h3', why: 'habit', name: 'Dinner first', how: 'Eat a proper dinner now, before you decide anything about a drink.', mins: 30 },
-    { id: 'h4', why: 'habit', name: 'Work is over', how: 'Shower, comfy clothes, one song played loud. That is the new signal that the day is done.', mins: 15 },
-    { id: 'h5', why: 'habit', name: 'Out at drink o\'clock', how: 'Be out of the house at the time you\'d normally pour. Any walk or errand that isn\'t the bottle shop.', mins: 20 },
-    { id: 'h6', why: 'habit', name: 'Fancy tea', how: 'Make tea or hot chocolate as if a guest was coming. Nice cup, a plate, something small to eat.', mins: 15 },
-    { id: 'h7', why: 'habit', name: 'Make it awkward', how: 'Put any alcohol somewhere annoying: a high cupboard, the garage, a neighbour\'s place. Or tip it out.', mins: 5 },
-    { id: 'h8', why: 'habit', name: 'Early night', how: 'Fresh sheets or a clean pillowcase, phone in another room, and a book in bed.', mins: 30 },
-    { id: 'b1', why: 'bored', name: 'Mystery dinner', how: 'Cook something you\'ve never made, using at least one thing hiding in your cupboard.', mins: 45 },
-    { id: 'b2', why: 'bored', name: 'One-song dance', how: 'Loudest song you love, curtains optional. You\'re allowed to stop after one.', mins: 5 },
-    { id: 'b3', why: 'bored', name: 'Learn a trick', how: 'Pick one useless skill, like a card shuffle, a whistle or a paper crane, and learn it from a video.', mins: 20 },
-    { id: 'b4', why: 'bored', name: 'Game on', how: 'Play something that needs both hands: a video game, a jigsaw, a puzzle book, an instrument.', mins: 45 },
-    { id: 'b5', why: 'bored', name: 'Photo walk', how: 'Go outside and take five photos of one colour. Choose the colour before you leave.', mins: 25 },
-    { id: 'b6', why: 'bored', name: 'Bad drawing', how: 'Draw the thing in front of you, badly, on purpose. Give it a serious title.', mins: 15 },
-    { id: 'b7', why: 'bored', name: 'One drawer', how: 'Empty one drawer. Keep, bin, give away. Stop when that drawer is done.', mins: 15 },
-    { id: 'b8', why: 'bored', name: 'The saved list', how: 'Watch, read or listen to the thing you keep saving for later. Tonight is later.', mins: 60 }
+    { id: 'l1', kind: 'people', why: 'lonely', name: 'Two-line text', how: 'Text someone you haven\'t spoken to in a while. Two lines is plenty.', mins: 5, people: true },
+    { id: 'l2', kind: 'people', why: 'lonely', name: 'Ten-minute call', how: 'Ring someone while you cook or tidy. Say up front you\'ve only got ten minutes.', mins: 10, people: true },
+    { id: 'l3', kind: 'people', why: 'lonely', name: 'Be around people', how: 'Take a book to a café, library or food court. You don\'t have to talk to anyone.', mins: 45 },
+    { id: 'l4', kind: 'people', why: 'lonely', name: 'Book a thing', how: 'Find one class, club, trivia night or volunteer shift this week and sign up now.', mins: 15 },
+    { id: 'l5', kind: 'people', why: 'lonely', name: 'Same show, two couches', how: 'Ask someone to watch the same episode tonight, and message each other through it.', mins: 45, people: true },
+    { id: 'l6', kind: 'people', why: 'lonely', name: 'Voice memo', how: 'Send someone a one-minute voice message about the best or silliest part of your day.', mins: 5, people: true },
+    { id: 'l7', kind: 'move', why: 'lonely', name: 'Say hi to a dog', how: 'Walk where the dog walkers go. Say hello to at least one dog, and its human.', mins: 25 },
+    { id: 'l8', kind: 'people', why: 'lonely', name: 'Find your lot', how: 'Join one online group for something you like, or Daybreak for others cutting down. Post one hello.', mins: 15 },
+    { id: 'h1', kind: 'make', why: 'habit', name: 'Same glass, new drink', how: 'Keep the ritual: your best glass, ice, something fizzy, a slice of citrus. Sit where you usually sit.', mins: 10 },
+    { id: 'h2', kind: 'rest', why: 'habit', name: 'Swap seats', how: 'Spend the evening in a different spot. Move the lamp, the blanket and your phone charger there too.', mins: 10 },
+    { id: 'h3', kind: 'make', why: 'habit', name: 'Dinner first', how: 'Eat a proper dinner now, before you decide anything about a drink.', mins: 30 },
+    { id: 'h4', kind: 'rest', why: 'habit', name: 'Work is over', how: 'Shower, comfy clothes, one song played loud. That is the new signal that the day is done.', mins: 15 },
+    { id: 'h5', kind: 'move', why: 'habit', name: 'Out at drink o\'clock', how: 'Be out of the house at the time you\'d normally pour. Any walk or errand that isn\'t the bottle shop.', mins: 20 },
+    { id: 'h6', kind: 'make', why: 'habit', name: 'Fancy tea', how: 'Make tea or hot chocolate as if a guest was coming. Nice cup, a plate, something small to eat.', mins: 15 },
+    { id: 'h7', kind: 'rest', why: 'habit', name: 'Make it awkward', how: 'Put anything you\'re not having tonight somewhere annoying: a high cupboard, the garage, the back of the shed.', mins: 5 },
+    { id: 'h8', kind: 'rest', why: 'habit', name: 'Early night', how: 'Fresh sheets or a clean pillowcase, phone in another room, and a book in bed.', mins: 30 },
+    { id: 'b1', kind: 'make', why: 'bored', name: 'Mystery dinner', how: 'Cook something you\'ve never made, using at least one thing hiding in your cupboard.', mins: 45 },
+    { id: 'b2', kind: 'move', why: 'bored', name: 'One-song dance', how: 'Loudest song you love, curtains optional. You\'re allowed to stop after one.', mins: 5 },
+    { id: 'b3', kind: 'play', why: 'bored', name: 'Learn a trick', how: 'Pick one useless skill, like a card shuffle, a whistle or a paper crane, and learn it from a video.', mins: 20 },
+    { id: 'b4', kind: 'play', why: 'bored', name: 'Game on', how: 'Play something that needs both hands: a video game, a jigsaw, a puzzle book, an instrument.', mins: 45 },
+    { id: 'b5', kind: 'move', why: 'bored', name: 'Photo walk', how: 'Go outside and take five photos of one colour. Choose the colour before you leave.', mins: 25 },
+    { id: 'b6', kind: 'make', why: 'bored', name: 'Bad drawing', how: 'Draw the thing in front of you, badly, on purpose. Give it a serious title.', mins: 15 },
+    { id: 'b7', kind: 'rest', why: 'bored', name: 'One drawer', how: 'Empty one drawer. Keep, bin, give away. Stop when that drawer is done.', mins: 15 },
+    { id: 'b8', kind: 'play', why: 'bored', name: 'The saved list', how: 'Watch, read or listen to the thing you keep saving for later. Tonight is later.', mins: 60 },
+    { id: 'l9', kind: 'make', why: 'lonely', name: 'Cook for two', how: 'Make double. Offer some to a neighbour or a workmate, or freeze it for a rough night.', mins: 45 },
+    { id: 'l10', kind: 'move', why: 'lonely', name: 'Walk and talk', how: 'Ring someone and walk while you chat. Go home when you hang up.', mins: 20, people: true, call: true },
+    { id: 'l11', kind: 'play', why: 'lonely', name: 'Player two', how: 'Play something online with other people: a co-op game, chess, a word game with a friend.', mins: 30 },
+    { id: 'h9', kind: 'move', why: 'habit', name: 'One stop early', how: 'Get off a stop early or take the long way. Arrive with your head already somewhere else.', mins: 20 },
+    { id: 'h10', kind: 'play', why: 'habit', name: 'Play first', how: 'Twenty minutes of a game, puzzle or book before anything gets poured.', mins: 20 },
+    { id: 'h11', kind: 'people', why: 'habit', name: 'Same time call', how: 'Call someone at the time you\'d normally pour. Ask if they\'d like to make it a weekly thing.', mins: 15, people: true, call: true },
+    { id: 'b9', kind: 'make', why: 'bored', name: 'Fix one thing', how: 'The wobbly chair, the missing button, the squeaky door. Pick one and finish it.', mins: 25 },
+    { id: 'b10', kind: 'move', why: 'bored', name: 'Stretch and story', how: 'Lie on the floor and stretch through one podcast episode or audiobook chapter.', mins: 25 },
+    { id: 'b11', kind: 'play', why: 'bored', name: 'Soundtrack', how: 'Build a ten-song playlist for a very specific film that doesn\'t exist.', mins: 25 },
+    { id: 'b12', kind: 'people', why: 'bored', name: 'Silly question', how: 'Text two people the same ridiculous question. Compare the answers.', mins: 10, people: true },
+    /* bonus: lock n opens after n weekly challenges */
+    { id: 'x1', lock: 1, kind: 'move', why: 'bored', name: 'Golden hour', how: 'Look up tonight\'s sunset time and be somewhere with a view for it.', mins: 40 },
+    { id: 'x2', lock: 2, kind: 'people', why: 'lonely', name: 'Real postcard', how: 'Write someone an actual postcard or letter. Post it tomorrow.', mins: 20 },
+    { id: 'x3', lock: 3, kind: 'play', why: 'habit', name: 'Blanket fort', how: 'Build it properly. Lamp, snacks, film. You\'re never too old.', mins: 60 },
+    { id: 'x4', lock: 4, kind: 'make', why: 'bored', name: 'Midnight feast at 8', how: 'Make a snack plate far too fancy for one person. That is the point.', mins: 25 },
+    { id: 'x5', lock: 5, kind: 'move', why: 'lonely', name: 'Tourist at home', how: 'Visit one place in your own town you\'ve never been to. Take the photo.', mins: 60 },
+    { id: 'x6', lock: 6, kind: 'make', why: 'habit', name: 'Signature drink', how: 'Invent your own alcohol-free drink. Name it, garnish it, write the recipe down.', mins: 20 }
   ];
   const TEXTS = [
     'Hey! You popped into my head today. How are you going?',
     'Random hello from me. What\'s the best thing you\'ve watched lately?',
     'Hi! It\'s been too long. Want to get a coffee or go for a walk this week?'
   ];
+  const KIND = { make: 'Making', move: 'Moving', play: 'Games and stories', people: 'People' };
+  const wins = () => Object.keys(S().awards).filter(k => k.startsWith('chal:')).length;
+  const open = () => CARDS.filter(c => !c.lock || c.lock <= wins());
+  /* this week's challenge: one card from each of three kinds */
+  function challenge(w = U.weekStart()) {
+    const ks = Object.keys(KIND), skip = U.hash('chal' + w) % ks.length, days = U.weekDays(w);
+    const done = new Set(rated().filter(e => days.includes(e.date)).map(e => card(e.card).kind));
+    const list = ks.filter((_, i) => i !== skip).map(k => ({ k, name: KIND[k], done: done.has(k) }));
+    return { list, left: list.filter(x => !x.done), won: !!S().awards[`chal:${w}`] };
+  }
   const card = id => CARDS.find(c => c.id === id);
   const log = () => S().evenings || (S().evenings = []);
   const people = () => S().people || (S().people = []);
@@ -60,13 +87,16 @@
 
   /* 3 cards: one that has worked for you (7+), then ones you haven't tried */
   function deal(why, avoid = []) {
-    const suit = CARDS.filter(c => c.why === why), done = tried();
+    const suit = open().filter(c => c.why === why), done = tried();
     let pool = suit.filter(c => !avoid.includes(c.id));
     if (pool.length < 3) pool = suit;
     const fav = U.shuffle(pool.filter(c => avgFor(c.id) >= 7)).slice(0, 1);
     const rest = U.shuffle(pool.filter(c => !fav.includes(c)));
     const fresh = [...rest.filter(c => !done.has(c.id)), ...rest.filter(c => done.has(c.id))];
-    return [...fav, ...fresh].slice(0, 3).map(c => c.id);
+    // make sure one card helps with this week's challenge
+    const need = challenge().left.map(x => x.k), hand = [...fav, ...fresh].slice(0, 3);
+    if (need.length && !hand.some(c => need.includes(c.kind))) { const h = fresh.find(c => need.includes(c.kind)); if (h) hand[2] = h; }
+    return hand.map(c => c.id);
   }
 
   const scale = id => `<div class="scale" id="${id}" role="group" aria-label="From 1 to 10">${Array.from({ length: 10 }, (_, i) => `<button data-v="${i + 1}">${i + 1}</button>`).join('')}</div>
@@ -75,7 +105,7 @@
 
   function peopleBox(c) {
     if (!c.people) return '';
-    const w = S().wayHome || {}, list = [...people()], call = c.id === 'l2';
+    const w = S().wayHome || {}, list = [...people()], call = c.id === 'l2' || c.call;
     // the support person from Way home counts too
     if (telSafe(w.contactPhone) && !list.some(p => telSafe(p.phone) === telSafe(w.contactPhone))) list.push({ name: w.contactName || 'Your support person', phone: w.contactPhone });
     const msg = c.id === 'l5' ? 'Hey! Want to watch the same thing tonight and message through it? You pick the show.' : TEXTS[U.hash(U.today()) % TEXTS.length];
@@ -139,11 +169,15 @@
     log().push({ ...a, actual, doneTs: Date.now() });
     S().eveningNow = null;
     if (n < 2) Game.award(`evening:${a.date}:${n}`, 20, 'Tried an evening card');
+    const before = wins(), ch = challenge(U.weekStart(a.date));
+    if (!ch.left.length) Game.award(`chal:${U.weekStart(a.date)}`, 60, 'Weekly challenge done');
+    const bonus = wins() > before && CARDS.find(c => c.lock === wins());
     App.commit();
     const d = actual - a.expect;
     body.innerHTML = `<h2>${d > 0 ? 'Better than you guessed' : d === 0 ? 'You called it' : 'Not one of the greats'}</h2>
       ${bars(a.expect, actual)}
       <p class="muted" style="margin-top:12px">${d > 0 ? 'Worth remembering next time your brain says it won\'t help.' : d === 0 ? 'Good guess. Now you know what this one gives you.' : 'That is what trying things is for. Next time, try a different card.'}</p>
+      ${wins() > before ? `<div class="note-card" style="margin-top:12px"><b>Weekly challenge done. +60 XP</b>${bonus ? `New card unlocked: ${bonus.name}.` : 'Nicely done.'}</div>` : ch.left.length ? `<p class="small" style="margin-top:8px">This week's challenge, still to go: ${ch.left.map(x => x.name.toLowerCase()).join(', ')}.</p>` : ''}
       <p class="small" style="margin-top:8px"><b>${tried().size} of ${CARDS.length}</b> cards tried${isNew ? '. That was a new one.' : '.'}</p>
       <button class="btn block" style="margin-top:16px" data-act="closeSheet">Done</button>`;
     U.buzz([30, 40, 30]);
@@ -223,12 +257,13 @@
     <p class="muted">For when a drink is really about being lonely, bored, or just used to it.</p>
     ${safetyCard()}
     <section class="sec">${a ? nowCard(a) : `<button class="btn block" data-act="evDeal">${I.shuffle} Deal me three</button>`}</section>
+    <section class="sec"><div class="sec-head"><h2>This week's challenge</h2><span class="small muted">+60 XP</span></div><div class="list">${challenge().list.map(x => `<div class="item compact"><span class="check-done" style="opacity:${x.done ? 1 : .25}" role="img" aria-label="${x.done ? 'Done' : 'To do'}">${Art.sunCheck()}</span><span class="grow t">One "${x.name.toLowerCase()}" card</span></div>`).join('')}</div><p class="fine" style="margin-top:6px">${wins() < 6 ? `${challenge().won ? 'Done. A new one starts Monday.' : 'Finish it to unlock a bonus card.'} ${wins()} of 6 unlocked.` : 'All 6 bonus cards unlocked.'}</p></section>
     <section class="sec"><div class="sec-head"><h2>Guess and reality</h2></div><div class="card">
       ${r.length >= 3 ? `${bars(one(r.map(e => e.expect)), one(r.map(e => e.actual)))}<p class="small muted" style="margin-top:10px">${over} of ${r.length} cards turned out better than you guessed.</p>`
         : `<p class="small muted">Try ${3 - r.length} more card${3 - r.length === 1 ? '' : 's'} to see how your guesses compare with how the evenings really went.</p>`}</div></section>
     ${best.length ? `<section class="sec"><h2 style="margin-bottom:10px">What works for you</h2><div class="list">${best.map(x => `<div class="item compact"><span class="grow"><span class="t" style="display:block">${x.c.name}</span><span class="s" style="display:block">${WHY[x.c.why].name}</span></span><b>${one([x.v])}/10</b></div>`).join('')}</div></section>` : ''}
     <section class="sec"><div class="sec-head"><h2>Your deck</h2><span class="small muted">${done.size} of ${CARDS.length} tried</span></div>
-      ${Object.entries(WHY).map(([k, w]) => `<div class="label">${w.name}</div><div class="edeck">${CARDS.filter(c => c.why === k).map(c => `<span class="${done.has(c.id) ? 'on' : ''}">${c.name}${done.has(c.id) ? '<span class="sr"> (tried)</span>' : ''}</span>`).join('')}</div>`).join('')}</section>
+      ${Object.entries(WHY).map(([k, w]) => `<div class="label">${w.name}</div><div class="edeck">${open().filter(c => c.why === k).map(c => `<span class="${done.has(c.id) ? 'on' : ''}">${c.name}${done.has(c.id) ? '<span class="sr"> (tried)</span>' : ''}</span>`).join('')}</div>`).join('')}</section>
     <section class="sec"><div class="list">
       <button class="item compact" data-act="evPeople"><span class="grow"><span class="t" style="display:block">Your people</span><span class="s" style="display:block">${people().length ? people().map(p => U.esc(p.name)).join(', ') : 'Who could you text on a lonely night?'}</span></span>${chev()}</button>
       <button class="item compact" data-act="evWhy"><span class="grow"><span class="t" style="display:block">Does this actually work?</span><span class="s" style="display:block">What the research says, including the weak bits</span></span>${chev()}</button>
@@ -250,6 +285,11 @@
 
   App.evenings = {
     tried, safetyCard, helpLinks, ASK,
+    /* one-tap texts to saved people, for other screens */
+    textPeople(msg) {
+      const l = people().filter(p => telSafe(p.phone));
+      return l.length ? `<div class="label">Or text someone</div><div class="list">${l.slice(0, 4).map(p => `<div class="item compact"><span class="grow t">${U.esc(p.name)}</span><a class="btn sm secondary" href="sms:${telSafe(p.phone)}?&body=${encodeURIComponent(msg)}">Text</a></div>`).join('')}</div>` : '<button class="link-btn" style="margin-top:8px" data-act="evPeople">Add someone to text</button>';
+    },
     /* Today: the card in play, or an offer from 3pm until one is done */
     today() {
       const a = active(); if (a) return `<section class="sec"><div class="sec-head"><h2>Tonight's card</h2></div>${nowCard(a)}</section>`;

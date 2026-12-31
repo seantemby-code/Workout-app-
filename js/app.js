@@ -16,7 +16,7 @@ const App = {
     const view = App.views[name] ? name : 'home';
     const fn = App.views[view];
     document.getElementById('view').innerHTML = fn(...args);
-    const tab = { routine: 'train', library: 'train', me: 'home', sleep: 'progress', fuel: 'progress', sip: 'progress', evenings: 'progress', ready: 'progress', gpsummary: 'progress', nourish: 'progress', move: 'progress', mood: 'progress', review: 'home', wayhome: 'home', rewards: 'home' }[view] || view;
+    const tab = { routine: 'train', library: 'train', me: 'home', sleep: 'progress', fuel: 'progress', sip: 'progress', evenings: 'progress', ready: 'progress', gpsummary: 'progress', nourish: 'progress', move: 'progress', mood: 'progress', review: 'home', wayhome: 'home', rewards: 'home', nice: 'home' }[view] || view;
     document.querySelectorAll('#tabbar a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
     document.body.classList.toggle('no-motion', Store.state.settings.motion === false);
     App.applyTheme();
