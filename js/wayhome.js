@@ -111,7 +111,7 @@
     stops.forEach(t => { const d = DAYNAME[U.parse(t.date).getDay()]; byDay[d] = (byDay[d] || 0) + 1; (t.why || []).forEach(w => { byWhy[w] = (byWhy[w] || 0) + 1; }); });
     const day = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
     const why = Object.entries(byWhy).sort((a, b) => b[1] - a[1])[0];
-    return `<div class="note-card" style="margin-top:14px"><b>Your pattern</b>You've stopped ${stops.length} times. ${day[1] > 1 ? `It happens most on ${day[0]}s. Consider planning that day as alcohol-free and taking extra care on the way home.` : ''} ${why ? `The most common reason was <strong>${why[0].toLowerCase()}</strong>.` : ''}</div>`;
+    return `<div class="note-card" style="margin-top:14px"><b>Your pattern</b>You've stopped ${stops.length} times. ${day[1] > 1 ? `It happens most on ${day[0]}s. ${q.dryOk() ? 'Consider planning that day as alcohol-free and taking' : 'Take'} extra care on the way home.` : ''} ${why ? `The most common reason was <strong>${why[0].toLowerCase()}</strong>.` : ''}</div>`;
   }
 
   /* ---------- setup ---------- */
@@ -156,7 +156,8 @@
   App.act.wayHome = () => {
     const d = draft();
     trips().push({ date: today(), ok: true, ts: Date.now(), plan: d.plan, win: d.win });
-    Game.award(`trip:${today()}`, 30, 'Home without stopping');
+    if (S().mode === 'ready') Game.award(`tripcheck:${today()}`, 5, 'Honest check-in');
+    else Game.award(`trip:${today()}`, 30, 'Home without stopping');
     if (d.plan) UI.toast(`Now: ${d.plan.toLowerCase()}.`);
     App.commit();
   };

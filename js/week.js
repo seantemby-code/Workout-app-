@@ -165,7 +165,7 @@
   App.views.review = () => {
     const s = S(), sg = s.settings, wk = App.reviewWeek(), days = U.weekDays(wk);
     const done = s.reviews[wk];
-    const mw = q.moveWeek(wk), drinks = q.drinksWeek(wk);
+    const mw = q.moveWeek(wk), drinks = q.drinksWeek(wk), lim = q.limit(wk);
     const dry = days.filter(d => s.drinks[d] === 0).length, logged = days.filter(d => s.drinks[d] !== undefined).length;
     const kept = days.filter(d => s.drinks[d] === 0 && q.plannedDry(d)).length, planned = days.filter(d => q.plannedDry(d) && d <= U.today()).length;
     const nights = days.map(q.sleepOn).filter(Boolean), onSch = nights.filter(q.onSchedule).length;
@@ -173,8 +173,9 @@
     const wins = [];
     if (mw.met) wins.push('You met the movement guideline');
     else if (mw.minutes >= mw.goal / 2) wins.push(`${mw.minutes} active minutes, over halfway`);
-    if (drinks <= sg.drinkLimit && logged >= 5) wins.push(`Within your drinks goal (${+drinks.toFixed(1)} of ${sg.drinkLimit})`);
-    if (dry) wins.push(`${plural(dry, 'alcohol-free day')}${planned ? `, ${kept} of ${planned} planned` : ''}`);
+    if (lim === null) { if (logged) wins.push(`Logged your drinks on ${logged} of 7 days`); }
+    else if (drinks <= lim && logged >= 5) wins.push(`Within your drinks goal (${+drinks.toFixed(1)} of ${lim})`);
+    if (dry && q.dryOk()) wins.push(`${plural(dry, 'alcohol-free day')}${planned ? `, ${kept} of ${planned} planned` : ''}`);
     if (nights.length && onSch >= Math.ceil(nights.length / 2)) wins.push(`Woke on schedule ${onSch} of ${nights.length} mornings`);
     if (!wins.length) wins.push('You showed up and looked at your week. That\'s where change starts');
     const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0], DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -186,7 +187,7 @@
 
     <div class="stats">
       ${stat('Active minutes', `${mw.minutes}<small>/ ${mw.goal}</small>`, `Strength ${mw.strengthDays} of ${mw.sGoal}`)}
-      ${stat('Drinks', `${+drinks.toFixed(1)}<small>/ ${sg.drinkLimit}</small>`, `${plural(dry, 'alcohol-free day')}`)}
+      ${stat('Drinks', `${+drinks.toFixed(1)}${lim === null ? '' : `<small>/ ${lim}</small>`}`, q.dryOk() ? plural(dry, 'alcohol-free day') : `${logged} of 7 days logged`)}
       ${stat('On-schedule mornings', `${onSch}<small>/ ${nights.length}</small>`, nights.length ? `Avg ${U.hm(U.avg(nights.map(n => n.hours)))}` : 'No nights logged')}
       ${stat('Mood', moods.length ? `${U.avg(moods.map(m => m.mood)).toFixed(1)}<small>/ 5</small>` : '–', moods.length ? `Stress ${U.avg(moods.map(m => m.stress)).toFixed(1)} / 4` : 'No check-ins')}
     </div>
@@ -199,8 +200,8 @@
     <section class="sec">
       <h2 style="margin-bottom:10px">Plan next week</h2>
       <div class="card">
-        <div class="label" style="margin-top:0">Alcohol-free days</div>
-        <div class="chips">${DAY_ORDER.map(d => { const on = (sg.afDays || []).includes(d); return `<button class="chip ${on ? 'on' : ''}" data-act="afDay" data-d="${d}" aria-pressed="${on}">${DAY_SHORT[d]}</button>`; }).join('')}</div>
+        ${q.dryOk() ? `<div class="label" style="margin-top:0">Alcohol-free days</div>
+        <div class="chips">${DAY_ORDER.map(d => { const on = (sg.afDays || []).includes(d); return `<button class="chip ${on ? 'on' : ''}" data-act="afDay" data-d="${d}" aria-pressed="${on}">${DAY_SHORT[d]}</button>`; }).join('')}</div>` : ''}
         <label class="field" style="margin-top:16px"><span>One thing to focus on</span><input class="input" id="rv-focus" maxlength="80" placeholder="e.g. Walk at lunch on Tuesday and Thursday" value="${U.esc(done ? done.focus || '' : App.ui.reviewFocus || '')}"></label>
         <p class="fine" style="margin-top:8px">A new week is a good time to set goals. People are more likely to act on goals at the start of a week.</p>
       </div>

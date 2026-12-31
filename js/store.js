@@ -16,7 +16,11 @@ const Store = (() => {
     evenings: [],   // evening cards tried: {ts, date, why, card, expect, actual, doneTs}
     eveningNow: null, // the evening card in play
     people: [],     // {id, name, phone} to text or call
-    safety: null,   // {date, risk, cleared} from the "is it safe to cut down?" check
+    mode: 'normal', // normal | ready | plan, see js/ready.js
+    ready: {},      // {perDay, days, last, felt, booked}
+    gpPlan: null,   // {start, from, to, step, every, dayMax, dry, holds: [weekStart]}
+    dryFelt: {},    // date -> fine | bad | unsure: how the body felt on a day without a drink
+    safety: null,   // {date, risk, cleared, answers} from the "is it safe to cut down?" check
     dryPlanDates: [], // one-off planned alcohol-free dates
     rewards: { items: [], claims: [], spent: 0 }, // items {id, name, cost, price, goal}; points to spend = profile.xp - spent
     plans: [],      // if-then plans {id, when, then}
@@ -79,7 +83,18 @@ const Store = (() => {
       }
       return best;
     },
-    plannedDry(date = U.today()) { return (state.settings.afDays || []).includes(U.parse(date).getDay()) || (state.dryPlanDates || []).includes(date); },
+    /* the only way to read drink limits: they are paused in Getting ready and step down in a GP plan */
+    limit(key = U.today()) { // weekly max, or null when paused
+      if (state.mode === 'ready') return null;
+      const p = state.gpPlan;
+      if (state.mode !== 'plan' || !p) return state.settings.drinkLimit;
+      const w = U.weekStart(key), weeks = Math.max(0, Math.round((U.parse(w) - U.parse(p.start)) / (7 * 864e5)));
+      const moved = Math.max(0, weeks - p.holds.filter(h => h <= w).length);
+      return Math.max(p.to, p.from - p.step * Math.floor(moved / p.every));
+    },
+    dayLimit() { return state.mode === 'ready' ? 0 : state.mode === 'plan' ? state.gpPlan.dayMax : state.settings.dayLimit; },
+    dryOk() { return state.mode === 'ready' ? false : state.mode === 'plan' ? state.gpPlan.dry : true; },
+    plannedDry(date = U.today()) { return q.dryOk() && ((state.settings.afDays || []).includes(U.parse(date).getDay()) || (state.dryPlanDates || []).includes(date)); },
     plansKept() { return Object.keys(state.awards).filter(k => k.startsWith('afplan:')).length; },
     triggers(n = 30) {
       const counts = {};
@@ -95,6 +110,7 @@ const Store = (() => {
     },
     dryDays() { return Object.values(state.drinks).filter(v => v === 0).length; },
     savings() {
+      if (state.mode === 'ready') return { avoided: 0, money: 0, kcal: 0, weekMoney: 0, weekAvoided: 0 };
       const s = state.settings, perDay = s.baselineDrinks / 7;
       const logged = Object.entries(state.drinks);
       const avoided = Math.max(0, U.sum(logged.map(([, v]) => perDay - v)));

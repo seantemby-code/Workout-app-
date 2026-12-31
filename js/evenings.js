@@ -191,21 +191,23 @@
     body.querySelector('#ev-check').onclick = () => {
       if (Object.keys(ans).length < ASK.length) return UI.toast('Answer all four first');
       const risk = Object.values(ans).some(Boolean);
-      S().safety = { date: U.today(), risk, cleared: false };
+      S().safety = { date: U.today(), risk, cleared: false, answers: ASK.map((_, i) => !!ans[i]) };
+      if (risk && S().mode === 'normal') App.ready.start();
       Store.save(); App.refresh();
       body.innerHTML = risk
-        ? `<h2>Talk to a doctor before you cut down</h2><p style="margin-top:8px">You said yes to at least one. Your body may be used to alcohol, so <b>don't stop suddenly or plan alcohol-free days yet</b>. A GP can help you do it safely, often at home.</p>${helpLinks()}<button class="btn block" style="margin-top:16px" data-act="closeSheet">OK</button>`
+        ? `<h2>Talk to a doctor before you cut down</h2><p style="margin-top:8px">You said yes to at least one. Your body may be used to alcohol, so <b>don't stop suddenly or plan alcohol-free days yet</b>. A GP can help you do it safely, often at home.</p>${S().mode === 'ready' ? '<p style="margin-top:8px">The app is now in <b>Getting ready</b>: limits and alcohol-free goals are paused.</p>' : ''}${helpLinks()}<button class="btn block" style="margin-top:16px" id="ev-next">What to do next</button>`
         : `<h2>No warning signs in your answers</h2><p style="margin-top:8px">Cutting down at your own pace should be fine. If you ever get shaky, sweaty or sick when you skip a drink, stop cutting down and talk to a doctor.</p>${emergency}<button class="btn block" style="margin-top:16px" data-act="closeSheet">OK</button>`;
+      const nx = body.querySelector('#ev-next'); if (nx) nx.onclick = () => { UI.closeSheet(); App.go('ready'); };
     };
   };
   const emergency = '<div class="note-card" style="margin-top:14px"><b>Emergency</b>A seizure, confusion, or seeing or hearing things that aren\'t there after stopping: call <a href="tel:000" style="font-weight:700;text-decoration:underline">000</a> straight away.</div>';
   const helpLinks = () => `${emergency}<div class="list" style="margin-top:12px">
     <a class="item compact" href="tel:1800250015"><span class="grow"><span class="t" style="display:block">Alcohol and Drug Hotline</span><span class="s" style="display:block">1800 250 015 · free, confidential, 24/7</span></span>${chev()}</a></div>`;
-  App.act.evCleared = () => { S().safety.cleared = true; Store.save(); App.refresh(); };
   function safetyCard() {
+    if (S().mode === 'ready') return App.ready.card();
+    if (S().mode === 'plan') return '';
     const x = S().safety;
     if (!x) return `<section class="sec"><button class="card row" style="width:100%;text-align:left" data-act="evSafety"><span class="grow"><span style="display:block;font-weight:700">First, is it safe to cut down?</span><span class="small muted" style="display:block">4 quick questions. Worth doing before anything else.</span></span>${chev()}</button></section>`;
-    if (x.risk && !x.cleared) return `<section class="sec"><div class="card" role="note"><div style="font-weight:700">Talk to a doctor before you cut down</div><p class="small" style="margin-top:4px">Your answers suggest your body may be used to alcohol. Don't stop suddenly. Alcohol-free days can wait until you've had advice.</p>${helpLinks()}<button class="btn sm secondary" style="margin-top:12px" data-act="evCleared">I've had medical advice</button></div></section>`;
     return '';
   }
 
@@ -245,7 +247,7 @@
     <button class="btn block" style="margin-top:20px" data-act="closeSheet">Close</button>`);
 
   App.evenings = {
-    tried, safetyCard,
+    tried, safetyCard, helpLinks, ASK,
     /* Today: the card in play, or an offer from 3pm until one is done */
     today() {
       const a = active(); if (a) return `<section class="sec"><div class="sec-head"><h2>Tonight's card</h2></div>${nowCard(a)}</section>`;

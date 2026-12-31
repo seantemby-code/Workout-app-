@@ -469,3 +469,14 @@ html.dark #tabbar a.on::before { content: ''; width: 8px; height: 8px; backgroun
 .edeck > span { position: relative; padding: 10px; font-size: 14px; font-weight: 600; line-height: 1.2; border: 1px dashed var(--muted); color: var(--muted); }
 .edeck > span.on { background: var(--signal); color: var(--on-signal); border: 1px solid var(--bc); }
 .egrade { font-size: 13px; font-weight: 700; border: 1px solid var(--bc); padding: 2px 8px; flex: none; }
+
+/* ---------- Getting ready + step-down plan ---------- */
+.gp-sec + .gp-sec { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.gp-sec p { margin-top: 4px; }
+.ladder { display: grid; gap: 8px; }
+.ladder > div { display: grid; grid-template-columns: 78px 1fr 32px; align-items: center; gap: 10px; font-size: 14px; }
+.ladder .track { height: 18px; background: var(--surface-2); }
+.ladder i { display: block; height: 100%; background: var(--muted); }
+.ladder .now { font-weight: 700; }
+.ladder .now i { background: var(--hot); }
+.ladder b { text-align: right; }

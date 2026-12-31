@@ -76,7 +76,7 @@
     const t = U.today(), sl = q.sleepOn(t), f = q.fuel(), dr = s.drinks[t], md = s.moods[t], mw = q.moveWeek(), total = quests.length;
     const sg = s.settings;
     const recent = q.sleepRecent(7), avgSleep = U.avg(recent.map(x => x.hours));
-    const drinksWk = q.drinksWeek();
+    const drinksWk = q.drinksWeek(), lim = q.limit();
     const just = id => !!(prevDone && Q[id].done && !prevDone.has(id));
     const left = total - doneCount, perfect = left === 0;
     const todo = quests.filter(x => !x.done);
@@ -125,6 +125,7 @@
     <p class="fine" style="margin:12px 0 0">${perfect ? `Level ${lv.level} · ${lv.need - lv.into} XP to level ${lv.level + 1}.` : `Finish all ${total} for a 50 XP bonus. Earn 50 XP a day for your streak; you get one free rest day a week${st.restThisWeek ? ' (used)' : ''}. ${lv.need - lv.into} XP to level ${lv.level + 1}.`}</p>
     ${App.rewards ? App.rewards.todayLine() : ''}
 
+    ${App.ready.card()}
     ${App.evenings.today()}
     ${App.reviewDue() ? `<section class="sec"><a class="card row" href="#/review" style="gap:12px"><span class="grow"><span style="display:block;font-weight:700">Your week in review</span><span class="small muted" style="display:block">2 minutes: see your wins and plan next week. +30 XP</span></span>${chev()}</a></section>` : ''}
     ${focus ? `<section class="sec"><div class="note-card"><b>This week's focus</b>${U.esc(focus)}</div></section>` : ''}
@@ -134,7 +135,7 @@
       <a class="card inline-stats" href="#/progress">
         <div><b>${mw.minutes}/${mw.goal}</b><span>Active min</span></div>
         <div><b>${recent.length ? U.hm(avgSleep).replace(' ', '') : '–'}</b><span>Avg sleep</span></div>
-        <div><b style="${drinksWk > sg.drinkLimit ? 'color:var(--drink)' : ''}">${+drinksWk.toFixed(1)}/${sg.drinkLimit}</b><span>Drinks</span></div>
+        <div><b style="${lim !== null && drinksWk > lim ? 'color:var(--drink)' : ''}">${+drinksWk.toFixed(1)}${lim === null ? '' : `/${lim}`}</b><span>Drinks</span></div>
       </a>
     </section>
 
@@ -199,12 +200,12 @@
       <div class="stat"><div class="k">Active weeks</div><div class="v">${t.activeWeeks}</div></div>
       <div class="stat"><div class="k">Nights logged</div><div class="v">${t.nights}</div></div>
       <div class="stat"><div class="k">Healthy meals</div><div class="v">${t.wholesome}</div></div>
-      <div class="stat"><div class="k">Alcohol-free days</div><div class="v">${t.dry}</div></div>
+      ${q.dryOk() ? `<div class="stat"><div class="k">Alcohol-free days</div><div class="v">${t.dry}</div></div>` : `<div class="stat"><div class="k">Evening cards</div><div class="v">${App.evenings.tried().size}</div></div>`}
     </div>
 
     <section class="sec">
       <div class="sec-head"><h2>Badges</h2><span class="small muted">${unlocked} of ${Game.ACH.length}</span></div>
-      <div class="card"><div class="badges">${Game.ACH.map(a => `<div class="badge ${s.achievements[a.id] ? '' : 'locked'}">${Art.medal(a.c, I[a.icon])}<div class="n">${a.name}</div><div class="dsc">${a.desc}</div></div>`).join('')}</div></div>
+      <div class="card"><div class="badges">${Game.ACH.filter(a => s.achievements[a.id] || !a.dry || q.dryOk()).map(a => `<div class="badge ${s.achievements[a.id] ? '' : 'locked'}">${Art.medal(a.c, I[a.icon])}<div class="n">${a.name}</div><div class="dsc">${a.desc}</div></div>`).join('')}</div></div>
     </section>
 
     <section class="sec">
@@ -214,10 +215,10 @@
         <div><div class="label">Fitness level</div><div class="seg">${Object.entries(LEVELS).map(([k, v]) => `<button class="${st.level === k ? 'on' : ''}" data-act="setLevel" data-v="${k}">${v.name}</button>`).join('')}</div></div>
         <div class="grid2">${num('moveGoal', 'Active minutes a week', 30, 600, 10)}${num('strengthGoal', 'Strength days a week', 0, 7)}</div>
         <div class="grid2"><label class="field"><span>Wake-up time</span><input class="input" type="time" data-setting="wakeTarget" value="${st.wakeTarget}"></label>${num('sleepGoal', 'Sleep (hours)', 5, 11, 0.5)}</div>
-        <div class="grid2">${num('vegGoal', 'Fruit &amp; veg a day', 1, 12)}${num('drinkLimit', 'Drinks a week (max)', 0, 60)}</div>
-        <div class="grid2">${num('dayLimit', 'Drinks a day (max)', 0, 20)}${num('baselineDrinks', 'Drinks a week before', 0, 100)}</div>
+        <div class="grid2">${num('vegGoal', 'Fruit &amp; veg a day', 1, 12)}${s.mode === 'normal' ? num('drinkLimit', 'Drinks a week (max)', 0, 200) : '<span></span>'}</div>
+        <div class="grid2">${s.mode === 'normal' ? num('dayLimit', 'Drinks a day (max)', 0, 20) : ''}${num('baselineDrinks', 'Drinks a week before', 0, 420)}</div>
         <div class="grid2">${num('drinkPrice', 'Price per drink', 0, 100, 0.5)}<span></span></div>
-        <p class="fine">Australian guidelines: no more than 10 standard drinks a week and 4 on any day.</p>
+        ${s.mode === 'normal' ? '<p class="fine">Australian guidelines: no more than 10 standard drinks a week and 4 on any day.</p>' : `<a class="link-btn" href="#/ready">Drink limits: ${s.mode === 'ready' ? 'paused while you get ready' : 'set by your step-down plan'}</a>`}
         <label class="field"><span>Currency</span><select class="input" data-setting="currency">${['USD', 'AUD', 'GBP', 'EUR', 'CAD', 'NZD'].map(c => `<option ${st.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
       </div>
     </section>
