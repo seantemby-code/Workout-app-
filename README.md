@@ -60,6 +60,14 @@ For walking or public transport home, when the urge to stop at the bottle shop i
 - **When you're home:** "I'm home. I didn't stop" (+30 XP), or an honest "I stopped", with no judgement. After a few stops it shows your riskiest day and most common reason.
 - A weekday reminder at your leaving time, and a Way home row on Today around then.
 
+### Evening cards (for drinking alone when lonely, bored or out of habit)
+- **Deal me three:** say what's pulling you (lonely, habit, bored), get three small things to try, and pick one. 24 cards to collect.
+- **Guess, then rate:** guess how good it will be from 1 to 10, then score how it really went. The page compares the two and shows what works for you. Cards averaging 7+ come up more.
+- **Your people:** save a few people to text or call in one tap, with a friendly opener ready.
+- **Points for trying,** whether or not you also drank.
+- **Is it safe to cut down?** Four questions about signs of alcohol dependence. Any "yes" shows advice to see a doctor before cutting down, until you say you've had it.
+- **Does this actually work?** The research behind each part with links, including what is weak or untested.
+
 ### Craving and hard-day tools (CBT and relapse prevention)
 - **Rate the urge (urge surfing):** rate a craving from 1 to 10 at the start and again at the end. The Alcohol page shows your own average drop, e.g. "from 7 to 2.5 in about 12 minutes".
 - **Body check (HALT):** hungry, angry, anxious, lonely or tired? Each comes with a matching fix. It's step 2 of a craving and the first step of Way home, and the Alcohol page shows which one comes up most.
@@ -109,6 +117,7 @@ js/home.js          Today checklist + Profile
 js/wellness.js      Progress + Sleep, Eating, Alcohol pages and quick-log sheets
 js/week.js          Movement, Mood and Weekly review pages
 js/wayhome.js       Way home: the trip from work
+js/evenings.js      Evening cards, your people, safety check, evidence page
 js/rewards.js       rewards: spend points on real treats
 js/coping.js        craving tools: urge rating, body check, thought answers, day-after plan
 js/reminders.js     reminder scheduler, notifications, .ics export

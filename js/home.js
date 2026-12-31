@@ -125,6 +125,7 @@
     <p class="fine" style="margin:12px 0 0">${perfect ? `Level ${lv.level} · ${lv.need - lv.into} XP to level ${lv.level + 1}.` : `Finish all ${total} for a 50 XP bonus. Earn 50 XP a day for your streak; you get one free rest day a week${st.restThisWeek ? ' (used)' : ''}. ${lv.need - lv.into} XP to level ${lv.level + 1}.`}</p>
     ${App.rewards ? App.rewards.todayLine() : ''}
 
+    ${App.evenings.today()}
     ${App.reviewDue() ? `<section class="sec"><a class="card row" href="#/review" style="gap:12px"><span class="grow"><span style="display:block;font-weight:700">Your week in review</span><span class="small muted" style="display:block">2 minutes: see your wins and plan next week. +30 XP</span></span>${chev()}</a></section>` : ''}
     ${focus ? `<section class="sec"><div class="note-card"><b>This week's focus</b>${U.esc(focus)}</div></section>` : ''}
 

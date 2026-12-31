@@ -266,6 +266,7 @@
     <a class="back" href="#/progress">${I.back} Progress</a>
     <h1 style="margin:4px 0 4px">Alcohol</h1>
     <div class="muted" style="margin-bottom:16px">Goal: no more than ${plural(lim, 'drink')} a week${sg.dayLimit ? `, ${sg.dayLimit} a day` : ''}</div>
+    ${App.evenings.safetyCard().replace('class="sec"', 'style="margin-bottom:16px"')}
 
     <div class="card">
       <div class="seg">
@@ -307,6 +308,7 @@
     ${App.delayCard()}
     <section class="sec">
       <div class="list">
+        ${App.evenings.link()}
         <button class="item compact" data-act="reset">${Art.badge(I.moonFill, 'var(--sleep)')}<span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">10 minutes to unwind instead of a drink</span></span>${chev()}</button>
         <button class="item compact" data-act="overload">${Art.badge(I.sun, 'var(--warn)')}<span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${chev()}</button>
         <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Rate it, check your body, answer the thought</span></span>${chev()}</button>
@@ -324,7 +326,7 @@
         <div class="sec-head" style="margin:0 0 8px"><div class="label" style="margin:0">If-then plans</div><button data-act="addPlan">Add</button></div>
         ${s.plans.length ? `<div class="list">${s.plans.map(p => `<div class="item compact"><span class="grow small" style="white-space:normal">${planLine(p)}</span>
           <button class="icon-btn" data-act="delPlan" data-id="${p.id}" aria-label="Delete plan">${I.trash}</button></div>`).join('')}</div>`
-        : `<p class="small muted">Plan your tricky moments in advance, e.g. "If I get home from work, then I'll make a sparkling water first." Plans like this work much better than willpower on the night.</p>
+        : `<p class="small muted">Plan your tricky moments in advance, e.g. "If I get home from work, then I'll make a sparkling water first." In studies, plans like this helped a little, and more when written on paper, so put yours on the fridge too.</p>
           <button class="btn sm secondary" style="margin-top:10px" data-act="addPlan">Make a plan</button>`}
       </div>
     </section>

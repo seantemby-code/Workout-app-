@@ -13,6 +13,10 @@ const Store = (() => {
     urges: [],      // {ts, date, need, before, after (1-10), halt[], thought, mins, source}
     thoughts: {},   // permission thoughts: id -> {text?, reply, count, last}
     lapses: [],     // day-after plans: {day, date, why[], thought, change, plan} or {day, skipped}
+    evenings: [],   // evening cards tried: {ts, date, why, card, expect, actual, doneTs}
+    eveningNow: null, // the evening card in play
+    people: [],     // {id, name, phone} to text or call
+    safety: null,   // {date, risk, cleared} from the "is it safe to cut down?" check
     dryPlanDates: [], // one-off planned alcohol-free dates
     rewards: { items: [], claims: [], spent: 0 }, // items {id, name, cost, price, goal}; points to spend = profile.xp - spent
     plans: [],      // if-then plans {id, when, then}

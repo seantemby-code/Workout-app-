@@ -444,3 +444,28 @@ html.dark #tabbar a.on::before { content: ''; width: 8px; height: 8px; backgroun
 .rbar.big { height: 12px; margin-top: 12px; }
 .pin { flex: none; min-width: 74px; min-height: 36px; padding: 0 8px; border: var(--bw) solid var(--bc); font-size: 13px; font-weight: 700; color: var(--text); }
 .pin.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+/* ---------- Evening cards ---------- */
+.ev-why { flex-direction: column; gap: 0; min-height: 66px; }
+.ev-why small { font-family: var(--font); font-size: 14px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.ehand { display: grid; gap: 10px; margin-top: 16px; }
+.ecard { display: flex; flex-direction: column; width: 100%; text-align: left; padding: 14px 16px; background: var(--signal); color: var(--on-signal); border: var(--bw) solid var(--bc); }
+.ehand .ecard { animation: dealt .35s ease-out backwards; animation-delay: calc(var(--i) * 90ms); }
+.ecard:not(.flat):active { transform: scale(.98); }
+.ecard-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+.ecard-name { font-family: var(--round); font-weight: var(--head-weight); text-transform: var(--head-case); font-size: 24px; line-height: 1.1; margin-top: 6px; }
+.ecard-how { font-size: 15px; margin-top: 4px; }
+.ecard-tag { font-size: 13px; font-weight: 700; margin-top: 10px; }
+@keyframes dealt { from { opacity: 0; transform: translateY(40px) rotate(3deg); } to { opacity: 1; transform: none; } }
+.no-motion .ehand .ecard { animation: none; }
+.ebars { display: grid; gap: 10px; margin-top: 12px; }
+.card > .ebars { margin-top: 0; }
+.ebars > div { display: grid; grid-template-columns: 92px 1fr 32px; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.ebars .track { height: 22px; background: var(--surface-2); }
+.ebars i { display: block; height: 100%; background: var(--muted); }
+.ebars i.real { background: var(--hot); }
+.ebars b { font-family: var(--round); font-size: 20px; text-align: right; }
+.edeck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.edeck > span { position: relative; padding: 10px; font-size: 14px; font-weight: 600; line-height: 1.2; border: 1px dashed var(--muted); color: var(--muted); }
+.edeck > span.on { background: var(--signal); color: var(--on-signal); border: 1px solid var(--bc); }
+.egrade { font-size: 13px; font-weight: 700; border: 1px solid var(--bc); padding: 2px 8px; flex: none; }
