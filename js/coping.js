@@ -298,7 +298,7 @@
   /* ---------- 4: the day after a hard day ---------- */
   /* the most recent of the last 2 days that went over the daily max (or broke a planned alcohol-free day) */
   App.coping.lapseDay = () => {
-    const s = S(), lim = s.settings.dayLimit;
+    const s = S(), lim = q.dayLimit();
     for (const back of [1, 2]) {
       const d = U.addDays(U.today(), -back), n = s.drinks[d];
       if (!(n > 0)) continue;
@@ -316,7 +316,7 @@
     const n = S().drinks[d], when = d === U.addDays(U.today(), -1) ? 'Yesterday' : U.pretty(d);
     return `<section class="sec"><div class="card">
       <div style="font-weight:700">${when} was a harder day</div>
-      <p class="small muted" style="margin-top:4px">You logged ${n} drink${n === 1 ? '' : 's'}${q.plannedDry(d) ? ' on a planned alcohol-free day' : `, over your ${S().settings.dayLimit}-a-day max`}. One day doesn't undo your progress. Take 1 minute to plan today.</p>
+      <p class="small muted" style="margin-top:4px">You logged ${n} drink${n === 1 ? '' : 's'}${q.plannedDry(d) ? ' on a planned alcohol-free day' : `, over your ${q.dayLimit()}-a-day max`}. One day doesn't undo your progress. Take 1 minute to plan today.</p>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm" data-act="lapse" data-day="${d}">Plan today</button><button class="btn sm secondary" data-act="lapseSkip" data-day="${d}">Not now</button></div>
     </div></section>`;
   };
@@ -352,10 +352,10 @@
         box.querySelector('#lp-next').onclick = () => { own(); if (!L.change) return UI.toast('Pick one change, or write your own'); render(3); };
         box.querySelector('#lp-back').onclick = () => { own(); render(1); };
       } else {
-        const lim = s.settings.dayLimit;
+        const lim = q.dayLimit();
         box.innerHTML = `${head}<h2>Today's plan</h2><p class="muted">Decide now, while it's easy. Today will be:</p>
           <div class="stack" style="margin-top:14px">
-            <button class="btn block ${L.plan === 'dry' ? '' : 'secondary'}" data-p="dry">Alcohol-free</button>
+            ${q.dryOk() ? `<button class="btn block ${L.plan === 'dry' ? '' : 'secondary'}" data-p="dry">Alcohol-free</button>` : ''}
             ${lim > 0 ? `<button class="btn block ${L.plan === 'limit' ? '' : 'secondary'}" data-p="limit">No more than ${lim} drink${lim === 1 ? '' : 's'}</button>` : ''}
           </div>
           <button class="link-btn" style="width:100%;margin-top:8px" id="lp-back">Back</button>`;
@@ -371,7 +371,7 @@
       Game.award(`lapse:${day}`, 15, 'Planned after a hard day');
       const dry = q.totals().dry;
       UI.sheet(`<div class="center"><h2>Your plan is saved</h2></div>
-        <div class="note-card" style="margin-top:14px"><b>Today</b>${L.plan === 'dry' ? 'Alcohol-free.' : `No more than ${s.settings.dayLimit} drink${s.settings.dayLimit === 1 ? '' : 's'}.`} Your change: ${U.esc(L.change)}.</div>
+        <div class="note-card" style="margin-top:14px"><b>Today</b>${L.plan === 'dry' ? 'Alcohol-free.' : `No more than ${q.dayLimit()} drink${q.dayLimit() === 1 ? '' : 's'}.`} Your change: ${U.esc(L.change)}.</div>
         <p style="margin-top:14px">One day doesn't undo your progress.${dry ? ` You've had ${dry} alcohol-free day${dry === 1 ? '' : 's'} so far, and every one of them still counts.` : ''} You'll see your change on Today and on Way home.</p>
         <button class="btn block" style="margin-top:18px" data-act="closeSheet">Done</button>`);
       App.commit();

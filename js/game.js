@@ -78,11 +78,14 @@ const Game = (() => {
     { id: 'mood7', name: 'Self-aware', desc: 'Check in on your mood 7 times', c: 'var(--rose)', icon: 'heart', test: () => T().moods >= 7 },
     { id: 'review1', name: 'Week reviewed', desc: 'Do a weekly review', c: 'var(--warn)', icon: 'chart', test: () => T().reviews >= 1 },
     { id: 'green20', name: 'Eating well', desc: 'Log 20 healthy meals', c: 'var(--food)', icon: 'apple', test: () => T().wholesome >= 20 },
-    { id: 'dry1', name: 'Alcohol-free day', desc: 'Your first one', c: 'var(--drink)', icon: 'glassW', test: () => T().dry >= 1 },
-    { id: 'dry7', name: 'Alcohol-free week', desc: '7 days in a row', c: 'var(--drink)', icon: 'star', test: () => q.bestDryStreak() >= 7 },
-    { id: 'dry30', name: 'Alcohol-free month', desc: '30 days in a row', c: 'var(--drink)', icon: 'trophy', test: () => q.bestDryStreak() >= 30 },
+    { id: 'cards1', name: 'First card', desc: 'Try an evening card', c: 'var(--move)', icon: 'shuffle', test: () => App.evenings.tried().size >= 1 },
+    { id: 'cards8', name: '8 cards', desc: 'Try 8 different evening cards', c: 'var(--move)', icon: 'shuffle', test: () => App.evenings.tried().size >= 8 },
+    { id: 'cards24', name: 'Full deck', desc: 'Try all 24 evening cards', c: 'var(--move)', icon: 'trophy', test: () => App.evenings.tried().size >= 24 },
+    { id: 'dry1', dry: true, name: 'Alcohol-free day', desc: 'Your first one', c: 'var(--drink)', icon: 'glassW', test: () => T().dry >= 1 },
+    { id: 'dry7', dry: true, name: 'Alcohol-free week', desc: '7 days in a row', c: 'var(--drink)', icon: 'star', test: () => q.bestDryStreak() >= 7 },
+    { id: 'dry30', dry: true, name: 'Alcohol-free month', desc: '30 days in a row', c: 'var(--drink)', icon: 'trophy', test: () => q.bestDryStreak() >= 30 },
     { id: 'plan1', name: 'Made a plan', desc: 'Write an if-then plan', c: 'var(--drink)', icon: 'edit', test: () => S().plans.length >= 1 },
-    { id: 'plankeep4', name: 'Plan keeper', desc: 'Keep 4 planned alcohol-free days', c: 'var(--drink)', icon: 'check', test: () => q.plansKept() >= 4 },
+    { id: 'plankeep4', dry: true, name: 'Plan keeper', desc: 'Keep 4 planned alcohol-free days', c: 'var(--drink)', icon: 'check', test: () => q.plansKept() >= 4 },
     { id: 'surf5', name: 'Craving beaten ×5', desc: 'Get through 5 cravings', c: 'var(--water)', icon: 'wave', test: () => T().urges >= 5 },
     { id: 'answers3', name: 'Talked back ×3', desc: 'Write answers to 3 craving thoughts', c: 'var(--drink)', icon: 'edit', test: () => Object.values(Store.state.thoughts || {}).filter(t => t.reply).length >= 3 },
     { id: 'fade5', name: 'Watched it fade', desc: 'Rate 5 cravings getting weaker', c: 'var(--water)', icon: 'wave', test: () => (Store.state.urges || []).filter(u => u.before && u.after && u.after < u.before).length >= 5 },
@@ -106,7 +109,7 @@ const Game = (() => {
     while (changed) { // achievements can unlock levels which unlock achievements
       changed = false;
       for (const a of ACH) {
-        if (!S().achievements[a.id] && a.test()) {
+        if (!S().achievements[a.id] && !(a.dry && !q.dryOk()) && a.test()) {
           S().achievements[a.id] = Date.now();
           announce(`New badge: ${a.name}`);
           award(null, 50, `Badge: ${a.name}`);

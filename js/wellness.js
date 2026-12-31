@@ -15,7 +15,7 @@
     const onSch = recent.filter(q.onSchedule).length;
     const moods = days.map(d => (s.moods[d] || {}).mood).filter(Boolean);
     const vegDays = days.filter(d => q.fuel(d).veg >= sg.vegGoal).length;
-    const drinks = q.drinksWeek(), sv = q.savings(), dry = q.dryStreak();
+    const drinks = q.drinksWeek(), sv = q.savings(), dry = q.dryStreak(), lim = q.limit();
     const maxD = Math.max(4, ...week.map(d => s.drinks[d] || 0));
     const hist = s.workouts.slice(-5).reverse();
     const head = (icon, color, title) => `<div class="head">${Art.badge(icon, color, false, true)}<h3 class="grow">${title}</h3>${chev()}</div>`;
@@ -48,8 +48,8 @@
 
     <a class="card pcard" href="#/sip">
       ${head(I.glassW, 'var(--drink)', 'Alcohol')}
-      <div class="big" style="${drinks > sg.drinkLimit ? 'color:var(--drink)' : ''}">${drinks}<small>of ${sg.drinkLimit} drinks this week</small></div>
-      <div class="note">${plural(dry, 'day')} alcohol-free in a row · ${U.money(sv.money)} saved so far</div>
+      <div class="big" style="${lim !== null && drinks > lim ? 'color:var(--drink)' : ''}">${fmtD(drinks)}<small>${lim === null ? '' : `of ${lim} `}drinks this week</small></div>
+      <div class="note">${s.mode === 'ready' ? 'Getting ready: just log, no limits yet' : `${q.dryOk() ? `${plural(dry, 'day')} alcohol-free in a row · ` : ''}${U.money(sv.money)} saved so far`}</div>
       ${UI.chart(week.map(d => { const v = s.drinks[d]; return { key: d, v: v === 0 ? maxD * 0.06 : v || 0, color: v === 0 ? 'var(--good)' : null, faded: d > U.today() }; }), { color: 'var(--drink)', height: 80, max: maxD })}
     </a>
 
@@ -227,7 +227,7 @@
 
   /* gentle nudge the first time a day goes over the daily max */
   function checkDayLimit(day, before, after) {
-    const lim = S().settings.dayLimit;
+    const lim = q.dayLimit();
     if (lim > 0 && before <= lim && after > lim) UI.toast(`That's over your ${lim}-a-day max. Try an alcohol-free drink next.`);
   }
 
@@ -255,7 +255,7 @@
     const s = S(), sg = s.settings, yest = App.ui.sipDay === 'yesterday';
     const dayKey = yest ? U.addDays(U.today(), -1) : U.today();
     const val = s.drinks[dayKey];
-    const week = U.weekDays(), tot = q.drinksWeek(), lim = sg.drinkLimit;
+    const week = U.weekDays(), tot = q.drinksWeek(), lim = q.limit(), dayLim = q.dayLimit(), dryOk = q.dryOk(), ready = s.mode === 'ready';
     const maxD = Math.max(4, ...week.map(d => s.drinks[d] || 0));
     const sv = q.savings(), streak = q.dryStreak();
     const why = s.drinkWhy[dayKey] || [];
@@ -265,7 +265,9 @@
     return `
     <a class="back" href="#/progress">${I.back} Progress</a>
     <h1 style="margin:4px 0 4px">Alcohol</h1>
-    <div class="muted" style="margin-bottom:16px">Goal: no more than ${plural(lim, 'drink')} a week${sg.dayLimit ? `, ${sg.dayLimit} a day` : ''}</div>
+    <div class="muted" style="margin-bottom:16px">${ready ? 'Getting ready: log what you drink. No limits yet.' : `Goal: no more than ${plural(lim, 'drink')} a week${dayLim ? `, ${dayLim} a day` : ''}`}</div>
+    ${s.mode === 'plan' ? '<a class="btn block secondary" style="margin-bottom:16px" href="#/ready">See your step-down plan</a>' : ''}
+    ${App.evenings.safetyCard().replace('class="sec"', 'style="margin-bottom:16px"')}
 
     <div class="card">
       <div class="seg">
@@ -282,31 +284,33 @@
       ${pourChips('drink')}
       ${val === 0 ? '' : `<button class="btn block tint" style="--c:var(--good);margin-top:14px" data-act="dry" data-day="${yest ? 'yesterday' : 'today'}">I didn't drink ${yest ? 'yesterday' : 'today'}</button>`}
       ${val > 0 ? `<div class="divider"></div>
-        ${val > sg.dayLimit && sg.dayLimit ? `<p class="small" style="margin-bottom:10px">A heavier ${yest ? 'night' : 'day'}. No judgement: noticing what led to it is how you plan for next time.</p>` : ''}
+        ${val > dayLim && dayLim ? `<p class="small" style="margin-bottom:10px">A heavier ${yest ? 'night' : 'day'}. No judgement: noticing what led to it is how you plan for next time.</p>` : ''}
         <div class="label" style="margin-top:0">What was going on?</div>${whyChips(why, yest ? 'yesterday' : 'today')}` : ''}
     </div>
 
     <section class="sec">
-      <div class="sec-head"><h2>This week</h2><span class="small" style="color:${tot > lim ? 'var(--drink)' : 'var(--muted)'}">${fmtD(tot)} of ${lim}</span></div>
+      <div class="sec-head"><h2>This week</h2><span class="small" style="color:${!ready && tot > lim ? 'var(--drink)' : 'var(--muted)'}">${fmtD(tot)}${ready ? ' logged' : ` of ${lim}`}</span></div>
       <div class="card">
-        <div class="bar" style="--c:${tot > lim ? 'var(--drink)' : 'var(--good)'}"><i style="width:${lim ? Math.min(tot / lim, 1) * 100 : tot ? 100 : 0}%"></i></div>
-        <p class="small muted" style="margin-top:8px">${tot > lim ? `You've had ${plural(fmtD(tot), 'drink')} this week, ${fmtD(tot - lim)} over your goal of ${lim}. Next step: plan an alcohol-free evening tonight.` : lim - tot === 0 ? 'You\'ve reached your goal for the week.' : `${plural(fmtD(lim - tot), 'drink')} left this week.`}</p>
+        ${ready ? '' : `<div class="bar" style="--c:${tot > lim ? 'var(--drink)' : 'var(--good)'}"><i style="width:${lim ? Math.min(tot / lim, 1) * 100 : tot ? 100 : 0}%"></i></div>
+        <p class="small muted" style="margin-top:8px">${tot > lim ? `You've had ${plural(fmtD(tot), 'drink')} this week, ${fmtD(tot - lim)} over your goal of ${lim}. ${s.mode === 'plan' ? 'Don\'t make up for it by stopping suddenly. If the steps feel too fast, stay at this level or talk to your GP.' : 'Next step: plan an alcohol-free evening tonight.'}` : lim - tot === 0 ? 'You\'ve reached your goal for the week.' : `${plural(fmtD(lim - tot), 'drink')} left this week.`}</p>`}
         ${UI.chart(week.map(d => { const v = s.drinks[d]; return { key: d, v: v === 0 ? maxD * 0.06 : v || 0, text: v === undefined ? undefined : fmtD(v), color: v === 0 ? 'var(--good)' : null, faded: d > U.today() }; }), { max: maxD, color: 'var(--drink)', height: 90 })}
       </div>
     </section>
 
-    <section class="sec">
+    ${ready ? '' : `<section class="sec">
       <div class="stats">
-        <div class="stat"><div class="k">Alcohol-free streak</div><div class="v">${streak}<small>${streak === 1 ? 'day' : 'days'}</small></div></div>
-        <div class="stat"><div class="k">Best streak</div><div class="v">${q.bestDryStreak()}<small>days</small></div></div>
+        ${dryOk ? `<div class="stat"><div class="k">Alcohol-free streak</div><div class="v">${streak}<small>${streak === 1 ? 'day' : 'days'}</small></div></div>
+        <div class="stat"><div class="k">Best streak</div><div class="v">${q.bestDryStreak()}<small>days</small></div></div>` : ''}
         <div class="stat"><div class="k">Saved this week</div><div class="v">${U.money(sv.weekMoney)}</div></div>
         <div class="stat"><div class="k">Saved in total</div><div class="v">${U.money(sv.money)}</div></div>
       </div>
-    </section>
+    </section>`}
 
     ${App.delayCard()}
     <section class="sec">
       <div class="list">
+        ${App.evenings.link()}
+        ${App.nourish.link()}
         <button class="item compact" data-act="reset">${Art.badge(I.moonFill, 'var(--sleep)')}<span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">10 minutes to unwind instead of a drink</span></span>${chev()}</button>
         <button class="item compact" data-act="overload">${Art.badge(I.sun, 'var(--warn)')}<span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${chev()}</button>
         <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Rate it, check your body, answer the thought</span></span>${chev()}</button>
@@ -317,14 +321,14 @@
     <section class="sec">
       <h2 style="margin-bottom:10px">Your plan</h2>
       <div class="card">
-        <div class="label" style="margin-top:0">Alcohol-free days each week</div>
+        ${dryOk ? `<div class="label" style="margin-top:0">Alcohol-free days each week</div>
         <div class="chips">${DAY_ORDER.map(d => { const on = (sg.afDays || []).includes(d); return `<button class="chip ${on ? 'on' : ''}" data-act="afDay" data-d="${d}" aria-pressed="${on}">${DAY_SHORT[d]}</button>`; }).join('')}</div>
         <p class="fine" style="margin-top:8px">Decide now, not on the night. Keeping a planned day earns +10 XP.</p>
-        <div class="divider"></div>
+        <div class="divider"></div>` : ''}
         <div class="sec-head" style="margin:0 0 8px"><div class="label" style="margin:0">If-then plans</div><button data-act="addPlan">Add</button></div>
         ${s.plans.length ? `<div class="list">${s.plans.map(p => `<div class="item compact"><span class="grow small" style="white-space:normal">${planLine(p)}</span>
           <button class="icon-btn" data-act="delPlan" data-id="${p.id}" aria-label="Delete plan">${I.trash}</button></div>`).join('')}</div>`
-        : `<p class="small muted">Plan your tricky moments in advance, e.g. "If I get home from work, then I'll make a sparkling water first." Plans like this work much better than willpower on the night.</p>
+        : `<p class="small muted">Plan your tricky moments in advance, e.g. "If I get home from work, then I'll make a sparkling water first." In studies, plans like this helped a little, and more when written on paper, so put yours on the fridge too.</p>
           <button class="btn sm secondary" style="margin-top:10px" data-act="addPlan">Make a plan</button>`}
       </div>
     </section>
@@ -343,7 +347,7 @@
       </div>
     </section>
 
-    <section class="sec"><div class="note-card"><b>Tip</b>${tipOfDay(ALCOHOL_TIPS, 'sip')}</div></section>
+    <section class="sec"><div class="note-card"><b>Tip</b>${ready ? 'Measure one pour with a kitchen jug. Most people pour more than a standard drink without knowing, so your real number may surprise you.' : tipOfDay(ALCOHOL_TIPS, 'sip')}</div></section>
 
     <section class="sec">
       <h2 style="margin-bottom:10px">Alcohol-free drink ideas</h2>
@@ -398,6 +402,7 @@
       UI.closeSheet();
       Game.award(`sipcheck:${t}`, 5, 'Checked in');
       checkDayLimit(t, before, s.drinks[t]);
+      App.ready.logged(t, s.drinks[t]);
       App.commit();
     };
   };
@@ -410,6 +415,7 @@
     if (s.drinks[day] === 0) delete s.drinkWhy[day];
     Game.award(`sipcheck:${day}`, 5, 'Checked in');
     checkDayLimit(day, cur || 0, s.drinks[day]);
+    if (s.drinks[day] > 0) App.ready.logged(day, s.drinks[day]);
     App.commit();
   };
   App.act.dry = el => {
@@ -419,9 +425,11 @@
     delete s.drinkWhy[day];
     UI.closeSheet();
     Game.award(`sipcheck:${day}`, 5, 'Checked in');
-    Game.award(`dry:${day}`, 25, 'Alcohol-free day');
+    if (q.dryOk()) Game.award(`dry:${day}`, 25, 'Alcohol-free day');
     if (q.plannedDry(day)) Game.award(`afplan:${day}`, 10, 'Kept your plan');
     App.commit();
+    App.ready.logged(day, 0);
+    Store.save();
   };
   App.act.why = el => {
     const s = S(), day = el.dataset.day === 'yesterday' ? U.addDays(U.today(), -1) : U.today();
