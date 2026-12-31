@@ -190,11 +190,13 @@
     });
     body.querySelector('#ev-check').onclick = () => {
       if (Object.keys(ans).length < ASK.length) return UI.toast('Answer all four first');
-      const risk = Object.values(ans).some(Boolean);
+      const risk = Object.values(ans).some(Boolean), signs = !!(ans[0] || ans[1] || ans[2]);
       S().safety = { date: U.today(), risk, cleared: false, answers: ASK.map((_, i) => !!ans[i]) };
       if (risk && S().mode === 'normal') App.ready.start();
       Store.save(); App.refresh();
-      body.innerHTML = risk
+      body.innerHTML = risk && !signs
+        ? `<h2>Go gradually, not suddenly</h2><p style="margin-top:8px">No warning signs, but at this amount your body may be used to alcohol, so <b>don't stop suddenly or skip straight to alcohol-free days</b>. Small weekly steps are the safer way to do it. Medical advice is the safest start, whenever you want it.</p>${emergency}<button class="btn block" style="margin-top:16px" id="ev-next">What to do next</button>`
+        : risk
         ? `<h2>Talk to a doctor before you cut down</h2><p style="margin-top:8px">You said yes to at least one. Your body may be used to alcohol, so <b>don't stop suddenly or plan alcohol-free days yet</b>. A GP can help you do it safely, often at home.</p>${S().mode === 'ready' ? '<p style="margin-top:8px">The app is now in <b>Getting ready</b>: limits and alcohol-free goals are paused.</p>' : ''}${helpLinks()}<button class="btn block" style="margin-top:16px" id="ev-next">What to do next</button>`
         : `<h2>No warning signs in your answers</h2><p style="margin-top:8px">Cutting down at your own pace should be fine. If you ever get shaky, sweaty or sick when you skip a drink, stop cutting down and talk to a doctor.</p>${emergency}<button class="btn block" style="margin-top:16px" data-act="closeSheet">OK</button>`;
       const nx = body.querySelector('#ev-next'); if (nx) nx.onclick = () => { UI.closeSheet(); App.go('ready'); };

@@ -65,15 +65,19 @@ For walking or public transport home, when the urge to stop at the bottle shop i
 - **Guess, then rate:** guess how good it will be from 1 to 10, then score how it really went. The page compares the two and shows what works for you. Cards averaging 7+ come up more.
 - **Your people:** save a few people to text or call in one tap, with a friendly opener ready.
 - **Points for trying,** whether or not you also drank.
-- **Is it safe to cut down?** Four questions about signs of alcohol dependence. Any "yes" shows advice to see a doctor first and turns on Getting ready.
+- **Is it safe to cut down?** Four questions about signs of alcohol dependence. Signs of dependence show advice to see a doctor first; a high amount alone shows "go gradually". Any "yes" turns on Getting ready.
 - **Does this actually work?** The research behind each part with links, including what is weak or untested.
 
-### Getting ready (see a GP before cutting down)
-- **Pauses the pressure:** no weekly or daily limits, alcohol-free goals, related badges or points for not drinking. Logging any number earns the same. Craving tools still work as usual.
-- **Four steps:** safety questions, what's usual for you, book a GP, log 7 days.
-- **GP summary:** one page from your own logs, to show or send.
-- **Days without a drink:** asks how your body felt. Possible withdrawal signs get medical contacts straight away.
-- **Step-down plan:** enter the numbers agreed with your GP and the weekly max follows them. You can stay at a level for longer. The app never suggests a pace.
+### Getting ready and the step-down plan
+- **Pauses the pressure:** no limits, alcohol-free goals, related badges or points for not drinking. Logging any number earns the same. Craving tools still work as usual.
+- **Three steps:** safety questions, what's usual for you, log 7 days.
+- **Self-paced plan:** a steady first week, then 5% or 10% less a week, following UK alcohol-service leaflets. Not offered when answers suggest signs of dependence, bad days without a drink, or more than 20 drinks a day.
+- **"I feel shaky, sweaty or sick":** goes back up a level, holds the next week and shows who to call.
+- **Medical help is there, not pushed:** a one-page summary and a doctor's own numbers sit in a closed section.
+
+### Food and supplements
+- **Tonight's plate:** three small food habits, and a comparison of your drinks on dinner-first nights and other nights.
+- **Supplements, honestly:** what has support (vitamin B1), what isn't proven, and what is risky with alcohol.
 
 ### Craving and hard-day tools (CBT and relapse prevention)
 - **Rate the urge (urge surfing):** rate a craving from 1 to 10 at the start and again at the end. The Alcohol page shows your own average drop, e.g. "from 7 to 2.5 in about 12 minutes".
@@ -125,7 +129,8 @@ js/wellness.js      Progress + Sleep, Eating, Alcohol pages and quick-log sheets
 js/week.js          Movement, Mood and Weekly review pages
 js/wayhome.js       Way home: the trip from work
 js/evenings.js      Evening cards, your people, safety check, evidence page
-js/ready.js         Getting ready, GP summary, step-down plan
+js/ready.js         Getting ready, step-down plan, summary for a doctor
+js/nourish.js       food habits and supplement facts
 js/rewards.js       rewards: spend points on real treats
 js/coping.js        craving tools: urge rating, body check, thought answers, day-after plan
 js/reminders.js     reminder scheduler, notifications, .ics export

@@ -310,6 +310,7 @@
     <section class="sec">
       <div class="list">
         ${App.evenings.link()}
+        ${App.nourish.link()}
         <button class="item compact" data-act="reset">${Art.badge(I.moonFill, 'var(--sleep)')}<span class="grow"><span class="t" style="display:block">Evening reset</span><span class="s" style="display:block">10 minutes to unwind instead of a drink</span></span>${chev()}</button>
         <button class="item compact" data-act="overload">${Art.badge(I.sun, 'var(--warn)')}<span class="grow"><span class="t" style="display:block">Feeling overloaded?</span><span class="s" style="display:block">Quick ways to calm down</span></span>${chev()}</button>
         <button class="item compact" data-act="urge">${Art.badge(I.wave, 'var(--water)')}<span class="grow"><span class="t" style="display:block">Having a craving?</span><span class="s" style="display:block">Rate it, check your body, answer the thought</span></span>${chev()}</button>
@@ -346,7 +347,7 @@
       </div>
     </section>
 
-    <section class="sec"><div class="note-card"><b>Tip</b>${ready ? 'Measure one pour with a kitchen jug. Most people pour more than a standard drink without knowing, and your GP will want real numbers.' : tipOfDay(ALCOHOL_TIPS, 'sip')}</div></section>
+    <section class="sec"><div class="note-card"><b>Tip</b>${ready ? 'Measure one pour with a kitchen jug. Most people pour more than a standard drink without knowing, so your real number may surprise you.' : tipOfDay(ALCOHOL_TIPS, 'sip')}</div></section>
 
     <section class="sec">
       <h2 style="margin-bottom:10px">Alcohol-free drink ideas</h2>
